@@ -927,6 +927,24 @@ roles = ["auditor", "tenant-admin"]
 scope = "tenant"
 note = "recomputes the tenant's access-log chain"
 
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/settings"
+gate = "session"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "each tenant's data settings; row-level security shows only the person's tenants"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/settings/{tenant}"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a tenant-admin of that tenant only; recorded in its access log"
+
 # Documented exceptions: the only places where a service reads across tenants (row-level
 # security widened in code). scripts/access_matrix.py fails if any other function calls
 # tenancy.widened(...) or binds every tenant.
@@ -971,3 +989,10 @@ functions = ["govhub_shared/accesslog.py:record"]
 reads = "the head (sequence number and hash) of one tenant's access-log chain"
 returns = "nothing; it appends a record about an action on that tenant"
 why = "An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain."
+
+[[exception]]
+service = "control-centre"
+functions = ["control_centre/cli.py:_seed"]
+reads = "the tenants list and every tenant's settings row"
+returns = "the IDs of the tenants it added, to the operator's terminal"
+why = "An operator's command (no signed-in person): onboarding creates each new tenant's initial settings."

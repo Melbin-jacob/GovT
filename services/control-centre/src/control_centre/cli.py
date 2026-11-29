@@ -6,6 +6,22 @@ import argparse
 from collections.abc import Sequence
 
 
+def _seed(path: str) -> list[str]:
+    """An operator's command: create tenants and their initial settings. It writes rows of
+    tenants no person is signed in for, so it binds every tenant (row-level security)."""
+    from pathlib import Path
+
+    from sqlalchemy.orm import sessionmaker
+
+    from control_centre.db import get_engine
+    from control_centre.tenants import seed
+    from govhub_shared import tenancy
+
+    with sessionmaker(bind=get_engine())() as session:
+        tenancy.bind(session, tenancy.ALL_TENANTS, actor="seed-tenants")
+        return seed(session, Path(path))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="control-centre", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -27,15 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
     seed_file = getattr(args, "seed_tenants", None) or getattr(args, "file", None)
     if args.command == "seed-tenants" or (args.command == "serve" and seed_file):
-        from pathlib import Path
-
-        from sqlalchemy.orm import sessionmaker
-
-        from control_centre.db import get_engine
-        from control_centre.tenants import seed
-
-        with sessionmaker(bind=get_engine())() as session:
-            added = seed(session, Path(str(seed_file)))
+        added = _seed(str(seed_file))
         print(f"tenants added: {', '.join(added) or 'none (all present)'}")
         if args.command == "seed-tenants":
             return 0

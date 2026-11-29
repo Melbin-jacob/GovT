@@ -143,6 +143,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/health` | public | - | - | public | probe |
 | GET | `/` | public | - | - | public | language choice |
 | GET | `/{lang}/` | session | - | - | tenant | signed-in user; the services check the user's token again |
+| GET | `/{lang}/settings` | session | AU, TA | - | tenant | each tenant's data settings; row-level security shows only the person's tenants |
+| POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
 
 platform-admin holds no tenant role: it reaches no tenant data (break-glass grants
 come in a later commit). Health and readiness probes are public on every service.
@@ -161,3 +163,4 @@ fails if any other function widens the scope.
 | 4 | review-desk | `review_desk/app.py:forecast_report`<br>`review_desk/app.py:forecast_queue` | open findings of every tenant, for a governance officer only (others keep their own scope) | hours and counts per tenant; no findings | Governance officers plan review capacity across departments. |
 | 5 | review-desk | `review_desk/cli.py:_log_command` | every tenant's decision chain and the closed legacy log | verification results and exports, to the operator's terminal | An operator's command run inside the deployment (no HTTP caller); without it the app role would see no rows and an empty log would verify. |
 | 6 | all services with tenant data | `govhub_shared/accesslog.py:record` | the head (sequence number and hash) of one tenant's access-log chain | nothing; it appends a record about an action on that tenant | An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain. |
+| 7 | control-centre | `control_centre/cli.py:_seed` | the tenants list and every tenant's settings row | the IDs of the tenants it added, to the operator's terminal | An operator's command (no signed-in person): onboarding creates each new tenant's initial settings. |

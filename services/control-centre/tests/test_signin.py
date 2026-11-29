@@ -289,7 +289,7 @@ def test_demo_mode_refuses_a_public_address(cc_db: Session) -> None:
 def test_demo_mode_refuses_a_real_tenant(cc_db: Session) -> None:
     seed(cc_db, ROOT / "data/demo/tenants.toml")
     cc_db.add(Tenant(id="dept-real", name_en="R", name_fr="R", synthetic=False,
-                     residency="ca-protected-b", created_by="test"))  # fmt: skip
+                     created_by="test"))  # fmt: skip
     cc_db.commit()
     with pytest.raises(StartupRefusedError, match=r"tenants not marked synthetic: dept-real"):
         check(_settings(auth_mode="demo"), "127.0.0.1", cc_db)

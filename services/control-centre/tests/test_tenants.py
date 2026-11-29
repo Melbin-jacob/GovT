@@ -41,10 +41,21 @@ def test_residency_labels_are_constrained(cc_db: Session, tmp_path: Path) -> Non
                    'residency="anywhere"\n', "utf-8")  # fmt: skip
     with pytest.raises(TenantFileError, match="residency must be one of"):
         seed(cc_db, bad)
-    # A real tenant can never carry the synthetic-only label.
-    cc_db.add(Tenant(id="real", name_en="R", name_fr="R", synthetic=False,
-                     residency="unrestricted-synthetic", created_by="t"))  # fmt: skip
-    with pytest.raises(IntegrityError, match="tenants_synthetic_label"):
+    # A real tenant can never carry the synthetic-only label (a database trigger).
+    from sqlalchemy.exc import DBAPIError
+
+    from control_centre.models import TenantSettings
+
+    cc_db.add(Tenant(id="real", name_en="R", name_fr="R", synthetic=False, created_by="t"))
+    cc_db.flush()
+    cc_db.add(TenantSettings(tenant="real", residency="unrestricted-synthetic",
+                             retention_days=730, updated_by="t"))  # fmt: skip
+    with pytest.raises(DBAPIError, match="only a synthetic tenant"):
+        cc_db.commit()
+    cc_db.rollback()
+    cc_db.add(TenantSettings(tenant="real", residency="ca-only", retention_days=5,
+                             updated_by="t"))  # fmt: skip
+    with pytest.raises(IntegrityError, match="tenant_settings_retention_range"):
         cc_db.commit()
 
 

@@ -24,7 +24,8 @@ from govhub_shared.auth.testing import KEYS
 from govhub_shared.auth.web import install
 
 DEFAULT_URL = "postgresql+psycopg://govhub:govhub@localhost:5432/control_centre_test"
-TABLES = ("tenants", "web_sessions", "oidc_logins")
+TABLES = ("tenants", "tenant_settings", "web_sessions", "oidc_logins", "access_log")
+APPEND_ONLY = ("access_log",)
 
 install(app, "control-centre", KEYS.trust)
 DEFAULT_USER = "demo-reviewer-01"
@@ -77,7 +78,12 @@ def cc_engine() -> Iterator[Engine]:
 @pytest.fixture
 def cc_db(cc_engine: Engine) -> Iterator[Session]:
     with cc_engine.begin() as conn:
+        # Append-only tables refuse TRUNCATE; as their owner, tests switch that off briefly.
+        for table in APPEND_ONLY:
+            conn.execute(text(f"ALTER TABLE {table} DISABLE TRIGGER USER"))
         conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
+        for table in APPEND_ONLY:
+            conn.execute(text(f"ALTER TABLE {table} ENABLE TRIGGER USER"))
     factory = sessionmaker(bind=cc_engine, expire_on_commit=False)
 
     def _session() -> Iterator[Session]:

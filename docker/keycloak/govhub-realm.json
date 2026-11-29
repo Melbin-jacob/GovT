@@ -168,6 +168,24 @@
    ]
   },
   {
+   "username": "demo-tenant-admin-02",
+   "enabled": true,
+   "emailVerified": true,
+   "firstName": "Theo",
+   "lastName": "Tenant-Admin (fictional)",
+   "email": "demo-tenant-admin-02@example.invalid",
+   "credentials": [
+    {
+     "type": "password",
+     "value": "dev-only-fictional",
+     "temporary": false
+    }
+   ],
+   "groups": [
+    "/govhub/agency-sample-benefits/tenant-admin"
+   ]
+  },
+  {
    "username": "demo-auditor-01",
    "enabled": true,
    "emailVerified": true,

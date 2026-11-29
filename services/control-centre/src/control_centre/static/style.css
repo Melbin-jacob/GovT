@@ -160,3 +160,9 @@ dl.facts.small { font-size: 0.95rem; }
 /* On the dark header: header text colours (muted grey fails contrast there). */
 .site-header .user-row .muted, .site-header .user-row .hint, .site-header .user-row label { color: var(--header-text); }
 .site-header .user-row button.secondary { background: var(--header-text); color: var(--header-bg); border-color: var(--header-text); }
+
+/* Tenant settings and access screens */
+.card { border: 1px solid var(--rule); border-radius: 4px; padding: 0.5rem 1rem 1rem; margin: 1rem 0; }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+dl.facts dt { font-weight: 600; }
+dl.facts dd { margin: 0; }

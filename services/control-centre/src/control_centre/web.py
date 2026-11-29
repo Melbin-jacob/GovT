@@ -57,6 +57,7 @@ SCREENS: list[tuple[str, str, str]] = [
     ("log", "decision-log", "nav.log"),
     ("inventory", "inventory", "nav.inventory"),
     ("drafts", "drafts", "nav.drafts"),
+    ("settings", "settings", "nav.settings"),
 ]
 
 

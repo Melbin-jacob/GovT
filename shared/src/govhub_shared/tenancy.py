@@ -37,10 +37,12 @@ Scope = frozenset[str] | None
 ALL_TENANTS: Final[Scope] = None
 NO_TENANTS: Final[frozenset[str]] = frozenset()
 _KEY: Final = "govhub_tenant_scope"
+_ACTOR: Final = "govhub_actor"
 _TENANT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 _SET: Final = text(
     "SELECT set_config('govhub.tenants', :tenants, true), "
-    "set_config('govhub.all_tenants', :all, true)"
+    "set_config('govhub.all_tenants', :all, true), "
+    "set_config('govhub.actor', :actor, true)"
 )
 
 
@@ -54,27 +56,32 @@ def visible(who: Principal | None, *roles: str) -> Scope:
     return who.tenants_with(*roles)
 
 
-def _params(scope: Scope) -> dict[str, str]:
+def _params(scope: Scope, actor: str = "") -> dict[str, str]:
     if scope is None:
-        return {"tenants": "", "all": "on"}
+        return {"tenants": "", "all": "on", "actor": actor}
     bad = sorted(t for t in scope if not _TENANT.fullmatch(t))
     if bad:
         raise ValueError(f"not a tenant ID: {bad}")
-    return {"tenants": ",".join(sorted(scope)), "all": "off"}
+    return {"tenants": ",".join(sorted(scope)), "all": "off", "actor": actor}
 
 
 def _apply(session: Session, _transaction: SessionTransaction, connection: Connection) -> None:
-    connection.execute(_SET, _params(session.info.get(_KEY, NO_TENANTS)))
+    scope = session.info.get(_KEY, NO_TENANTS)
+    connection.execute(_SET, _params(scope, session.info.get(_ACTOR, "")))
 
 
-def bind(session: Session, scope: Scope) -> None:
-    """Bind ``session`` to ``scope`` now and at the start of every later transaction."""
-    _params(scope)  # validate before storing
+def bind(session: Session, scope: Scope, actor: str | None = None) -> None:
+    """Bind ``session`` to ``scope`` now and at the start of every later transaction.
+    ``actor`` (the caller's ID) is available to policies that also show a person their
+    own rows (``govhub.actor``); left as it was when not given."""
+    if actor is not None:
+        session.info[_ACTOR] = actor
+    params = _params(scope, session.info.get(_ACTOR, ""))  # validates before storing
     session.info[_KEY] = scope
     if not event.contains(session, "after_begin", _apply):
         event.listen(session, "after_begin", _apply)
     if session.in_transaction():
-        session.execute(_SET, _params(scope))
+        session.execute(_SET, params)
 
 
 def scope_of(session: Session) -> Scope:
@@ -112,7 +119,7 @@ def tenant_session(
         session: Annotated[Session, Depends(get_session)],
         who: Annotated[Principal | None, Depends(caller_or_none)],
     ) -> Session:
-        bind(session, scope(who))
+        bind(session, scope(who), actor=who.id if who is not None else "")
         return session
 
     return dependency

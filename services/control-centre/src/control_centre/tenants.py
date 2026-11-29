@@ -15,7 +15,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from control_centre.db import get_session
-from control_centre.models import RESIDENCY_LABELS, Tenant
+from control_centre.models import (
+    RESIDENCY_LABELS,
+    RETENTION_DEFAULT_DAYS,
+    Tenant,
+    TenantSettings,
+)
 from govhub_shared.auth import Principal
 from govhub_shared.auth.web import require
 
@@ -33,7 +38,6 @@ def tenant_view(t: Tenant) -> dict[str, Any]:
         "id": t.id,
         "name": {"en": t.name_en, "fr": t.name_fr},
         "synthetic": t.synthetic,
-        "residency": t.residency,
     }
 
 
@@ -47,7 +51,9 @@ def all_tenants(session: Session) -> list[Tenant]:
 
 
 def seed(session: Session, path: Path, created_by: str = "seed") -> list[str]:
-    """Create the file's tenants that do not exist yet (existing ones are left alone)."""
+    """Create the file's tenants that do not exist yet, with their initial data settings
+    (residency label from the file, retention PLACEHOLDER default); existing tenants and
+    their settings are left alone. The caller's session must see every tenant."""
     data = tomllib.loads(path.read_text("utf-8"))
     added = []
     for entry in data.get("tenants", []):
@@ -61,8 +67,13 @@ def seed(session: Session, path: Path, created_by: str = "seed") -> list[str]:
         if session.get(Tenant, entry["id"]) is None:
             session.add(Tenant(
                 id=entry["id"], name_en=entry["name_en"], name_fr=entry["name_fr"],
-                synthetic=bool(entry["synthetic"]), residency=entry["residency"],
-                created_by=created_by,
+                synthetic=bool(entry["synthetic"]), created_by=created_by,
+            ))  # fmt: skip
+            session.flush()
+            session.add(TenantSettings(
+                tenant=entry["id"], residency=entry["residency"],
+                retention_days=int(entry.get("retention_days", RETENTION_DEFAULT_DAYS)),
+                updated_by=created_by,
             ))  # fmt: skip
             added.append(entry["id"])
     session.commit()
@@ -74,5 +85,6 @@ def internal_tenants(
     session: SessionDep,
     who: Annotated[Principal, Depends(require(services=HUB_SERVICES))],
 ) -> list[dict[str, Any]]:
-    """Every tenant (IDs, names, synthetic flag, residency label) for hub services."""
+    """Every tenant (IDs, names, synthetic flag) for hub services. Data settings are
+    per tenant (row-level security), not in this list."""
     return [tenant_view(t) for t in all_tenants(session)]

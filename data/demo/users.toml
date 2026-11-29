@@ -29,6 +29,11 @@ name = "Tara Tenant-Admin (fictional)"
 tenant-admin = ["office-fictional-permits"]
 
 [[users]]
+id = "demo-tenant-admin-02"
+name = "Theo Tenant-Admin (fictional)"
+tenant-admin = ["agency-sample-benefits"]
+
+[[users]]
 id = "demo-auditor-01"
 name = "Ari Auditor (fictional)"
 auditor = ["agency-sample-benefits", "dept-example-services", "office-fictional-permits"]

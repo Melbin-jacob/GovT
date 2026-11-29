@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-580 strings: 3 provided by the project owner, 577 unverified.
+603 strings: 3 provided by the project owner, 600 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -268,6 +268,7 @@ strings before any use outside the demo.
 | `home.log` | vérifier que le registre des décisions n'a pas été modifié | check that the decision log has not been altered | Unverified, written by Claude Code |
 | `home.policy` | comparer deux versions d'une directive, disposition par disposition | compare two versions of a directive clause by clause | Unverified, written by Claude Code |
 | `home.review` | examiner les constatations classées et consigner une décision | review the ranked findings and record a decision | Unverified, written by Claude Code |
+| `home.settings` | fixer l'étiquette de résidence des données de chaque groupe responsable et la durée de conservation de ses preuves (administrateurs du locataire; les vérificateurs consultent) | set each responsible group's data residency label and how long its evidence is kept (tenant administrators; auditors read) | Unverified, written by Claude Code |
 | `home.title` | Aperçu de la démo | Demo overview | Unverified, written by Claude Code |
 | `impact.as_of` | En date du | As of | Unverified, written by Claude Code |
 | `impact.as_of_hint` | Les échéances sont calculées à partir de cette date. | Due dates are counted from this date. | Unverified, written by Claude Code |
@@ -390,9 +391,11 @@ strings before any use outside the demo.
 | `nav.log` | Registre des décisions | Decision log | Unverified, written by Claude Code |
 | `nav.policy` | Changement de politique | Policy change | Unverified, written by Claude Code |
 | `nav.review` | File d'examen | Review queue | Unverified, written by Claude Code |
+| `nav.settings` | Paramètres des données | Data settings | Unverified, written by Claude Code |
 | `nav.skip` | Passer au contenu principal | Skip to main content | Unverified, written by Claude Code |
 | `note.fictional` | Systèmes et responsables fictifs | Fictional systems and owners | Provided by the project owner |
 | `note.label` | Remarque : | Note: | Unverified, written by Claude Code |
+| `note.placeholder-settings` | Les étiquettes de résidence, la valeur par défaut de 2 ans et la plage permise sont des valeurs PROVISOIRES, pas une politique. | Residency labels, the default of 2 years and the allowed range are PLACEHOLDER values, not policy. | Unverified, written by Claude Code |
 | `note.synthetic` | Données d'essai synthétiques, pas une politique réelle | Synthetic test data, not real policy | Provided by the project owner |
 | `notice.assess-failed` | Le moteur d'évaluation n'a pas pu évaluer cette constatation. | The assessment engine could not assess this finding. | Unverified, written by Claude Code |
 | `notice.assessed` | Le moteur d'évaluation a fourni une ébauche. | The assessment engine returned a draft. | Unverified, written by Claude Code |
@@ -433,6 +436,9 @@ strings before any use outside the demo.
 | `problem.previous-hash-mismatch` | Enregistrement {seq} : son lien avec l'enregistrement {previous} ne concorde pas. | Record {seq}: its link to record {previous} does not match. | Unverified, written by Claude Code |
 | `problem.sequence-gap` | Enregistrement {seq} : l'enregistrement {expected} était attendu (un enregistrement manque ou est dans le désordre). | Record {seq}: record {expected} was expected (a record is missing or out of order). | Unverified, written by Claude Code |
 | `problem.truncated` | Le registre se termine à l'enregistrement {head}, mais le point de contrôle dans {source} ({source_name}) indique {checkpoint} : des enregistrements ont été supprimés à la fin. | The log ends at record {head}, but the checkpoint in {source} ({source_name}) says {checkpoint}: records were removed from the end. | Unverified, written by Claude Code |
+| `residency.ca-only` | Canada seulement | Canada only | Unverified, written by Claude Code |
+| `residency.ca-protected-b` | Canada, Protégé B | Canada, Protected B | Unverified, written by Claude Code |
+| `residency.unrestricted-synthetic` | Données synthétiques seulement (sans restriction) | Synthetic data only (no restriction) | Unverified, written by Claude Code |
 | `review.caption` | Constatations ouvertes, classées | Open findings, ranked | Unverified, written by Claude Code |
 | `review.empty` | Aucune constatation n'attend de décision. | No findings are waiting for a decision. | Unverified, written by Claude Code |
 | `review.intro` | Les constatations qui attendent une personne, les plus urgentes en premier. Ouvrez-en une, consultez les preuves et consignez une décision. | Findings waiting for a person, most urgent first. Open one, look at the evidence and record a decision. | Unverified, written by Claude Code |
@@ -446,6 +452,23 @@ strings before any use outside the demo.
 | `role.reviewer` | réviseur | reviewer | Unverified, written by Claude Code |
 | `role.system-owner` | responsable du système | system owner | Unverified, written by Claude Code |
 | `role.tenant-admin` | administrateur du locataire | tenant administrator | Unverified, written by Claude Code |
+| `settings.days` | {n} jours | {n} days | Unverified, written by Claude Code |
+| `settings.error.not-tenant-admin` | Seul un administrateur du locataire de ce groupe peut modifier ses paramètres. | Only a tenant administrator of this group can change its settings. | Unverified, written by Claude Code |
+| `settings.error.residency` | Choisissez l'une des étiquettes de résidence proposées. | Choose one of the listed residency labels. | Unverified, written by Claude Code |
+| `settings.error.retention` | Entrez un nombre entier de jours entre {min} et {max}. | Enter a whole number of days between {min} and {max}. | Unverified, written by Claude Code |
+| `settings.error.synthetic-label` | Seul un groupe aux données synthétiques peut utiliser l'étiquette des données synthétiques. | Only a group with synthetic data may use the label for synthetic data. | Unverified, written by Claude Code |
+| `settings.error.unknown-tenant` | Ce groupe responsable est introuvable. | This responsible group was not found. | Unverified, written by Claude Code |
+| `settings.intro` | Où les données de chaque groupe responsable peuvent être conservées, et combien de temps les preuves sont gardées avant d'être supprimées. Vous voyez les groupes dont vous êtes administrateur du locataire (vous pouvez les modifier) ou vérificateur (lecture seule). | Where each responsible group's data may be kept, and how long evidence is kept before it is deleted. You see the groups where you are tenant administrator (you can change them) or auditor (read only). | Unverified, written by Claude Code |
+| `settings.none` | Vous n'êtes administrateur du locataire ni vérificateur d'aucun groupe responsable. | You are not tenant administrator or auditor of any responsible group. | Unverified, written by Claude Code |
+| `settings.read_only` | Lecture seule : seul un administrateur du locataire de ce groupe peut les modifier. | Read only: only a tenant administrator of this group can change them. | Unverified, written by Claude Code |
+| `settings.residency` | Résidence des données | Data residency | Unverified, written by Claude Code |
+| `settings.residency_hint` | Une exigence déclarée, affichée avec les données du groupe. Étiquettes PROVISOIRES jusqu'à ce que l'organisation fixe les siennes. | A declared requirement, shown with the group's data. PLACEHOLDER labels until the organization sets its own. | Unverified, written by Claude Code |
+| `settings.retention` | Conserver les preuves pendant (jours) | Keep evidence for (days) | Unverified, written by Claude Code |
+| `settings.retention_hint` | Entre {min} et {max} jours. Les preuves plus anciennes sont supprimées par la tâche de conservation; les décisions et les journaux sont conservés. | Between {min} and {max} days. Evidence older than this is deleted by the retention job; decisions and logs are kept. | Unverified, written by Claude Code |
+| `settings.save` | Enregistrer les paramètres | Save settings | Unverified, written by Claude Code |
+| `settings.saved` | Paramètres enregistrés pour {tenant}. La modification est consignée dans son journal des accès. | Settings saved for {tenant}. The change is recorded in its access log. | Unverified, written by Claude Code |
+| `settings.title` | 7. Paramètres des données | 7. Data settings | Unverified, written by Claude Code |
+| `settings.updated` | Dernière modification par {who} le {when} UTC. | Last changed by {who} on {when} UTC. | Unverified, written by Claude Code |
 | `signin.button` | Se connecter | Sign in | Unverified, written by Claude Code |
 | `signin.demo_button` | Continuer avec cet utilisateur | Continue as this user | Unverified, written by Claude Code |
 | `signin.demo_intro` | Mode démo : choisissez un utilisateur fictif. Chacun a des rôles différents dans les locataires fictifs. | Demo mode: choose a fictional user. Each one has different roles in the fictional tenants. | Unverified, written by Claude Code |
