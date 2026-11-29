@@ -154,3 +154,21 @@ def test_auditors_read_the_approval_log_but_do_not_edit(client: TestClient) -> N
     assert client.get("/drafts/log/export", headers=auditor).status_code == 200
     assert client.post("/drafts/sessions", headers=auditor).status_code == 403
     assert client.post("/drafts/batches", json={}, headers=auditor).status_code == 403
+
+
+def test_profile_assignments_are_in_the_tenants_access_log(client: TestClient) -> None:
+    seed(client)
+    mine = next(s for s in client.get("/inventory").json()["systems"] if s["tenant"] == PERMITS)
+    admin = as_(user("ta", tenant_admin=[PERMITS]))
+    resp = client.put(f"/systems/{mine['system_id']}/profiles", json={"profiles": []},
+                      headers=admin)  # fmt: skip
+    assert resp.status_code == 200
+    log = client.get("/access-log", params={"tenant": PERMITS}, headers=admin).json()
+    (record,) = log["records"]
+    assert record["action"] == "profiles.assign" and record["service"] == "rulebook"
+    assert record["target"] == {"system": mine["system_id"], "profiles": []}
+    assert record["actor"]["id"] == "ta"
+    verified = client.get("/access-log/verify", params={"tenant": PERMITS}, headers=admin)
+    assert verified.json()["ok"] is True
+    other = as_(user("ta-b", tenant_admin=[BENEFITS]))
+    assert client.get("/access-log", params={"tenant": PERMITS}, headers=other).status_code == 404

@@ -21,6 +21,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from govhub_shared import accesslog
+
 
 class Base(DeclarativeBase):
     pass
@@ -256,3 +258,7 @@ class ProfileAssignment(Base):
     profiles: Mapped[list[str]] = mapped_column(ARRAY(String(200)))
     set_by: Mapped[str] = mapped_column(String(200))
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# Admin actions on tenant data (profile assignments), one hash chain per tenant.
+ACCESS_LOG = accesslog.table(Base.metadata)

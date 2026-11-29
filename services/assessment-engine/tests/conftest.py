@@ -57,7 +57,10 @@ def ae_engine(ae_database_url: str) -> Iterator[Engine]:
 def ae_db(ae_engine: Engine) -> Iterator[Session]:
     if TABLES:
         with ae_engine.begin() as conn:
+            # The access log refuses TRUNCATE; as its owner, tests switch that off briefly.
+            conn.execute(text("ALTER TABLE access_log DISABLE TRIGGER USER"))
             conn.execute(text(f"TRUNCATE {', '.join(TABLES)} RESTART IDENTITY CASCADE"))
+            conn.execute(text("ALTER TABLE access_log ENABLE TRIGGER USER"))
     with sessionmaker(bind=ae_engine, expire_on_commit=False)() as session:
         yield session
 

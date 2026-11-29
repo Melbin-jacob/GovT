@@ -148,3 +148,20 @@ The policies back up the application's own checks (a forgotten filter returns no
 rather than another tenant's rows). They do not defend against arbitrary SQL run as the
 app role, which could change the settings. control-centre's tables (tenants, sign-in
 sessions) are platform tables and have no policy; connector-hub has no database.
+
+## Access log
+
+Every service holding tenant data keeps an `access_log` table (`govhub_shared.accesslog`):
+one hash chain per tenant, append-only (database triggers), row-level security by tenant,
+the same record hashing as the decision logs. A record says who (user or service ID, kind,
+roles in that tenant and platform roles, break-glass grant if any), what (an action code),
+on what (system, document, passage, grant IDs) and when. It never holds evidence text,
+file names, search queries or model output.
+
+Recorded today: in the assessment engine, every evidence list, passage read, search,
+facts read, assessment and assessment-results read, review-desk's provenance check, and
+every upload and facts write; in the rulebook, profile assignments (a tenant-admin
+action); in control-centre, tenant settings, break-glass grants and retention runs (later
+commits). The record is written in the same transaction as the access, before the
+response: if it cannot be written, the access fails. Tenant-admins and auditors read and
+verify their tenant's chain (`GET /access-log`, `GET /access-log/verify` on each service).

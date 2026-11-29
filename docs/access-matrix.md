@@ -52,6 +52,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/catalogs/{name}/diff` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared |  |
 | POST | `/profiles/resolve` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared |  |
 | GET | `/controls/{control_id}` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared |  |
+| GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (admin actions) |
+| GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
 
 ## review-desk
 
@@ -98,6 +100,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/runs/{run_id}/assessment-results` | code | SO, RV, AU | - | tenant | OSCAL assessment-results |
 | POST | `/systems/{system_id}/assess-open-findings` | code | RV | - | tenant | drafts go to review-desk |
 | POST | `/drafting/batches/{batch_id}/draft` | require | GO | - | tenant |  |
+| GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (who read evidence, admin actions) |
+| GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
 
 ## connector-hub
 
@@ -156,3 +160,4 @@ fails if any other function widens the scope.
 | 3 | review-desk | `review_desk/forecast.py:measured_seconds` | review durations of every tenant's decisions | one platform-wide median (minutes per finding) | The review rate is a platform statistic; only the durations are read, not the records. |
 | 4 | review-desk | `review_desk/app.py:forecast_report`<br>`review_desk/app.py:forecast_queue` | open findings of every tenant, for a governance officer only (others keep their own scope) | hours and counts per tenant; no findings | Governance officers plan review capacity across departments. |
 | 5 | review-desk | `review_desk/cli.py:_log_command` | every tenant's decision chain and the closed legacy log | verification results and exports, to the operator's terminal | An operator's command run inside the deployment (no HTTP caller); without it the app role would see no rows and an empty log would verify. |
+| 6 | all services with tenant data | `govhub_shared/accesslog.py:record` | the head (sequence number and hash) of one tenant's access-log chain | nothing; it appends a record about an action on that tenant | An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain. |

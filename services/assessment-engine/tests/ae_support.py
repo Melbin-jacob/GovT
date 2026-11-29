@@ -13,7 +13,10 @@ TABLES: tuple[str, ...] = (
     "system_facts",
     "assessments",
     "assessment_results_documents",
+    "access_log",
 )
+# Tables with tenant data (row-level security).
+TENANT_TABLES = TABLES
 
 
 def minimal_pdf(lines: list[str]) -> bytes:

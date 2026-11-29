@@ -9,6 +9,8 @@ from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, Uniqu
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from govhub_shared import accesslog
+
 
 class Base(DeclarativeBase):
     pass
@@ -105,3 +107,7 @@ class AssessmentResultsDocument(Base):
     document: Mapped[dict[str, Any]] = mapped_column(JSONB)
     content_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+# Who read evidence or facts, one hash chain per tenant (govhub_shared.accesslog).
+ACCESS_LOG = accesslog.table(Base.metadata)

@@ -47,6 +47,7 @@ TABLES = (
     "draft_batches",
     "approval_log",
     "profile_assignments",
+    "access_log",
 )
 DEFAULT_URL = "postgresql+psycopg://govhub:govhub@localhost:5432/rulebook_test"
 
@@ -92,10 +93,10 @@ def engine(database_url: str) -> Iterator[Engine]:
 def db(engine: Engine) -> Iterator[Session]:
     with engine.begin() as conn:
         # The approval log refuses TRUNCATE; as its owner, tests may switch that off briefly.
-        for table in ("approval_log", "draft_views"):  # append-only outside tests
+        for table in ("approval_log", "draft_views", "access_log"):  # append-only
             conn.execute(text(f"ALTER TABLE {table} DISABLE TRIGGER USER"))
         conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
-        for table in ("approval_log", "draft_views"):
+        for table in ("approval_log", "draft_views", "access_log"):
             conn.execute(text(f"ALTER TABLE {table} ENABLE TRIGGER USER"))
     with sessionmaker(bind=engine, expire_on_commit=False)() as session:
         yield session

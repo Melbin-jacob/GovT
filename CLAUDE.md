@@ -126,6 +126,9 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   (a test fails otherwise); routes take their session from the binding dependency, never
   `get_session` directly. A cross-tenant read is `tenancy.widened(...)`, named in code
   and in `docs/identity.md`.
+- Every evidence read and every admin action is recorded in the tenant's access log
+  (`govhub_shared.accesslog.record`, IDs and codes only, never evidence text or queries),
+  in the same transaction and before the response: no record, no access.
 - Decision logs are append-only and hash-chained, one chain per tenant
   (`tenant_decision_log`); never update or delete their rows. The single pre-M7 log
   (`decision_log`) is closed and kept, verified against its recorded closing head. Each

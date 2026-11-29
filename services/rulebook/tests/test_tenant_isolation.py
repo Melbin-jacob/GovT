@@ -29,7 +29,7 @@ from rulebook.app import app
 from rulebook.db import get_session
 from rulebook.models import ProfileAssignment
 
-TENANT_TABLES = ("ai_systems", "profile_assignments")
+TENANT_TABLES = ("ai_systems", "profile_assignments", "access_log")
 PERMITS, OTHER = "office-fictional-permits", "agency-sample-benefits"
 
 

@@ -35,6 +35,7 @@ from assessment_engine.config import get_settings
 from assessment_engine.controls import ControlSource, RulebookControls
 from assessment_engine.db import get_session
 from assessment_engine.models import (
+    ACCESS_LOG,
     Assessment,
     AssessmentResultsDocument,
     EvidenceDocument,
@@ -43,14 +44,17 @@ from assessment_engine.models import (
 from assessment_engine.review_desk import HttpReviewDesk, ReviewDesk, draft_of
 from assessment_engine.rulebook_drafts import HttpRulebookDrafts, RulebookDrafts, draft_batch
 from assessment_engine.settings_file import AssessmentConfig, load_config
-from govhub_shared import tenancy
+from govhub_shared import accesslog, tenancy
+from govhub_shared.auth import Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
 from govhub_shared.model_gateway import ChatGateway, gateway_from_env
 
 app = FastAPI(title="Canadian AI Governance Hub - Assessment engine", version="0.1.0")
 # The request's session, bound to the caller's tenants (row-level security).
-ReadSession = Annotated[Session, Depends(tenancy.tenant_session(get_session, visible_tenants))]
+scoped_session = tenancy.tenant_session(get_session, visible_tenants)
+ReadSession = Annotated[Session, Depends(scoped_session)]
+app.include_router(accesslog.router(ACCESS_LOG, scoped_session))
 # Internal tokens (GOVHUB_TRUST_FILE); without them protected endpoints answer 503.
 _trust = trust_store()
 if _trust is not None:
@@ -85,6 +89,21 @@ def evidence_policy(who: AnySignedIn) -> dict[str, Any]:
     }
 
 
+# --- access log ------------------------------------------------------------------------
+
+SERVICE = "assessment-engine"
+
+
+def log_access(
+    session: Session, who: Principal, tenant: str, action: str, target: dict[str, Any]
+) -> None:
+    """Record the read (or write) in the tenant's access log and commit, before anything is
+    returned: no record, no access."""
+    accesslog.record(session, ACCESS_LOG, service=SERVICE, tenant=tenant, who=who,
+                     action=action, target=target)  # fmt: skip
+    session.commit()
+
+
 # --- evidence --------------------------------------------------------------------------
 
 
@@ -113,7 +132,8 @@ async def upload_evidence(
         uploaded_by=user,
         tenant=tenant,
     )
-    session.commit()
+    log_access(session, who, tenant, "evidence.upload",
+               {"system": system_id, "document": doc.id, "created": created})  # fmt: skip
     return {**evidence.document_view(doc, rows), "created": created}
 
 
@@ -122,13 +142,16 @@ def list_evidence(
     system_id: str, session: ReadSession, who: PrincipalDep, systems: Systems
 ) -> list[dict[str, Any]]:
     """Evidence files of a system (metadata and passage counts, no text)."""
-    check_system(systems, who, system_id, *METADATA_READERS)
+    tenant = check_system(systems, who, system_id, *METADATA_READERS)
     docs = session.scalars(
         select(EvidenceDocument)
         .where(EvidenceDocument.system_id == system_id)
         .order_by(EvidenceDocument.uploaded_at)
-    )
-    return [evidence.document_view(d, evidence.passages_of(session, d.id)) for d in docs]
+    ).all()
+    out = [evidence.document_view(d, evidence.passages_of(session, d.id)) for d in docs]
+    log_access(session, who, tenant, "evidence.list",
+               {"system": system_id, "documents": [d.id for d in docs]})  # fmt: skip
+    return out
 
 
 @app.get("/evidence/{document_id}/passages", tags=["evidence"])
@@ -139,8 +162,11 @@ def document_passages(
     doc = session.get(EvidenceDocument, document_id)
     if doc is None:
         raise HTTPException(404, "evidence document not found")
-    check_system(systems, who, doc.system_id, *EVIDENCE_READERS)
-    return [evidence.passage_view(p) for p in evidence.passages_of(session, document_id)]
+    tenant = check_system(systems, who, doc.system_id, *EVIDENCE_READERS)
+    out = [evidence.passage_view(p) for p in evidence.passages_of(session, document_id)]
+    target = {"system": doc.system_id, "document": document_id, "passages": len(out)}
+    log_access(session, who, tenant, "evidence.read", target)
+    return out
 
 
 @app.get("/systems/{system_id}/evidence/search", tags=["evidence"])
@@ -152,12 +178,16 @@ def search_evidence(
     q: Annotated[str, Query(min_length=2)],
     k: Annotated[int, Query(ge=1, le=20)] = 5,
 ) -> list[dict[str, Any]]:
-    """Best-matching passages (BM25) for a query, e.g. a control statement."""
-    check_system(systems, who, system_id, *EVIDENCE_READERS)
-    return [
+    """Best-matching passages (BM25) for a query, e.g. a control statement. The access log
+    records the passages returned, not the query text."""
+    tenant = check_system(systems, who, system_id, *EVIDENCE_READERS)
+    out = [
         {**evidence.passage_view(r.passage), "score": round(r.score, 4)}
         for r in evidence.retrieve(session, system_id, q, k)
     ]
+    log_access(session, who, tenant, "evidence.search",
+               {"system": system_id, "passages": [p["id"] for p in out]})  # fmt: skip
+    return out
 
 
 # --- facts and rule-based checks -------------------------------------------------------
@@ -196,7 +226,8 @@ def put_facts(
         row.recorded_by = user[:128]
         row.recorded_at = now
         row.tenant = tenant
-    session.commit()
+    log_access(session, who, tenant, "facts.write",
+               {"system": system_id, "facts": sorted(facts)})  # fmt: skip
     return {"system_id": system_id, "facts": _facts_view(session, system_id)}
 
 
@@ -204,14 +235,21 @@ def put_facts(
 def get_facts(
     system_id: str, session: ReadSession, who: PrincipalDep, systems: Systems
 ) -> dict[str, Any]:
-    check_system(systems, who, system_id, *EVIDENCE_READERS)
-    return _facts_view(session, system_id)
+    tenant = check_system(systems, who, system_id, *EVIDENCE_READERS)
+    out = _facts_view(session, system_id)
+    log_access(session, who, tenant, "facts.read", {"system": system_id, "facts": sorted(out)})
+    return out
 
 
 @app.get("/systems/{system_id}/provenance", tags=["facts"])
-def provenance(system_id: str, session: ReadSession, who: ReviewDeskOnly) -> dict[str, Any]:
+def provenance(
+    system_id: str, session: ReadSession, who: ReviewDeskOnly, systems: Systems
+) -> dict[str, Any]:
     """Who uploaded the system's evidence and who wrote its facts (review-desk's
     conflict-of-interest check: such a person cannot decide the system's findings)."""
+    tenant = systems.tenant_of(system_id)
+    if tenant is not None:
+        log_access(session, who, tenant, "provenance.read", {"system": system_id})
     uploaders = session.scalars(
         select(EvidenceDocument.uploaded_by).where(EvidenceDocument.system_id == system_id)
     )
@@ -323,8 +361,11 @@ def get_assessment(
     row = session.get(Assessment, assessment_id)
     if row is None:
         raise HTTPException(404, "assessment not found")
-    check_system(systems, who, row.system_id, *EVIDENCE_READERS)
-    return engine.assessment_view(row)
+    tenant = check_system(systems, who, row.system_id, *EVIDENCE_READERS)
+    out = engine.assessment_view(row)
+    log_access(session, who, tenant, "assessment.read",
+               {"system": row.system_id, "assessment": assessment_id})  # fmt: skip
+    return out
 
 
 @app.get("/runs/{run_id}/assessment-results", tags=["assessments"])
@@ -335,8 +376,11 @@ def get_assessment_results(
     row = session.get(AssessmentResultsDocument, run_id)
     if row is None:
         raise HTTPException(404, "assessment run not found")
-    check_system(systems, who, row.system_id, *EVIDENCE_READERS)
-    return row.document
+    tenant = check_system(systems, who, row.system_id, *EVIDENCE_READERS)
+    document: dict[str, Any] = row.document
+    log_access(session, who, tenant, "assessment-results.read",
+               {"system": row.system_id, "run": run_id})  # fmt: skip
+    return document
 
 
 def get_review_desk() -> ReviewDesk:

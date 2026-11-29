@@ -891,6 +891,42 @@ gate = "session"
 scope = "tenant"
 note = "signed-in user; the services check the user's token again"
 
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/access-log"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's access-log records (who read evidence, admin actions)"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/access-log/verify"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "recomputes the tenant's access-log chain"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/access-log"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's access-log records (admin actions)"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/access-log/verify"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "recomputes the tenant's access-log chain"
+
 # Documented exceptions: the only places where a service reads across tenants (row-level
 # security widened in code). scripts/access_matrix.py fails if any other function calls
 # tenancy.widened(...) or binds every tenant.
@@ -928,3 +964,10 @@ functions = ["review_desk/cli.py:_log_command"]
 reads = "every tenant's decision chain and the closed legacy log"
 returns = "verification results and exports, to the operator's terminal"
 why = "An operator's command run inside the deployment (no HTTP caller); without it the app role would see no rows and an empty log would verify."
+
+[[exception]]
+service = "all services with tenant data"
+functions = ["govhub_shared/accesslog.py:record"]
+reads = "the head (sequence number and hash) of one tenant's access-log chain"
+returns = "nothing; it appends a record about an action on that tenant"
+why = "An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain."

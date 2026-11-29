@@ -31,7 +31,7 @@ from govhub_shared.rls_testing import (
 )
 
 TENANT_TABLES = ("evidence_documents", "evidence_passages", "system_facts", "assessments",
-                 "assessment_results_documents")  # fmt: skip
+                 "assessment_results_documents", "access_log")  # fmt: skip
 SYSTEMS = {"office-fictional-permits": "SYS-002", "agency-sample-benefits": "SYS-001"}
 PERMITS, OTHER = "office-fictional-permits", "agency-sample-benefits"
 FACTS = {"facts": {"widgets_in_service": {"value": 2, "source": "register"}}}
@@ -153,3 +153,27 @@ def test_the_api_through_the_app_role_keeps_tenants_apart(
     record: dict[str, Any] = api_rls.get(f"/systems/{SYSTEMS[OTHER]}/provenance",
                                          headers=desk).json()  # fmt: skip
     assert record["evidence_uploaders"] == ["test-user"]
+
+
+def test_access_log_records_cannot_be_written_into_another_tenant(
+    populated: dict[str, str], app_engine: Engine
+) -> None:
+    from assessment_engine.models import ACCESS_LOG
+    from govhub_shared import accesslog
+    from govhub_shared.auth.testing import user as _user
+
+    reviewer = _user("rv", reviewer=[PERMITS])
+    with session(app_engine, frozenset({PERMITS})) as s:
+        # Writing a record about another tenant appends to THAT tenant's chain only, with
+        # its seq read from that chain (the documented exception): never into PERMITS'.
+        mine_before = accesslog.head(s, ACCESS_LOG, PERMITS)["records"]
+        accesslog.record(s, ACCESS_LOG, service="test", tenant=OTHER, who=reviewer,
+                         action="settings.change", target={})  # fmt: skip
+        assert accesslog.head(s, ACCESS_LOG, PERMITS)["records"] == mine_before
+        assert accesslog.records(s, ACCESS_LOG, OTHER) == []  # still invisible afterwards
+        s.rollback()
+    with session(app_engine, frozenset({PERMITS})) as s, pytest.raises(ProgrammingError,
+                                                                     match="row-level"):  # fmt: skip
+        s.execute(ACCESS_LOG.insert().values(
+            tenant=OTHER, seq=999, action="evidence.read", actor="x", record_text="{}",
+            previous_hash="p", record_hash="h-planted"))  # fmt: skip

@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from govhub_shared import accesslog
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
 from govhub_shared.oscal import OscalValidationError, ProfileResolutionError, resolve_profile
@@ -24,6 +25,7 @@ from rulebook.api_source_diff import router as source_diff_router
 from rulebook.api_sources import router as sources_router
 from rulebook.deps import LangParam, Tx, User, scoped_session
 from rulebook.diff import CatalogDiff
+from rulebook.models import ACCESS_LOG
 from rulebook.profiles import store_loader
 
 app = FastAPI(
@@ -38,6 +40,7 @@ app.include_router(source_diff_router)
 app.include_router(inventory_router)
 app.include_router(impact_router)
 app.include_router(drafts_router)
+app.include_router(accesslog.router(ACCESS_LOG, scoped_session))
 
 # Internal tokens: public keys of every issuer (GOVHUB_TRUST_FILE). Without them every
 # protected endpoint answers 503 (fail closed).

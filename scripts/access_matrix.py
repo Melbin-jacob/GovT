@@ -101,8 +101,9 @@ def widening_functions() -> set[str]:
     import ast
 
     found = set()
-    for path in sorted((ROOT / "services").glob("*/src/*/**/*.py")):
-        if "migrations" in path.parts:
+    shared = sorted((ROOT / "shared/src/govhub_shared").glob("*.py"))
+    for path in sorted((ROOT / "services").glob("*/src/*/**/*.py")) + shared:
+        if "migrations" in path.parts or path.name in ("tenancy.py", "rls_testing.py"):
             continue
         tree = ast.parse(path.read_text("utf-8"))
         for node in ast.walk(tree):
@@ -115,8 +116,7 @@ def widening_functions() -> set[str]:
                          and ("tenancy.widened(" in ast.unparse(n)
                               or "tenancy.ALL_TENANTS" in ast.unparse(n))]  # fmt: skip
                 if not inner:
-                    rel = path.relative_to(path.parents[2])
-                    found.add(f"{'/'.join(rel.parts[1:])}:{node.name}")
+                    found.add(f"{path.parent.name}/{path.name}:{node.name}")
     return found
 
 

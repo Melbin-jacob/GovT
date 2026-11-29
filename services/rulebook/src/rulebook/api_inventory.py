@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
+from govhub_shared import accesslog
 from govhub_shared.auth import TENANT_ADMIN
 from rulebook import inventory as inv
 from rulebook.access import (
@@ -22,6 +23,7 @@ from rulebook.access import (
     visible_tenants,
 )
 from rulebook.deps import Tx, User, scoped_session
+from rulebook.models import ACCESS_LOG
 from rulebook.store import InvalidCatalogError, NotFoundError
 
 router = APIRouter()
@@ -144,6 +146,10 @@ def assign_profiles(
     system = _system(session, system_id, who.tenants_with(TENANT_ADMIN))
     require_assignment(who, system.tenant)
     try:
-        return inv.assign_profiles(session, system, body.profiles, user=who.id)
+        result = inv.assign_profiles(session, system, body.profiles, user=who.id)
     except inv.InventoryError as exc:
         raise InvalidCatalogError("profile assignment is invalid", exc.errors) from exc
+    accesslog.record(session, ACCESS_LOG, service="rulebook", tenant=system.tenant, who=who,
+                     action="profiles.assign",
+                     target={"system": system_id, "profiles": sorted(body.profiles)})  # fmt: skip
+    return result
