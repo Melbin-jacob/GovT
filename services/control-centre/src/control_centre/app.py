@@ -73,12 +73,26 @@ CSP = (
 )
 
 
+def csp() -> str:
+    """With OIDC sign-in, the "Sign in" form's redirect goes to the provider: browsers
+    apply form-action to that redirect, so the provider's origin (and only it) is allowed
+    as a form target. Nothing is ever loaded from it."""
+    settings = get_settings()
+    if settings.auth_mode != "oidc" or not settings.oidc_issuer:
+        return CSP
+    from urllib.parse import urlsplit
+
+    issuer = urlsplit(settings.oidc_issuer)
+    origin = f"{issuer.scheme}://{issuer.netloc}"
+    return CSP.replace("form-action 'self'", f"form-action 'self' {origin}")
+
+
 @app.middleware("http")
 async def security_headers(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = CSP
+    response.headers["Content-Security-Policy"] = csp()
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
