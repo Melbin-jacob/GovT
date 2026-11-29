@@ -95,6 +95,36 @@ def declared() -> dict[tuple[str, str, str], dict[str, Any]]:
     return {(e["service"], e["method"], e["path"]): e for e in data["route"]}
 
 
+def widening_functions() -> set[str]:
+    """``service_pkg/file.py:function`` of every function in the services' code that
+    widens row-level security (tenancy.widened or binding every tenant)."""
+    import ast
+
+    found = set()
+    for path in sorted((ROOT / "services").glob("*/src/*/**/*.py")):
+        if "migrations" in path.parts:
+            continue
+        tree = ast.parse(path.read_text("utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            body = ast.unparse(node)
+            if "tenancy.widened(" in body or "tenancy.ALL_TENANTS" in body:
+                inner = [n for n in ast.walk(node) if n is not node
+                         and isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)
+                         and ("tenancy.widened(" in ast.unparse(n)
+                              or "tenancy.ALL_TENANTS" in ast.unparse(n))]  # fmt: skip
+                if not inner:
+                    rel = path.relative_to(path.parents[2])
+                    found.add(f"{'/'.join(rel.parts[1:])}:{node.name}")
+    return found
+
+
+def exceptions() -> list[dict[str, Any]]:
+    data = tomllib.loads(TOML.read_text("utf-8"))
+    return list(data.get("exception", []))
+
+
 def problems() -> list[str]:
     matrix = declared()
     found = [r for s in APPS for r in _routes(s)]
@@ -118,6 +148,12 @@ def problems() -> list[str]:
                               f"{r['services']}")  # fmt: skip
     for key in sorted(set(matrix) - seen):
         issues.append(f"in docs/access-matrix.toml but not in the code: {' '.join(key)}")
+    documented = {f for e in exceptions() for f in e["functions"]}
+    widening = widening_functions()
+    for f in sorted(widening - documented):
+        issues.append(f"reads across tenants but is not a documented exception: {f}")
+    for f in sorted(documented - widening):
+        issues.append(f"documented exception no longer widens (or moved): {f}")
     return issues
 
 
@@ -150,7 +186,20 @@ def markdown() -> str:
     lines += [
         "platform-admin holds no tenant role: it reaches no tenant data (break-glass grants",
         "come in a later commit). Health and readiness probes are public on every service.",
+        "",
+        "## Documented cross-tenant reads (exceptions)",
+        "",
+        "Every request's database session sees only the caller's tenants (row-level security,",
+        "`docs/identity.md`). These are the only places that read across tenants; the check",
+        "fails if any other function widens the scope.",
+        "",
+        "| # | Service | Code | Reads | Returns | Why |",
+        "|---|---|---|---|---|---|",
     ]
+    for i, e in enumerate(exceptions(), start=1):
+        code = "<br>".join(f"`{f}`" for f in e["functions"])
+        lines.append(f"| {i} | {e['service']} | {code} | {e['reads']} | {e['returns']} "
+                     f"| {e['why']} |")  # fmt: skip
     return "\n".join(lines) + "\n"
 
 

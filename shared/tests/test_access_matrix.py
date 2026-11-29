@@ -50,3 +50,21 @@ def test_an_unlisted_route_fails(tmp_path: Path) -> None:
         assert any(p.startswith("not in docs/access-matrix.toml") for p in script["problems"]())
     finally:
         script["problems"].__globals__["TOML"] = ROOT / "docs/access-matrix.toml"
+
+
+def test_every_cross_tenant_read_is_a_documented_exception(tmp_path: Path) -> None:
+    script = _script()
+    assert script["widening_functions"]() == {
+        f for e in script["exceptions"]() for f in e["functions"]
+    }
+    text = (ROOT / "docs/access-matrix.toml").read_text("utf-8")
+    start = text.index("[[exception]]")
+    end = text.index("[[exception]]", start + 1)
+    trimmed = tmp_path / "m.toml"
+    trimmed.write_text(text[:start] + text[end:], "utf-8")  # drop the first exception
+    script["problems"].__globals__["TOML"] = trimmed
+    try:
+        assert "reads across tenants but is not a documented exception: " \
+               "review_desk/app.py:intake" in script["problems"]()  # fmt: skip
+    finally:
+        script["problems"].__globals__["TOML"] = ROOT / "docs/access-matrix.toml"

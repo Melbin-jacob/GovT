@@ -66,6 +66,16 @@ make down
 Health checks: `GET /health` (process up) and `GET /ready` (database reachable).
 Interactive API docs: http://localhost:8000/docs.
 
+**Tests against your own PostgreSQL** (instead of the Compose one): set the four test URLs
+(`RULEBOOK_TEST_DATABASE_URL`, `REVIEW_DESK_TEST_DATABASE_URL`,
+`ASSESSMENT_TEST_DATABASE_URL`, `CONTROL_CENTRE_TEST_DATABASE_URL`). The row-level
+security tests log in as a test role, `govhub_rls_test`, which they create on first run,
+so the test user needs `CREATEROLE` (CI's and Compose's test user is a superuser already):
+
+```bash
+psql -U postgres -c "ALTER ROLE govhub CREATEROLE"
+```
+
 ## Import the golden set
 
 `data/golden/dadm-section6.csv` is the hand-mapped golden set for section 6 of the

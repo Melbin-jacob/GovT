@@ -59,8 +59,8 @@ class Service:
     def put(self, path: str, body: Any, headers: dict[str, str] | None = None) -> Any:
         return self.call("PUT", path, json=body, headers=headers).json()
 
-    def text(self, path: str) -> str:
-        return self.call("GET", path).text
+    def text(self, path: str, **params: Any) -> str:
+        return self.call("GET", path, params=params or None).text
 
     def upload(self, path: str, filename: str, data: bytes) -> Any:
         return self.call("POST", path, files={"file": (filename, data)}).json()

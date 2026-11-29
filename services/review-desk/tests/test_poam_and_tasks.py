@@ -78,7 +78,8 @@ def test_remediation_creates_poam_item_and_task(
     decision_note, checkpoint_note = reassessment["work_notes"][-2:]
     assert "WID-6.1.2: accept-with-remediation by governance-officer-01" in decision_note
     assert (
-        checkpoint_note == f"GovHub decision-log checkpoint seq=1 head={body['log']['record_hash']}"
+        checkpoint_note == f"GovHub decision-log checkpoint tenant={finding['tenant']} seq=1 "
+        f"head={body['log']['record_hash']}"
     )
 
     doc = desk.get(f"/poam/{finding['system_id']}", headers=OFFICER).json()
@@ -145,4 +146,6 @@ def test_decisions_are_logged_even_without_connector(
     assert body["side_effects"]["poam"]["version"] == 1  # POA&M is local, always recorded
     record = desk.get(f"/findings/{finding['id']}/decisions", headers=OFFICER).json()[0]
     assert record["side-effects"]["remediation-task"]["status"].startswith("not sent")
-    assert desk.get("/decision-log/verify", headers=OFFICER).json()["ok"] is True
+    verified = desk.get("/decision-log/verify", headers=OFFICER,
+                        params={"tenant": finding["tenant"]})  # fmt: skip
+    assert verified.json()["ok"] is True

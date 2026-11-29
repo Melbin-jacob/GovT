@@ -214,6 +214,7 @@ def post_decision(
     session.commit()  # the checkpoint must describe a committed log
     settings = get_settings()
     checkpoint = checkpoints.write(
+        tenant=row.tenant,
         seq=row.seq,
         head_hash=row.record_hash,
         every=settings.checkpoint_every,
@@ -224,7 +225,12 @@ def post_decision(
     return {
         "finding": queue.finding_view(finding),
         "side_effects": record["side-effects"],
-        "log": {"seq": row.seq, "record_hash": row.record_hash, "previous_hash": row.previous_hash},
+        "log": {
+            "tenant": row.tenant,
+            "seq": row.seq,
+            "record_hash": row.record_hash,
+            "previous_hash": row.previous_hash,
+        },
         "checkpoint": checkpoint,
     }
 
@@ -281,21 +287,21 @@ def get_decisions(
 
 
 def trusted_checkpoints(
-    trust: list[str], sink: TaskSink
+    trust: list[str], sink: TaskSink, chain: str
 ) -> tuple[list[decision_log.Checkpoint], dict[str, Any]]:
-    """Checkpoints from the external sources named in ``trust`` (file, servicenow)."""
+    """One chain's checkpoints from the external sources named in ``trust``."""
     from pathlib import Path
 
     found: list[decision_log.Checkpoint] = []
     sources: dict[str, Any] = {}
     if "file" in trust:
         path = get_settings().checkpoint_file
-        from_file = checkpoints.read_file(Path(path)) if path else []
+        from_file = checkpoints.read_file(Path(path), chain) if path else []
         sources["file"] = {"path": path, "checkpoints": len(from_file)}
         found += from_file
     if "servicenow" in trust:
         notes = sink.task_notes()
-        from_sn = checkpoints.parse_notes(notes or [])
+        from_sn = checkpoints.parse_notes(notes or [], chain)
         sources["servicenow"] = {
             "available": notes is not None,
             "checkpoints": len(from_sn),
@@ -308,6 +314,33 @@ TrustQ = Annotated[
     list[str],
     Query(description="External checkpoint sources to trust: file, servicenow"),
 ]
+TenantQ = Annotated[str, Query(description="The tenant whose chain to use")]
+
+
+def _check_trust(trust: list[str]) -> None:
+    unknown = sorted(set(trust) - {"file", "servicenow"})
+    if unknown:
+        raise HTTPException(422, f"unknown trust source(s) {unknown}; use file, servicenow")
+
+
+def _chain(user: Principal, tenant: str) -> str:
+    """The tenant's chain, if the caller may read it (another tenant's: "not found")."""
+    visible = visible_tenants(user)
+    if visible is not None and tenant not in visible:
+        raise HTTPException(404, f"no decision log for tenant {tenant}")
+    return tenant
+
+
+@app.get("/decision-log/chains", tags=["decision log"])
+def list_chains(session: ReadSession, user: LogReader) -> dict[str, Any]:
+    """The caller's tenants' chains (head and size) and the closed legacy log's closure."""
+    visible = visible_tenants(user)
+    stored = set(decision_log.chain_tenants(session))
+    tenants = stored if visible is None else (stored & visible) | visible
+    return {
+        "chains": [decision_log.checkpoint(session, t) for t in sorted(tenants)],
+        "legacy": decision_log.legacy_closure(session),
+    }
 
 
 @app.get("/decision-log/verify", tags=["decision log"])
@@ -315,32 +348,53 @@ def verify_log(
     session: ReadSession,
     user: LogReader,
     sink: Sink,
+    tenant: TenantQ,
     trust: TrustQ = [],  # noqa: B006 - FastAPI query default
     expect_seq: int | None = None,
     expect_head: str | None = None,
 ) -> dict[str, Any]:
-    """Recompute every hash and link. Checkpoints from the trusted external sources (or a
-    given seq + head hash) must still match, which detects records removed from the end."""
-    unknown = sorted(set(trust) - {"file", "servicenow"})
-    if unknown:
-        raise HTTPException(422, f"unknown trust source(s) {unknown}; use file, servicenow")
-    found, sources = trusted_checkpoints(trust, sink)
-    # The one chain spans every tenant: verified whole, returning counts and hashes only.
+    """Recompute every hash and link of the tenant's chain. Checkpoints from the trusted
+    external sources (or a given seq + head hash) must still match, which detects records
+    removed from the end."""
+    _check_trust(trust)
+    chain = _chain(user, tenant)
+    found, sources = trusted_checkpoints(trust, sink, chain)
+    result = decision_log.verify_chain(
+        session, chain, expect_seq=expect_seq, expect_head=expect_head, checkpoints=found
+    ).as_dict()
+    return {"tenant": chain, **result, "trusted_sources": sources}
+
+
+@app.get("/decision-log/legacy", tags=["decision log"])
+def verify_legacy_log(
+    session: ReadSession,
+    user: LogReader,
+    sink: Sink,
+    trust: TrustQ = [],  # noqa: B006 - FastAPI query default
+) -> dict[str, Any]:
+    """The closed single log (every tenant's records before per-tenant chains), verified
+    whole against its recorded closing head and the trusted checkpoints. Returns counts
+    and hashes only, so it reads across tenants."""
+    _check_trust(trust)
+    found, sources = trusted_checkpoints(trust, sink, decision_log.LEGACY)
     with tenancy.widened(session, tenancy.ALL_TENANTS):
-        result = decision_log.verify_db(
-            session, expect_seq=expect_seq, expect_head=expect_head, checkpoints=found
-        ).as_dict()
-    return {**result, "trusted_sources": sources}
+        result = decision_log.verify_legacy(session, checkpoints=found).as_dict()
+        closure = decision_log.legacy_closure(session)
+    return {"closure": closure, **result, "trusted_sources": sources}
 
 
 @app.get("/decision-log/checkpoint-status", tags=["decision log"])
-def checkpoint_status(session: ReadSession, user: LogReader, sink: Sink) -> dict[str, Any]:
-    """Latest external checkpoint from each source, compared with the database head."""
-    with tenancy.widened(session, tenancy.ALL_TENANTS):  # seq and hash only
-        head = decision_log.checkpoint(session)
-    out: dict[str, Any] = {"database_head": head, "every": get_settings().checkpoint_every}
+def checkpoint_status(
+    session: ReadSession, user: LogReader, sink: Sink, tenant: TenantQ
+) -> dict[str, Any]:
+    """Latest external checkpoint of the tenant's chain from each source, compared with
+    the database head."""
+    chain = _chain(user, tenant)
+    head = decision_log.checkpoint(session, chain)
+    out: dict[str, Any] = {"tenant": chain, "database_head": head,
+                           "every": get_settings().checkpoint_every}  # fmt: skip
     for source in ("file", "servicenow"):
-        found, info = trusted_checkpoints([source], sink)
+        found, info = trusted_checkpoints([source], sink, chain)
         latest = max(found, key=lambda c: c.seq, default=None)
         out[source] = {
             **info[source],
@@ -352,23 +406,11 @@ def checkpoint_status(session: ReadSession, user: LogReader, sink: Sink) -> dict
 
 
 @app.get("/decision-log/export", tags=["decision log"], response_class=PlainTextResponse)
-def export_log(session: ReadSession, user: LogExporter) -> str:
-    """JSON Lines with the exact hashed text of the records of the caller's tenants
-    (verify offline with ``review-desk verify-log --file``). TODO(review-desk): with one
-    chain for every tenant, an export limited to some tenants does not verify on its own;
-    per-tenant chains (Milestone 7, commit 10) fix that. ``GET /decision-log/verify``
-    checks the whole chain server-side without showing its content."""
-    visible = visible_tenants(user)
-    lines = list(decision_log.export_lines(session))
-    if visible is not None:
-        lines = [line for line in lines if _record_tenant(line) in visible]
-    return "\n".join(lines) + "\n"
-
-
-def _record_tenant(line: str) -> str | None:
-    record = json.loads(json.loads(line)["record"])
-    tenant = record.get("tenant")
-    return str(tenant) if tenant is not None else None
+def export_log(session: ReadSession, user: LogExporter, tenant: TenantQ) -> str:
+    """JSON Lines with the exact hashed text of the tenant's chain: verifiable on its own
+    (``review-desk verify-log --file`` or ``POST /decision-log/verify-export``)."""
+    chain = _chain(user, tenant)
+    return "".join(line + "\n" for line in decision_log.export_lines(session, chain))
 
 
 @app.post("/decision-log/verify-export", tags=["decision log"])
@@ -378,23 +420,25 @@ async def verify_export(
     expect_seq: int | None = None,
     expect_head: str | None = None,
 ) -> dict[str, Any]:
-    """Verify an exported JSON Lines file sent as the request body (same check as
+    """Verify one tenant's exported chain sent as the request body (same check as
     ``review-desk verify-log --file``). Nothing is stored."""
-    body = (await request.body()).decode("utf-8")
+    lines = (await request.body()).decode("utf-8").splitlines()
     try:
-        entries = decision_log.file_entries(body.splitlines())
+        entries = decision_log.file_entries(lines)
+        tenant = decision_log.export_tenant(lines)
     except (ValueError, KeyError) as exc:
         raise HTTPException(422, f"not a decision-log export: {exc}") from exc
-    return decision_log.verify_entries(
-        entries, expect_seq=expect_seq, expect_head=expect_head
-    ).as_dict()
+    if lines and tenant is None:
+        raise HTTPException(422, "an export holds exactly one tenant's chain")
+    result = decision_log.verify_entries(entries, expect_seq=expect_seq, expect_head=expect_head)
+    return {"tenant": tenant, **result.as_dict()}
 
 
 @app.get("/decision-log/checkpoint", tags=["decision log"])
-def get_checkpoint(session: ReadSession, user: LogReader) -> dict[str, Any]:
-    """Current head (seq, hash). Keep it outside the hub to detect truncation later."""
-    with tenancy.widened(session, tenancy.ALL_TENANTS):  # seq and hash only
-        return decision_log.checkpoint(session)
+def get_checkpoint(session: ReadSession, user: LogReader, tenant: TenantQ) -> dict[str, Any]:
+    """Current head (seq, hash) of the tenant's chain. Keep it outside the hub to detect
+    truncation later."""
+    return decision_log.checkpoint(session, _chain(user, tenant))
 
 
 def _rate_config() -> forecast.RateConfig:

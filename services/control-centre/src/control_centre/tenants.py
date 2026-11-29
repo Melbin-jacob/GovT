@@ -37,6 +37,11 @@ def tenant_view(t: Tenant) -> dict[str, Any]:
     }
 
 
+def tenant_names(session: Session, lang: str) -> dict[str, str]:
+    """Tenant ID -> display name in ``lang`` (the tenants list is platform-wide)."""
+    return {t.id: t.name_fr if lang == "fr" else t.name_en for t in all_tenants(session)}
+
+
 def all_tenants(session: Session) -> list[Tenant]:
     return list(session.scalars(select(Tenant).order_by(Tenant.id)))
 

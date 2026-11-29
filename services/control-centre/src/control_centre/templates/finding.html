@@ -10,7 +10,7 @@
 {% if decided %}
 <div class="alert alert-ok" role="status" id="result" tabindex="-1">
   <p>{{ t('decide.recorded', seq=decided) }}</p>
-  <p><a href="/{{ lang }}/decision-log">{{ t('decide.see_log') }}</a></p>
+  <p><a href="/{{ lang }}/decision-log?tenant={{ finding.tenant }}">{{ t('decide.see_log') }}</a></p>
 </div>
 {% endif %}
 

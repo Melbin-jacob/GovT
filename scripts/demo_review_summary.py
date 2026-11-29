@@ -89,10 +89,12 @@ export_ok, tampered, truncated = (
     load("verify-tampered.json"),
     load("verify-truncated.json"),
 )
+legacy = load("verify-legacy.json")
 print(
-    f"\n[7] Decision log: {verify['records']} records, ok={verify['ok']}, "
+    f"\n[7] Decision log of {verify['tenant']}: {verify['records']} records, ok={verify['ok']}, "
     f"head #{checkpoint['head_seq']} {checkpoint['head_hash'][:23]}..."
 )
+print(f"    closed legacy log: {legacy['records']} records, ok={legacy['ok']}")
 print(
     f"    external checkpoints checked: {verify['checkpoints_checked']} "
     f"(sources: {verify['trusted_sources']})"
@@ -101,6 +103,8 @@ print(f"    exported copy:  ok={export_ok['ok']}")
 print(f"    tampered copy:  ok={tampered['ok']}  {tampered['problems']}")
 print(f"    truncated copy: ok={truncated['ok']}  {truncated['problems']}")
 check(verify["ok"] and export_ok["ok"], "log should verify")
+check(legacy["ok"], "the closed legacy log should verify")
+check(verify["records"] == 5 and export_ok["tenant"] == verify["tenant"], "one tenant's chain")
 check(verify["checkpoints_checked"] > 0, "no external checkpoints were written")
 check(not tampered["ok"] and "seq 2" in tampered["problems"][0], "tampering not detected")
 check(

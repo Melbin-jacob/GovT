@@ -23,19 +23,21 @@ from review_desk.config import get_settings
 
 ACCEPT = {"action": "accept", "annotation": "Evidence is sufficient."}
 TRUNCATED = "log ends at seq 3 but checkpoint says 5 (records removed from the end)"
+T = "agency-sample-benefits"  # the chain these tests use
 
 
 def _decide_five(desk: TestClient, impact_report: dict[str, Any]) -> list[dict[str, Any]]:
-    findings = load_report(desk, impact_report)[:5]
+    findings = [f for f in load_report(desk, impact_report) if f["tenant"] == T][:5]
     assert len(findings) == 5
     return [decide(desk, f["id"], ACCEPT).json() for f in findings]
 
 
 def _delete_newest(engine: Engine) -> None:
     with engine.begin() as conn:
-        conn.execute(text("ALTER TABLE decision_log DISABLE TRIGGER USER"))
-        conn.execute(text("DELETE FROM decision_log WHERE seq > 3"))
-        conn.execute(text("ALTER TABLE decision_log ENABLE TRIGGER USER"))
+        conn.execute(text("ALTER TABLE tenant_decision_log DISABLE TRIGGER USER"))
+        conn.execute(text("DELETE FROM tenant_decision_log WHERE tenant = :t AND seq > 3"),
+                     {"t": T})  # fmt: skip
+        conn.execute(text("ALTER TABLE tenant_decision_log ENABLE TRIGGER USER"))
 
 
 def test_each_decision_writes_both_checkpoints(
@@ -49,25 +51,26 @@ def test_each_decision_writes_both_checkpoints(
         cp = body["checkpoint"]
         assert cp == {
             "due": True,
+            "tenant": T,
             "seq": i,
             "head_hash": body["log"]["record_hash"],
             "file": "written",
             "servicenow": "sent",
         }
     lines = [json.loads(x) for x in checkpoint_file.read_text("utf-8").splitlines()]
-    assert [x["seq"] for x in lines] == [1, 2, 3, 4, 5]
+    assert [(x["tenant"], x["seq"]) for x in lines] == [(T, i) for i in range(1, 6)]
     notes = " ".join(
         n for t in servicenow.state.mock.tables["u_govhub_task"] for n in t.get("work_notes", [])
     )
-    assert checkpoints.note_text(5, bodies[-1]["log"]["record_hash"]) in notes
+    assert checkpoints.note_text(T, 5, bodies[-1]["log"]["record_hash"]) in notes
 
-    status = desk.get("/decision-log/checkpoint-status", headers=OFFICER).json()
+    status = desk.get("/decision-log/checkpoint-status", headers=OFFICER, params={"tenant": T})
+    status = status.json()
     assert status["file"]["latest_seq"] == 5
     assert status["servicenow"]["latest_seq"] == 5
     assert status["file"]["behind_database"] == 0
-    result = desk.get(
-        "/decision-log/verify", headers=OFFICER, params={"trust": ["file", "servicenow"]}
-    ).json()
+    result = desk.get("/decision-log/verify", headers=OFFICER,
+                      params={"tenant": T, "trust": ["file", "servicenow"]}).json()  # fmt: skip
     assert result["ok"] is True
     assert result["checkpoints_checked"] == 10
 
@@ -84,11 +87,12 @@ def test_owner_deleting_newest_records_is_detected(
     _delete_newest(review_engine)
 
     # The chain that is left is internally consistent: without a checkpoint it passes.
-    plain = desk.get("/decision-log/verify", headers=OFFICER).json()
+    plain = desk.get("/decision-log/verify", headers=OFFICER, params={"tenant": T}).json()
     assert plain["ok"] is True
     assert plain["head_seq"] == 3
 
-    result = desk.get("/decision-log/verify", headers=OFFICER, params={"trust": trust}).json()
+    params = {"tenant": T, "trust": trust}
+    result = desk.get("/decision-log/verify", headers=OFFICER, params=params).json()
     assert result["ok"] is False
     assert any(p.startswith(TRUNCATED) for p in result["problems"]), result["problems"]
     assert any(trust in p for p in result["problems"])
@@ -133,4 +137,23 @@ def test_batch_checkpoints_and_failures_do_not_block_decisions(
     second = bodies[1]["checkpoint"]
     assert second["file"].startswith("not written: IsADirectoryError")
     assert second["servicenow"].startswith("not sent: connector-hub not configured")
-    assert desk.get("/decision-log/verify", headers=OFFICER).json()["records"] == 5
+    verified = desk.get("/decision-log/verify", headers=OFFICER, params={"tenant": T})
+    assert verified.json()["records"] == 5
+
+
+def test_checkpoints_belong_to_one_chain(tmp_path: Path) -> None:
+    """Each checkpoint names its tenant's chain; ones written before per-tenant chains
+    (no tenant) belong to the closed legacy log only."""
+    from review_desk.decision_log import LEGACY
+
+    head = "sha256:" + "a" * 64
+    notes = [("TASK1", f"GovHub decision-log checkpoint seq=7 head={head}"),
+             ("TASK2", checkpoints.note_text(T, 2, head))]  # fmt: skip
+    assert [c.seq for c in checkpoints.parse_notes(notes, LEGACY)] == [7]
+    assert [c.seq for c in checkpoints.parse_notes(notes, T)] == [2]
+    assert checkpoints.parse_notes(notes, "office-fictional-permits") == []
+    path = tmp_path / "cp.jsonl"
+    path.write_text(json.dumps({"seq": 7, "head_hash": head}) + "\n"
+                    + json.dumps({"tenant": T, "seq": 2, "head_hash": head}) + "\n")  # fmt: skip
+    assert [c.seq for c in checkpoints.read_file(path, LEGACY)] == [7]
+    assert [c.seq for c in checkpoints.read_file(path, T)] == [2]

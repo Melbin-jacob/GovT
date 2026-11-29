@@ -126,8 +126,10 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   (a test fails otherwise); routes take their session from the binding dependency, never
   `get_session` directly. A cross-tenant read is `tenancy.widened(...)`, named in code
   and in `docs/identity.md`.
-- The decision log is append-only and hash-chained; never update or delete its rows.
-  Its head is checkpointed outside the database (ServiceNow work note + checkpoint file on
+- Decision logs are append-only and hash-chained, one chain per tenant
+  (`tenant_decision_log`); never update or delete their rows. The single pre-M7 log
+  (`decision_log`) is closed and kept, verified against its recorded closing head. Each
+  chain's head is checkpointed outside the database (ServiceNow work note + checkpoint file on
   a separate volume); a checkpoint failure is reported, never blocks a decision.
 
 ## Assessment engine

@@ -73,6 +73,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/decision-log/export` | require | AU, RV, TA | - | tenant | records of the caller's tenants |
 | POST | `/decision-log/verify-export` | require | AU, RV, TA | - | tenant |  |
 | GET | `/decision-log/checkpoint` | require | AU, RV, TA | - | tenant |  |
+| GET | `/decision-log/chains` | require | AU, RV, TA | - | tenant | the caller's tenants' chains; the legacy log's closing head |
+| GET | `/decision-log/legacy` | require | AU, RV, TA | - | platform | documented exception: verifies the closed single log across tenants, counts and hashes only |
 | POST | `/forecast` | require | AU, GO, RV, TA | - | tenant |  |
 | GET | `/forecast` | require | AU, GO, RV, TA | - | tenant |  |
 
@@ -140,3 +142,17 @@ the services behind them check the user's token again), `public`.
 
 platform-admin holds no tenant role: it reaches no tenant data (break-glass grants
 come in a later commit). Health and readiness probes are public on every service.
+
+## Documented cross-tenant reads (exceptions)
+
+Every request's database session sees only the caller's tenants (row-level security,
+`docs/identity.md`). These are the only places that read across tenants; the check
+fails if any other function widens the scope.
+
+| # | Service | Code | Reads | Returns | Why |
+|---|---|---|---|---|---|
+| 1 | review-desk | `review_desk/app.py:intake` | findings of every tenant (to create and de-duplicate them) | the created findings | Impact-report intake is platform-wide: a governance officer or the hub's own services post it. |
+| 2 | review-desk | `review_desk/app.py:verify_legacy_log` | the closed legacy decision log (every tenant's records before per-tenant chains) | counts, sequence numbers and hashes only; no record content | The closed log is one chain across tenants; it can only be verified whole. |
+| 3 | review-desk | `review_desk/forecast.py:measured_seconds` | review durations of every tenant's decisions | one platform-wide median (minutes per finding) | The review rate is a platform statistic; only the durations are read, not the records. |
+| 4 | review-desk | `review_desk/app.py:forecast_report`<br>`review_desk/app.py:forecast_queue` | open findings of every tenant, for a governance officer only (others keep their own scope) | hours and counts per tenant; no findings | Governance officers plan review capacity across departments. |
+| 5 | review-desk | `review_desk/cli.py:_log_command` | every tenant's decision chain and the closed legacy log | verification results and exports, to the operator's terminal | An operator's command run inside the deployment (no HTTP caller); without it the app role would see no rows and an empty log would verify. |

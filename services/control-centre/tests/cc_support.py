@@ -117,7 +117,17 @@ def stub_review(hub: FakeHub) -> dict[str, Any]:
     return dict(finding)
 
 
+LOG_TENANTS = ("agency-sample-benefits", "office-fictional-permits")
+LEGACY_CLOSURE = {"head_seq": 9, "head_hash": "sha256:" + "c" * 64, "records": 9,
+                  "closed_at": "2026-11-29T00:00:00+00:00"}  # fmt: skip
+
+
 def stub_log(hub: FakeHub) -> None:
+    chains = [{"tenant": t, "head_seq": 5, "head_hash": "sha256:" + "0" * 64, "records": 5}
+              for t in LOG_TENANTS]  # fmt: skip
+    hub.desk.on("GET", "/decision-log/chains", {"chains": chains, "legacy": LEGACY_CLOSURE})
+    hub.desk.on("GET", "/decision-log/legacy", {**fixture("verify.json"), "records": 9,
+                                                "closure": LEGACY_CLOSURE})  # fmt: skip
     hub.desk.on("GET", "/decision-log/export", (FIXTURES / "decision-log.jsonl").read_text("utf-8"))
     hub.desk.on("GET", "/decision-log/checkpoint-status", fixture("checkpoint-status.json"))
     hub.desk.on("GET", "/decision-log/verify", fixture("verify.json"))

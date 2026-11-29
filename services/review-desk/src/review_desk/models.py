@@ -94,8 +94,8 @@ class ReviewSession(Base):
 
 
 class DecisionRecord(Base):
-    """One entry of the append-only, hash-chained decision log (see decision_log.py).
-    ``record_text`` is the exact canonical JSON that was hashed."""
+    """One entry of the LEGACY single decision log (one chain for every tenant), closed in
+    Milestone 7: kept and verifiable, no new records (decision_log.py)."""
 
     __tablename__ = "decision_log"
 
@@ -111,6 +111,35 @@ class DecisionRecord(Base):
     tenant: Mapped[str | None] = mapped_column(
         String(100), Computed("(record_text::jsonb) ->> 'tenant'", persisted=True), nullable=True
     )
+
+
+class TenantDecisionRecord(Base):
+    """One entry of a tenant's append-only, hash-chained decision log (decision_log.py):
+    one chain per tenant. ``record_text`` is the exact canonical JSON that was hashed."""
+
+    __tablename__ = "tenant_decision_log"
+
+    tenant: Mapped[str] = mapped_column(String(100), primary_key=True)
+    seq: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    uuid: Mapped[str] = mapped_column(String(36), unique=True)
+    finding_id: Mapped[str] = mapped_column(String(36), index=True)
+    action: Mapped[str] = mapped_column(String(40))
+    record_text: Mapped[str] = mapped_column(Text)
+    previous_hash: Mapped[str] = mapped_column(String(71))
+    record_hash: Mapped[str] = mapped_column(String(71), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LogClosure(Base):
+    """The final head of a closed log (the single legacy decision log). Append-only."""
+
+    __tablename__ = "log_closures"
+
+    log: Mapped[str] = mapped_column(String(40), primary_key=True)
+    head_seq: Mapped[int] = mapped_column(BigInteger)
+    head_hash: Mapped[str] = mapped_column(String(71))
+    records: Mapped[int] = mapped_column(BigInteger)
+    closed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class PoamVersion(Base):

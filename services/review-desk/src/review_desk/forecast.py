@@ -23,7 +23,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 from govhub_shared import tenancy
-from review_desk.models import DecisionRecord, Finding
+from review_desk.models import DecisionRecord, Finding, TenantDecisionRecord
 from review_desk.queue import OPEN_STATES
 
 
@@ -56,10 +56,12 @@ def load_rate_config(path: Path) -> RateConfig:
 def measured_seconds(session: Session) -> list[float]:
     """Timed review durations from every tenant's decisions: the rate is a platform
     statistic, so this reads across tenants (row-level security), the durations only."""
-    seconds = DecisionRecord.record_text.cast(JSONB)["review-seconds"]
+    values: list[object] = []
     with tenancy.widened(session, tenancy.ALL_TENANTS):
-        rows = session.scalars(select(seconds).order_by(DecisionRecord.seq)).all()
-    return [float(v) for v in rows if isinstance(v, int | float) and not isinstance(v, bool)]
+        for table in (DecisionRecord, TenantDecisionRecord):
+            seconds = table.record_text.cast(JSONB)["review-seconds"]
+            values += session.scalars(select(seconds).order_by(table.created_at)).all()
+    return [float(v) for v in values if isinstance(v, int | float) and not isinstance(v, bool)]
 
 
 def current_rate(session: Session, config: RateConfig) -> dict[str, Any]:

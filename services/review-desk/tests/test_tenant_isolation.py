@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from review_desk_support import DEMO_TENANTS, REVIEW_TABLES, load_report
+from review_desk_support import DEMO_TENANTS, TENANT_TABLES, legacy_log, load_report
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session, sessionmaker
@@ -62,9 +62,13 @@ def desk_rls(desk: TestClient, app_engine: Engine) -> TestClient:
 
 
 @pytest.fixture
-def populated(desk_rls: TestClient, impact_report: dict[str, Any]) -> list[dict[str, Any]]:
-    """Through the app role: intake (a governance officer, platform-wide), then one timed
-    decision with a POA&M item in every tenant, alternating tenants on the one chain."""
+def populated(
+    desk_rls: TestClient, impact_report: dict[str, Any], review_engine: Engine
+) -> list[dict[str, Any]]:
+    """A closed legacy log with records of every tenant; then through the app role:
+    intake (a governance officer, platform-wide) and one timed decision with a POA&M item
+    in every tenant (each in its own tenant's chain)."""
+    legacy_log(review_engine, len(DEMO_TENANTS))
     findings = load_report(desk_rls, impact_report)
     for tenant in sorted({f["tenant"] for f in findings}):
         finding = next(f for f in findings if f["tenant"] == tenant)
@@ -82,15 +86,15 @@ def test_every_tenant_table_has_row_level_security(review_engine: Engine) -> Non
         with_tenant = set(conn.scalars(text(
             "SELECT table_name FROM information_schema.columns "
             "WHERE table_schema = 'public' AND column_name = 'tenant'")))  # fmt: skip
-    assert with_tenant == set(REVIEW_TABLES)
-    for table in REVIEW_TABLES:
+    assert with_tenant == set(TENANT_TABLES)
+    for table in TENANT_TABLES:
         assert rls_enabled(review_engine, table) == (True, False), table  # enabled, not forced
 
 
 def test_an_unbound_connection_sees_nothing(
     populated: list[dict[str, Any]], review_engine: Engine, app_engine: Engine
 ) -> None:
-    for table in REVIEW_TABLES:
+    for table in TENANT_TABLES:
         assert sum(owner_tenants(review_engine, table).values()) > 0, table
         with unbound_session(app_engine) as s:
             assert s.scalar(text(f"SELECT count(*) FROM {table}")) == 0, table  # noqa: S608
@@ -100,7 +104,7 @@ def test_an_unbound_connection_sees_nothing(
 def test_a_bound_connection_sees_only_its_tenants(
     populated: list[dict[str, Any]], review_engine: Engine, app_engine: Engine
 ) -> None:
-    for table in REVIEW_TABLES:
+    for table in TENANT_TABLES:
         owner = owner_tenants(review_engine, table)
         assert set(owner) == set(DEMO_TENANTS), table
         assert tenants_seen(app_engine, table, frozenset({PERMITS})) == {PERMITS: owner[PERMITS]}
@@ -128,8 +132,8 @@ def test_writes_into_another_tenant_are_refused(
         gone = s.execute(text("DELETE FROM review_sessions WHERE tenant = :o"), {"o": OTHER})
         assert gone.rowcount == 0  # type: ignore[attr-defined]
         s.rollback()
-    # A decision record for another tenant, even though the chain head is read across
-    # tenants (the insert is still checked).
+    # A decision record in another tenant's chain: its head is invisible and the insert
+    # is checked.
     record = {"uuid": str(uuid.uuid4()), "finding-uuid": theirs["id"], "action": "accept",
               "tenant": OTHER}  # fmt: skip
     with session(app_engine, scope) as s, pytest.raises(ProgrammingError, match="row-level"):
@@ -148,24 +152,34 @@ def test_the_api_through_the_app_role_keeps_tenants_apart(
     assert {p["system_id"] for p in desk_rls.get("/poam", headers=permits).json()} <= {
         f["system_id"] for f in populated if f["tenant"] == PERMITS
     }
-    export = desk_rls.get("/decision-log/export", headers=permits).text.splitlines()
-    assert {json.loads(json.loads(line)["record"])["tenant"] for line in export} == {PERMITS}
+    export = desk_rls.get("/decision-log/export", headers=permits, params={"tenant": PERMITS})
+    assert {json.loads(json.loads(line)["record"])["tenant"]
+            for line in export.text.splitlines()} == {PERMITS}  # fmt: skip
+    # History of a finding includes its legacy decisions only for visible tenants.
+    with_other = desk_rls.get("/decision-log/export", headers=permits, params={"tenant": OTHER})
+    assert with_other.status_code == 404
 
 
-def test_one_chain_still_verifies_through_the_app_role(
+def test_each_chain_verifies_through_the_app_role(
     populated: list[dict[str, Any]], desk_rls: TestClient, review_engine: Engine
 ) -> None:
-    """Decisions in alternating tenants each linked to the true head (read across tenants);
-    verification and checkpoints cover the whole chain but return only counts and hashes."""
+    """Each tenant's decision opened its own chain (seq 1) without reading any other
+    tenant's records; the closed legacy log still verifies whole (counts and hashes)."""
     with review_engine.connect() as conn:
-        seqs = list(conn.scalars(text("SELECT seq FROM decision_log ORDER BY seq")))
-    assert seqs == list(range(1, len(DEMO_TENANTS) + 1))
+        heads = dict(conn.execute(text("SELECT tenant, max(seq) FROM tenant_decision_log "
+                                       "GROUP BY tenant")).all())  # fmt: skip
+    assert heads == dict.fromkeys(DEMO_TENANTS, 1)
     permits = reviewer_of(PERMITS)
-    verified = desk_rls.get("/decision-log/verify", headers=permits).json()
-    assert verified["ok"] is True and verified["records"] == len(DEMO_TENANTS)
-    head = desk_rls.get("/decision-log/checkpoint", headers=permits).json()
-    assert head["head_seq"] == len(DEMO_TENANTS) and set(head) == {"head_seq", "head_hash",
-                                                                   "records"}  # fmt: skip
+    verified = desk_rls.get("/decision-log/verify", headers=permits,
+                            params={"tenant": PERMITS}).json()  # fmt: skip
+    assert verified["ok"] is True and verified["records"] == 1
+    head = desk_rls.get("/decision-log/checkpoint", headers=permits,
+                        params={"tenant": PERMITS}).json()  # fmt: skip
+    assert head["head_seq"] == 1 and set(head) == {"tenant", "head_seq", "head_hash", "records"}
+    legacy = desk_rls.get("/decision-log/legacy", headers=permits).json()
+    assert legacy["ok"] is True and legacy["records"] == len(DEMO_TENANTS)
+    assert set(legacy) == {"closure", "ok", "checkpoints_checked", "records", "head_seq",
+                           "head_hash", "problems", "issues", "trusted_sources"}  # fmt: skip
 
 
 def test_platform_reads_are_widened_only_where_named(
@@ -178,4 +192,5 @@ def test_platform_reads_are_widened_only_where_named(
     assert {t["tenant"] for t in totals["by_tenant"]} == set(DEMO_TENANTS)
     mine = desk_rls.get("/forecast", headers=reviewer_of(PERMITS)).json()
     assert {t["tenant"] for t in mine["by_tenant"]} == {PERMITS}
-    assert mine["rate"]["samples"] == totals["rate"]["samples"] == len(DEMO_TENANTS)
+    # Both logs count: the legacy records and the new chains' (platform-wide, durations).
+    assert mine["rate"]["samples"] == totals["rate"]["samples"] == 2 * len(DEMO_TENANTS)

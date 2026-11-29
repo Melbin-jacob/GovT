@@ -70,14 +70,19 @@ def test_auditors_read_their_tenants_log_and_never_decide(
     assert decide(desk, mine["id"], ACCEPT).status_code == 200
     assert decide(desk, theirs["id"], ACCEPT).status_code == 200
     auditor = as_(user("au", auditor=[PERMITS]))
-    lines = [json.loads(line) for line in
-             desk.get("/decision-log/export", headers=auditor).text.splitlines() if line]  # fmt: skip
-    tenants = {json.loads(line["record"])["tenant"] for line in lines}
-    assert tenants == {PERMITS}
-    assert desk.get("/decision-log/verify", headers=auditor).json()["ok"] is True
+    export = desk.get("/decision-log/export", headers=auditor, params={"tenant": PERMITS})
+    lines = [json.loads(line) for line in export.text.splitlines() if line]
+    assert {json.loads(line["record"])["tenant"] for line in lines} == {PERMITS}
+    verified = desk.get("/decision-log/verify", headers=auditor, params={"tenant": PERMITS})
+    assert verified.json()["ok"] is True and verified.json()["records"] == 1
+    other = {"tenant": theirs["tenant"]}
+    assert desk.get("/decision-log/export", headers=auditor, params=other).status_code == 404
+    chains = desk.get("/decision-log/chains", headers=auditor).json()["chains"]
+    assert [c["tenant"] for c in chains] == [PERMITS]
     assert desk.post(f"/findings/{mine['id']}/open", headers=auditor).status_code == 403
     owner = as_(user("so", system_owner=[PERMITS]))
-    assert desk.get("/decision-log/export", headers=owner).status_code == 403
+    assert desk.get("/decision-log/export", headers=owner,
+                    params={"tenant": PERMITS}).status_code == 403  # fmt: skip
 
 
 def test_assessment_drafts_only_from_the_engine(
@@ -176,7 +181,7 @@ def test_tenant_columns_follow_the_finding(
                  "session_id": opened["session_id"]}  # fmt: skip
     assert decide(desk, mine["id"], remediate, headers=reviewer).status_code == 200
     with review_engine.connect() as conn:
-        for table in ("review_sessions", "poam_versions", "decision_log"):
+        for table in ("review_sessions", "poam_versions", "tenant_decision_log"):
             got = set(conn.scalars(text(f"SELECT DISTINCT tenant FROM {table}")))  # noqa: S608
             assert got == {PERMITS}, table
         # The decision log's tenant is generated from the record itself, never written.

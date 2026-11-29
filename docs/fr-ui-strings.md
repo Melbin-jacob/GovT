@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-572 strings: 3 provided by the project owner, 569 unverified.
+580 strings: 3 provided by the project owner, 577 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -340,6 +340,7 @@ strings before any use outside the demo.
 | `lifecycle.production` | Production | Production | Unverified, written by Claude Code |
 | `lifecycle.retired` | Retiré | Retired | Unverified, written by Claude Code |
 | `lifecycle.unknown` | Inconnu | Unknown | Unverified, written by Claude Code |
+| `log.chain_of` | Chaque groupe responsable a sa propre chaîne. Journal affiché : {tenant}. | Each responsible group has its own chain. Showing the log of: {tenant}. | Unverified, written by Claude Code |
 | `log.checkpoints` | Points de contrôle externes | External checkpoints | Unverified, written by Claude Code |
 | `log.checkpoints_caption` | Dernier point de contrôle à chaque endroit | Latest checkpoint in each place | Unverified, written by Claude Code |
 | `log.checkpoints_intro` | Après chaque tranche de {every} décision(s), le numéro et le hachage du dernier enregistrement sont aussi écrits hors de la base de données : dans un fichier de points de contrôle et dans une note de travail ServiceNow. La suppression des enregistrements les plus récents dans la base de données est donc quand même détectée. | After every {every} decision(s), the latest record number and hash are also written outside the database: to a checkpoint file and as a work note in ServiceNow. Deleting the newest records in the database is then still detected. | Unverified, written by Claude Code |
@@ -349,6 +350,11 @@ strings before any use outside the demo.
 | `log.intro` | Chaque décision humaine est un enregistrement. Chaque enregistrement contient le hachage du précédent; modifier, supprimer ou réordonner un enregistrement brise donc la chaîne. | Every human decision is one record. Each record holds the hash of the one before it, so changing, removing or reordering a record breaks the chain. | Unverified, written by Claude Code |
 | `log.latest_hash` | Hachage | Hash | Unverified, written by Claude Code |
 | `log.latest_seq` | Enregistrement | Record | Unverified, written by Claude Code |
+| `log.legacy_head` | Dernier hachage : | Last hash: | Unverified, written by Claude Code |
+| `log.legacy_heading` | Journal fermé (avant une chaîne par groupe) | Closed log (before one chain per group) | Unverified, written by Claude Code |
+| `log.legacy_intro` | Les décisions prises avant que chaque groupe responsable ait sa propre chaîne sont conservées dans un journal fermé : {records} enregistrements, se terminant à l'enregistrement {seq}. Il n'accepte plus d'enregistrements; la chaîne de chaque groupe commence en citant son dernier hachage. Sa vérification couvre les enregistrements de tous les groupes et n'affiche que des nombres et des hachages. | Decisions made before each responsible group had its own chain are kept in one closed log: {records} records, ending at record {seq}. It accepts no new records; each group's chain starts by naming its last hash. Checking it covers every group's records and shows only counts and hashes. | Unverified, written by Claude Code |
+| `log.legacy_verify` | Vérifier le journal fermé | Verify the closed log | Unverified, written by Claude Code |
+| `log.no_chain` | Aucun de vos groupes responsables n'a encore de journal des décisions. | None of your responsible groups has a decision log yet. | Unverified, written by Claude Code |
 | `log.not_verified` | Le registre a été modifié : | The log has been altered: | Unverified, written by Claude Code |
 | `log.previous` | précédent : | previous: | Unverified, written by Claude Code |
 | `log.records` | {n} enregistrements | {n} records | Unverified, written by Claude Code |
@@ -357,6 +363,7 @@ strings before any use outside the demo.
 | `log.records_intro` | Les plus récents d'abord; {shown} sur {total} affichés. | Newest first; {shown} of {total} shown. | Unverified, written by Claude Code |
 | `log.reviewer` | Examinateur | Reviewer | Unverified, written by Claude Code |
 | `log.seq` | Enregistrement | Record | Unverified, written by Claude Code |
+| `log.show_tenant` | Afficher le journal de ce groupe | Show this group's log | Unverified, written by Claude Code |
 | `log.source` | Endroit | Where | Unverified, written by Claude Code |
 | `log.source.database` | Base de données (dernier enregistrement) | Database (latest record) | Unverified, written by Claude Code |
 | `log.source.file` | Fichier de points de contrôle | Checkpoint file | Unverified, written by Claude Code |
@@ -367,6 +374,7 @@ strings before any use outside the demo.
 | `log.state.in-step` | Concorde avec la base de données | Matches the database | Unverified, written by Claude Code |
 | `log.state.none` | Aucun point de contrôle pour l'instant | No checkpoint yet | Unverified, written by Claude Code |
 | `log.state.unavailable` | Injoignable pour le moment | Not reachable right now | Unverified, written by Claude Code |
+| `log.tenant` | Groupe responsable | Responsible group | Unverified, written by Claude Code |
 | `log.this` | celui-ci : | this: | Unverified, written by Claude Code |
 | `log.title` | 4. Registre des décisions | 4. Decision log | Unverified, written by Claude Code |
 | `log.trust_legend` | Comparer aussi avec les points de contrôle conservés hors de la base de données | Also compare with the checkpoints kept outside the database | Unverified, written by Claude Code |

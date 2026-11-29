@@ -125,9 +125,9 @@ after at most 5 minutes plus clock skew.
 ## Tenant isolation in the database (row-level security)
 
 Every table holding one tenant's data has a `tenant` column and a PostgreSQL policy
-(`govhub_shared.tenancy`), enabled on 11 tables: the rulebook's `ai_systems` and
-`profile_assignments`; review-desk's `findings`, `review_sessions`, `decision_log` and
-`poam_versions`; the engine's `evidence_documents`, `evidence_passages`, `system_facts`,
+(`govhub_shared.tenancy`), enabled on 12 tables: the rulebook's `ai_systems` and
+`profile_assignments`; review-desk's `findings`, `review_sessions`, `decision_log`,
+`tenant_decision_log` and `poam_versions`; the engine's `evidence_documents`, `evidence_passages`, `system_facts`,
 `assessments` and `assessment_results_documents`. Each request's database session is bound
 to the caller's tenants (the same rule as the application's checks: the tenants where the
 caller holds one of the service's tenant roles; every tenant only for a service token with
@@ -138,12 +138,11 @@ The services connect as `govhub_app`, which owns no table and has no `BYPASSRLS`
 policies bind it. Migrations and `assessment-engine backfill-tenants` run as the owner
 (`*_MIGRATION_DATABASE_URL`), which RLS is not forced on.
 
-A few platform operations read across tenants, each named in code (`tenancy.widened`):
-review-desk's intake (governance officer or hub service), the decision log's head (one
-chain for every tenant until per-tenant chains), whole-chain verification and checkpoints
-(counts and hashes only), the review rate (durations only) and a governance officer's
-forecast totals; the review-desk CLI (an operator's command on the whole log). Writes are
-still checked: a record for another tenant is refused even after the head was read.
+A few platform operations read across tenants, each named in code (`tenancy.widened`)
+and listed, with what they return, in `docs/access-matrix.md` ("Documented cross-tenant
+reads"); `scripts/access_matrix.py` fails if any other function widens the scope. Writes
+are still checked under the caller's scope. Decision chains are per tenant, so appending
+a decision reads only that tenant's chain.
 
 The policies back up the application's own checks (a forgotten filter returns nothing
 rather than another tenant's rows). They do not defend against arbitrary SQL run as the
