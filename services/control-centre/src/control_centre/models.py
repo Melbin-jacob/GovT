@@ -91,3 +91,25 @@ class OidcLogin(Base):
 
 # Admin actions on tenants (settings, break-glass grants, retention), one chain per tenant.
 ACCESS_LOG = accesslog.table(Base.metadata)
+
+
+class BreakGlassGrant(Base):
+    """A platform-admin's time-limited, read-only access to one tenant, approved by one of
+    its tenant-admins (never the requester). Row-level security: the tenant's tenant-admins
+    and auditors, and the requesting platform-admin. Every step is in the tenant's
+    access log (breakglass.py)."""
+
+    __tablename__ = "break_glass_grants"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), ForeignKey("tenants.id"))
+    requested_by: Mapped[str] = mapped_column(String(200))
+    reason: Mapped[str] = mapped_column(String(500))
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20))
+    decided_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

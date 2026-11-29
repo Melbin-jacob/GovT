@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 from sqlalchemy.orm import Session
 
+from control_centre import breakglass
 from control_centre.backends import Backends, identity_for
 from control_centre.config import Settings, get_settings
 from control_centre.db import get_session
@@ -87,6 +88,9 @@ def signed_in(request: Request, db: Annotated[Session, Depends(get_session)]) ->
         lang = request.path_params.get("lang", "en")
         path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         raise SignInRequiredError(lang if lang in LANGS else "en", path)
+    # A platform-admin with an active break-glass grant reads that tenant as an auditor,
+    # and every token minted for them names the grant (breakglass.py).
+    who = breakglass.with_grant(who, breakglass.active_grant(db, who))
     request.state.principal = who
     return who
 

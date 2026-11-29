@@ -146,8 +146,10 @@ the services behind them check the user's token again), `public`.
 | GET | `/{lang}/settings` | session | AU, TA | - | tenant | each tenant's data settings; row-level security shows only the person's tenants |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
 
-platform-admin holds no tenant role: it reaches no tenant data (break-glass grants
-come in a later commit). Health and readiness probes are public on every service.
+platform-admin holds no tenant role: it reaches no tenant data, except read-only
+(auditor) in one tenant while a break-glass grant approved by that tenant's
+tenant-admin is active (4 hours, PLACEHOLDER; `docs/identity.md`). Health and
+readiness probes are public on every service.
 
 ## Documented cross-tenant reads (exceptions)
 
@@ -164,3 +166,4 @@ fails if any other function widens the scope.
 | 5 | review-desk | `review_desk/cli.py:_log_command` | every tenant's decision chain and the closed legacy log | verification results and exports, to the operator's terminal | An operator's command run inside the deployment (no HTTP caller); without it the app role would see no rows and an empty log would verify. |
 | 6 | all services with tenant data | `govhub_shared/accesslog.py:record` | the head (sequence number and hash) of one tenant's access-log chain | nothing; it appends a record about an action on that tenant | An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain. |
 | 7 | control-centre | `control_centre/cli.py:_seed` | the tenants list and every tenant's settings row | the IDs of the tenants it added, to the operator's terminal | An operator's command (no signed-in person): onboarding creates each new tenant's initial settings. |
+| 8 | control-centre | `control_centre/cli.py:_housekeeping` | break-glass grants of every tenant (and, with retention, each tenant's settings) | the IDs of the grants it expired, to the job's log | The scheduled job acts on every tenant: it records each expiry in that tenant's access log. |

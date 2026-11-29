@@ -22,6 +22,21 @@ def _seed(path: str) -> list[str]:
         return seed(session, Path(path))
 
 
+def _housekeeping() -> dict[str, object]:
+    """The scheduled job (a Kubernetes CronJob in a deployment): break-glass grants past
+    their time are marked expired and the expiry recorded in each tenant's access log. It
+    acts on every tenant, so it binds every tenant (row-level security)."""
+    from sqlalchemy.orm import sessionmaker
+
+    from control_centre import breakglass
+    from control_centre.db import get_engine
+    from govhub_shared import tenancy
+
+    with sessionmaker(bind=get_engine())() as session:
+        tenancy.bind(session, tenancy.ALL_TENANTS, actor="housekeeping")
+        return {"expired_grants": breakglass.expire_due(session)}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="control-centre", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -34,7 +49,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("migrate", help="Apply database migrations (advisory lock)")
     seed_cmd = sub.add_parser("seed-tenants", help="Create the tenants of a TOML file (if missing)")
     seed_cmd.add_argument("file", help="e.g. data/demo/tenants.toml")
+    sub.add_parser("housekeeping", help="Scheduled job: expire break-glass grants")
     args = parser.parse_args(argv)
+    if args.command == "housekeeping":
+        import json
+
+        print(json.dumps(_housekeeping(), indent=2))
+        return 0
     if args.command == "migrate" or (args.command == "serve" and args.migrate):
         from control_centre.migrate import upgrade
 

@@ -184,8 +184,10 @@ def markdown() -> str:
                          f"| {e['scope']} | {e.get('note', '')} |")  # fmt: skip
         lines.append("")
     lines += [
-        "platform-admin holds no tenant role: it reaches no tenant data (break-glass grants",
-        "come in a later commit). Health and readiness probes are public on every service.",
+        "platform-admin holds no tenant role: it reaches no tenant data, except read-only",
+        "(auditor) in one tenant while a break-glass grant approved by that tenant's",
+        "tenant-admin is active (4 hours, PLACEHOLDER; `docs/identity.md`). Health and",
+        "readiness probes are public on every service.",
         "",
         "## Documented cross-tenant reads (exceptions)",
         "",

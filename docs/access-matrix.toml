@@ -996,3 +996,10 @@ functions = ["control_centre/cli.py:_seed"]
 reads = "the tenants list and every tenant's settings row"
 returns = "the IDs of the tenants it added, to the operator's terminal"
 why = "An operator's command (no signed-in person): onboarding creates each new tenant's initial settings."
+
+[[exception]]
+service = "control-centre"
+functions = ["control_centre/cli.py:_housekeeping"]
+reads = "break-glass grants of every tenant (and, with retention, each tenant's settings)"
+returns = "the IDs of the grants it expired, to the job's log"
+why = "The scheduled job acts on every tenant: it records each expiry in that tenant's access log."

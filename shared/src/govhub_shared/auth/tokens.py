@@ -22,7 +22,7 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from govhub_shared.auth.principal import Principal
+from govhub_shared.auth.principal import AUDITOR, PLATFORM_ADMIN, Principal
 
 ALGORITHM: Final = "ES256"
 TOKEN_TYPE: Final = "govhub+jwt"  # noqa: S105 - the JWT "typ" value, not a secret
@@ -190,10 +190,24 @@ def verify(
         raise TokenError("subject", "a service token must name its own issuer")
     if kind == "user" and claims.get("all_tenants"):
         raise TokenError("scope", "only service identities may claim all tenants")
+    if claims.get("grant") is not None and not _valid_grant(claims):
+        raise TokenError("grant", "a break-glass grant gives a platform-admin read-only "
+                         "(auditor) access to exactly one tenant")  # fmt: skip
     try:
         return Principal.from_claims(claims)
     except (KeyError, ValueError) as exc:
         raise TokenError("claims", str(exc)) from exc
+
+
+def _valid_grant(claims: dict[str, Any]) -> bool:
+    roles = claims.get("tenant_roles") or {}
+    return (
+        claims.get("kind") == "user"
+        and PLATFORM_ADMIN in (claims.get("platform_roles") or [])
+        and isinstance(claims.get("grant"), str)
+        and len(roles) == 1
+        and sorted(next(iter(roles.values()))) == [AUDITOR]
+    )
 
 
 def _decode_at(token: str, key: Any, audience: str, issuer: str, at: datetime) -> dict[str, Any]:

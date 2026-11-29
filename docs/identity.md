@@ -165,3 +165,21 @@ action); in control-centre, tenant settings, break-glass grants and retention ru
 commits). The record is written in the same transaction as the access, before the
 response: if it cannot be written, the access fails. Tenant-admins and auditors read and
 verify their tenant's chain (`GET /access-log`, `GET /access-log/verify` on each service).
+
+## Break-glass grants
+
+A platform-admin has no tenant role. To read one tenant's data (an incident, a support
+request), they request a grant in control-centre with a reason. A tenant-admin of that
+tenant approves or denies it; never the requester (checked in code and by a database
+constraint). While the grant is active (4 hours from approval, PLACEHOLDER), the
+platform-admin's session carries the `auditor` role in that tenant only, and every token
+minted for them names the grant (`grant` claim). Services refuse a `grant` claim unless it
+belongs to a platform-admin with exactly one tenant, read-only. Every read under the grant
+is recorded with the grant's ID in that tenant's access logs. A tenant-admin (or the
+platform-admin) can end it early; after its time it ends on its own, and the housekeeping
+job (`control-centre housekeeping`, a scheduled job) records the expiry.
+
+Every step (request, approve or deny, revoke, expire) is recorded in the tenant's access
+log. The tenant's tenant-admins and auditors see all its grants; a platform-admin sees only
+the grants they requested (row-level security on the requester, `govhub.actor`). A
+platform-admin has at most one pending or active grant at a time.

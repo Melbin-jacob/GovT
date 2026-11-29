@@ -32,7 +32,7 @@ from govhub_shared.rls_testing import (
 
 ROOT = Path(__file__).resolve().parents[3]
 PERMITS, BENEFITS = "office-fictional-permits", "agency-sample-benefits"
-TENANT_TABLES = ("tenant_settings", "access_log")
+TENANT_TABLES = ("tenant_settings", "access_log", "break_glass_grants")
 
 
 @pytest.fixture
@@ -185,7 +185,7 @@ def test_settings_rows_are_isolated_in_the_database(
     _change(ui_rls, PERMITS)
     sign_in(ui_rls, "demo-tenant-admin-02")
     _change(ui_rls, BENEFITS)
-    for table in TENANT_TABLES:
+    for table in ("tenant_settings", "access_log"):  # grants: test_breakglass.py
         owner = owner_tenants(cc_engine, table)
         assert {PERMITS, BENEFITS} <= set(owner), table
         with unbound_session(app_engine) as s:
