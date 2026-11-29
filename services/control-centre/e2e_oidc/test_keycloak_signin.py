@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from e2e_support import Recorder
+from e2e_support import OUT, Recorder
 from playwright.sync_api import Page, expect
 
 PASSWORD = "dev-only-fictional"  # noqa: S105 - the fictional realm's development password
@@ -20,6 +20,13 @@ def keycloak_sign_in(page: Page, user: str) -> None:
     page.fill("#username", user)
     page.fill("#password", PASSWORD)
     page.click("#kc-login")
+    try:
+        page.wait_for_url(re.compile(r"^http://127\.0\.0\.1:8004/"), timeout=15_000)
+    except Exception as exc:  # what Keycloak showed instead, for the CI log
+        OUT.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=OUT / f"keycloak-stuck-{user}.png", full_page=True)
+        shown = page.locator("body").inner_text()[:800]
+        raise AssertionError(f"Keycloak did not return to the hub; at {page.url}: {shown}") from exc
 
 
 def test_english_sign_in_roles_and_sign_out(rec: Recorder) -> None:

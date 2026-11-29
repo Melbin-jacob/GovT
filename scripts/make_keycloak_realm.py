@@ -51,6 +51,9 @@ def realm() -> dict[str, object]:
         "enabled": True,
         "displayName": "GovHub (fictional demo realm, local and CI only)",
         "sslRequired": "none",
+        # Login events (success and failure) in the server log: development realm only.
+        "eventsEnabled": True,
+        "eventsListeners": ["jboss-logging"],
         "groups": groups,
         "users": kc_users,
         "clients": [

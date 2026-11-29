@@ -3,6 +3,10 @@
  "enabled": true,
  "displayName": "GovHub (fictional demo realm, local and CI only)",
  "sslRequired": "none",
+ "eventsEnabled": true,
+ "eventsListeners": [
+  "jboss-logging"
+ ],
  "groups": [
   {
    "name": "govhub",
