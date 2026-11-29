@@ -217,6 +217,13 @@ services:
       KC_HOSTNAME: http://127.0.0.1:8080
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
+    healthcheck:
+      # Readiness on the management port (no curl in the image: bash's /dev/tcp).
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import:ro
     ports:

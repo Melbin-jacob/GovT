@@ -27,7 +27,7 @@ schemas/                     vendored NIST OSCAL 1.1.3 JSON schemas
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 6
+## Status: Milestones 1 to 7
 
 | Done | Item |
 |---|---|
@@ -40,7 +40,7 @@ docs/                        design notes
 | ✅ | **M4** control-centre web UI in English and French: policy change, impact report, review queue with the five decisions, decision log with external checkpoints, inventory; WCAG 2.1 AA basics, axe-scanned end-to-end test in CI |
 | ✅ | **M5** assessment-engine: evidence upload (encrypted), rule-based checks in code, judgment checks drafted by a self-hosted model with prompt-injection defences, OSCAL assessment-results; accuracy harness (Appendix B) and release gate, EN and FR; CI uses a scripted fake model only |
 | ✅ | **M6** rulebook drafts: a policy change is planned into control changes by plain code, drafted per language by the self-hosted model with safeguards, edited/approved/rejected by people in the bilingual "Rulebook drafts" screen (governance officers approve; two-person rule), published as a new catalog version with provenance and a hash-chained approval log; drafting accuracy harness and release gate |
-| ⏳ later | sign-in (OIDC), tenants |
+| ✅ | **M7** access control: OIDC sign-in (Keycloak tested in CI), internal tokens per service, roles per tenant enforced in every service (access matrix checked against the code), PostgreSQL row-level security on every tenant table, per-tenant decision chains, access logs, tenant data settings, break-glass grants, retention job; first-draft ITSG-33 matrix |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -436,3 +436,21 @@ Drafting accuracy (requirement recall, draft precision, obligation accuracy, per
 is measured against expected drafts written by annotators (**docs/accuracy-cases.md**,
 template `data/accuracy/template/drafting-cases.csv`); the committed synthetic ones only
 check the pipeline.
+
+## Milestone 7: access control, tenants, audit
+
+Sign-in and roles are in `docs/identity.md`; who may call what is in
+`docs/access-matrix.md` (with the documented cross-tenant reads); the first-draft
+ITSG-33 matrix is `docs/itsg-33-draft.md` (every row: draft, needs security review).
+
+```bash
+make up                                   # demo mode: fictional users, "Acting as" in the header
+docker compose --profile oidc up -d --wait keycloak
+AUTH_MODE=oidc make up                    # sign in through the pinned Keycloak instead
+make demo-oidc                            # browser test of that sign-in, EN and FR
+docker compose --profile jobs run --rm housekeeping   # expire grants, apply retention
+```
+
+Screens 7 to 9 (data settings, break-glass access, access log) are for tenant-admins,
+auditors and platform-admins. Values marked PLACEHOLDER (residency labels, 2-year
+retention, 4-hour grants, session timeouts) are not policy.
