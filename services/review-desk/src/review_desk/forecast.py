@@ -10,7 +10,6 @@ department sets it). Staged rollout when capacity is exceeded is not built yet
 
 from __future__ import annotations
 
-import json
 import math
 import statistics
 import tomllib
@@ -20,9 +19,11 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
-from review_desk.models import DecisionRecord, Finding
+from govhub_shared import tenancy
+from review_desk.models import DecisionRecord, Finding, TenantDecisionRecord
 from review_desk.queue import OPEN_STATES
 
 
@@ -53,13 +54,14 @@ def load_rate_config(path: Path) -> RateConfig:
 
 
 def measured_seconds(session: Session) -> list[float]:
-    rows = session.scalars(select(DecisionRecord.record_text).order_by(DecisionRecord.seq))
-    values = []
-    for text in rows:
-        seconds = json.loads(text).get("review-seconds")
-        if isinstance(seconds, int | float):
-            values.append(float(seconds))
-    return values
+    """Timed review durations from every tenant's decisions: the rate is a platform
+    statistic, so this reads across tenants (row-level security), the durations only."""
+    values: list[object] = []
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        for table in (DecisionRecord, TenantDecisionRecord):
+            seconds = table.record_text.cast(JSONB)["review-seconds"]
+            values += session.scalars(select(seconds).order_by(table.created_at)).all()
+    return [float(v) for v in values if isinstance(v, int | float) and not isinstance(v, bool)]
 
 
 def current_rate(session: Session, config: RateConfig) -> dict[str, Any]:
@@ -129,10 +131,15 @@ def forecast(
     }
 
 
-def from_report(session: Session, config: RateConfig, report: dict[str, Any]) -> dict[str, Any]:
+def from_report(
+    session: Session, config: RateConfig, report: dict[str, Any],
+    tenants: frozenset[str] | None = None,
+) -> dict[str, Any]:  # fmt: skip
     by_tenant: Counter[str] = Counter()
     by_level: Counter[str] = Counter()
     for system in report.get("systems", []):
+        if tenants is not None and system["tenant"] not in tenants:
+            continue
         by_tenant[system["tenant"]] += int(system["findings_to_review"])
         by_level[system["impact_level"]] += int(system["findings_to_review"])
     return forecast(
@@ -140,10 +147,14 @@ def from_report(session: Session, config: RateConfig, report: dict[str, Any]) ->
     )
 
 
-def from_queue(session: Session, config: RateConfig) -> dict[str, Any]:
+def from_queue(
+    session: Session, config: RateConfig, tenants: frozenset[str] | None = None
+) -> dict[str, Any]:
     by_tenant: Counter[str] = Counter()
     by_level: Counter[str] = Counter()
     for finding in session.scalars(select(Finding).where(Finding.state.in_(OPEN_STATES))):
+        if tenants is not None and finding.tenant not in tenants:
+            continue
         by_tenant[finding.tenant] += 1
         by_level[finding.impact_level] += 1
     return forecast(session, config, by_tenant, by_level, basis="open review queue")

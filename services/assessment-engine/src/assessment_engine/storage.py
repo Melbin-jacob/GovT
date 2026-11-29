@@ -1,4 +1,9 @@
-"""Evidence file store: content-addressed files on the evidence volume.
+"""Evidence file store: content-addressed files on the evidence volume, per tenant.
+
+Files are stored under ``tenants/<tenant>/`` (Milestone 7), so identical bytes uploaded by
+two tenants are two files and deleting one tenant's evidence never touches another's.
+Files stored before that (``<sha[:2]>/...``, shared by every tenant) stay readable; their
+bytes are deleted only when no document of any tenant still refers to them.
 
 With a service key (``ASSESSMENT_EVIDENCE_KEY``, base64 of 32 bytes) each file is
 encrypted with AES-256-GCM (random 12-byte nonce stored in front of the ciphertext, the
@@ -43,14 +48,24 @@ class EvidenceStore:
     def encrypted(self) -> bool:
         return self.key is not None
 
-    def _path(self, sha256: str) -> Path:
+    def _path(self, sha256: str, tenant: str | None) -> Path:
         suffix = ".enc" if self.key else ".bin"
-        return self.root / sha256[:2] / f"{sha256}{suffix}"
+        base = self.root / "tenants" / tenant if tenant else self.root
+        return base / sha256[:2] / f"{sha256}{suffix}"
 
-    def put(self, data: bytes) -> tuple[str, str]:
-        """Store bytes; returns (sha256 of the plain bytes, relative path)."""
+    @staticmethod
+    def tenant_of_path(relative: str) -> str | None:
+        """The tenant of a per-tenant path; None for a shared (pre-Milestone 7) file."""
+        parts = Path(relative).parts
+        return parts[1] if len(parts) > 2 and parts[0] == "tenants" else None
+
+    def put(self, data: bytes, tenant: str | None = None) -> tuple[str, str]:
+        """Store bytes (under the tenant's directory when given); returns (sha256 of the
+        plain bytes, relative path)."""
         digest = hashlib.sha256(data).hexdigest()
-        path = self._path(digest)
+        if tenant is not None and ("/" in tenant or tenant in ("", ".", "..")):
+            raise StorageError("not a tenant ID")
+        path = self._path(digest, tenant)
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             payload = data
@@ -61,6 +76,17 @@ class EvidenceStore:
             tmp.write_bytes(payload)
             os.replace(tmp, path)
         return digest, str(path.relative_to(self.root))
+
+    def delete(self, relative: str) -> bool:
+        """Remove a stored file; True if it existed."""
+        path = self.root / relative
+        if not path.resolve().is_relative_to(self.root.resolve()):
+            raise StorageError("path outside the evidence store")
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            return False
+        return True
 
     def get(self, relative: str, sha256: str) -> bytes:
         payload = (self.root / relative).read_bytes()

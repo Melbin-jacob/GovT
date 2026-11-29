@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from control_centre.backends import BackendError, Backends
 from control_centre.i18n import Translator
 from control_centre.web import BackendsDep, LangDep, SettingsDep, render
+from govhub_shared.auth import TENANT_ADMIN
 
 router = APIRouter()
 
@@ -100,10 +101,18 @@ def _detail(
         verdicts=VERDICTS,
         evidence=engine_evidence(backends, finding),
         notice=notice,
+        can_delete=_can_delete(request, finding),
     )
 
 
-NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed")
+NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed", "deleted",
+                  "delete-failed")  # fmt: skip
+
+
+def _can_delete(request: Request, finding: dict[str, Any]) -> bool:
+    """Tenant-admins of the finding's tenant delete evidence (the engine checks again)."""
+    who = getattr(request.state, "principal", None)
+    return bool(who is not None and who.has(TENANT_ADMIN, finding["tenant"]))
 
 
 @router.get("/{lang}/review/{finding_id}", response_class=HTMLResponse)
@@ -149,6 +158,22 @@ async def upload_evidence(
     )
 
 
+@router.post("/{lang}/review/{finding_id}/evidence/{document_id}/delete")
+def delete_evidence(
+    lang: LangDep, backends: BackendsDep, finding_id: str, document_id: str
+) -> RedirectResponse:
+    """A tenant-admin deletes one evidence document (recorded in the tenant's access log
+    by the assessment engine)."""
+    try:
+        backends.engine.delete(f"/evidence/{document_id}")
+        notice = "deleted"
+    except BackendError:
+        notice = "delete-failed"
+    return RedirectResponse(
+        f"/{lang}/review/{finding_id}?notice={notice}#evidence", status_code=303
+    )
+
+
 @router.post("/{lang}/review/{finding_id}/assess")
 def assess_finding(
     lang: LangDep, backends: BackendsDep, settings: SettingsDep, finding_id: str
@@ -174,6 +199,22 @@ def open_for_review(lang: LangDep, backends: BackendsDep, finding_id: str) -> Re
     return RedirectResponse(
         f"/{lang}/review/{finding_id}?session={opened['session_id']}#decision", status_code=303
     )
+
+
+CONFLICT_REASONS = ("uploaded-evidence", "wrote-facts")
+
+
+def refusal_messages(exc: BackendError, t: Translator) -> list[str] | None:
+    """review-desk's refusal in the page language: conflict of interest (with its reasons),
+    provenance unavailable, or the generic refusal; None for an outage (error page)."""
+    if "'code': 'conflict-of-interest'" in exc.detail:
+        reasons = [r for r in CONFLICT_REASONS if f"'{r}'" in exc.detail]
+        return [t("decide.error_conflict")] + [t(f"decide.conflict.{r}") for r in reasons]
+    if "'code': 'provenance-unavailable'" in exc.detail:
+        return [t("decide.error_provenance")]
+    if exc.status is None or exc.status >= 500:
+        return None
+    return [t("decide.error_refused", detail=exc.detail)]
 
 
 def decision_body(form: dict[str, str], t: Translator) -> tuple[dict[str, Any], list[str]]:
@@ -228,9 +269,10 @@ def decide(
         try:
             result = backends.desk.post(f"/findings/{finding_id}/decisions", body)
         except BackendError as exc:
-            if exc.status is None or exc.status >= 500:
+            refused = refusal_messages(exc, Translator(lang))
+            if refused is None:
                 raise
-            errors = [Translator(lang)("decide.error_refused", detail=exc.detail)]
+            errors = refused
         else:
             seq = result["log"]["seq"]
             return RedirectResponse(

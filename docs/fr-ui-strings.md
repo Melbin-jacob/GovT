@@ -7,12 +7,55 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-553 strings: 3 provided by the project owner, 550 unverified.
+699 strings: 3 provided by the project owner, 696 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
 | Key | French | English | Status |
 |---|---|---|---|
+| `access.action.assessment-results.read` | A consulté des résultats d'évaluation | Read assessment results | Unverified, written by Claude Code |
+| `access.action.assessment.read` | A consulté une évaluation | Read an assessment | Unverified, written by Claude Code |
+| `access.action.break-glass.approve` | A approuvé un accès d'urgence | Approved break-glass access | Unverified, written by Claude Code |
+| `access.action.break-glass.deny` | A refusé un accès d'urgence | Denied break-glass access | Unverified, written by Claude Code |
+| `access.action.break-glass.expire` | Accès d'urgence terminé (délai écoulé) | Break-glass access ended (time up) | Unverified, written by Claude Code |
+| `access.action.break-glass.request` | A demandé un accès d'urgence | Asked for break-glass access | Unverified, written by Claude Code |
+| `access.action.break-glass.revoke` | A arrêté un accès d'urgence | Ended break-glass access | Unverified, written by Claude Code |
+| `access.action.evidence.delete` | A supprimé une preuve | Deleted evidence | Unverified, written by Claude Code |
+| `access.action.evidence.list` | A listé les fichiers de preuves | Listed evidence files | Unverified, written by Claude Code |
+| `access.action.evidence.read` | A consulté un fichier de preuves | Read an evidence file | Unverified, written by Claude Code |
+| `access.action.evidence.search` | A cherché dans les preuves | Searched evidence | Unverified, written by Claude Code |
+| `access.action.evidence.upload` | A téléversé une preuve | Uploaded evidence | Unverified, written by Claude Code |
+| `access.action.facts.read` | A consulté les faits du système | Read system facts | Unverified, written by Claude Code |
+| `access.action.facts.write` | A consigné des faits du système | Recorded system facts | Unverified, written by Claude Code |
+| `access.action.profiles.assign` | A choisi les profils d'un système | Chose the profiles of a system | Unverified, written by Claude Code |
+| `access.action.provenance.read` | A vérifié qui a fourni les preuves (conflit d'intérêts) | Checked who supplied evidence (conflict of interest) | Unverified, written by Claude Code |
+| `access.action.retention.delete` | A supprimé une preuve (conservation) | Deleted evidence (retention) | Unverified, written by Claude Code |
+| `access.action.retention.run` | Tâche de conservation exécutée | Retention job ran | Unverified, written by Claude Code |
+| `access.action.settings.change` | A modifié les paramètres des données | Changed data settings | Unverified, written by Claude Code |
+| `accesslog.action` | Action | Action | Unverified, written by Claude Code |
+| `accesslog.chains_caption` | La chaîne de chaque service pour ce groupe | Each service's chain for this group | Unverified, written by Claude Code |
+| `accesslog.chains_heading` | Chaînes | Chains | Unverified, written by Claude Code |
+| `accesslog.cutoff` | Preuves téléversées avant le | Evidence uploaded before | Unverified, written by Claude Code |
+| `accesslog.deleted` | Supprimées | Deleted | Unverified, written by Claude Code |
+| `accesslog.intro` | Qui a consulté les preuves d'un groupe ou effectué une action administrative, tel que consigné par chaque service. Chaque service tient une chaîne de hachage par groupe; toute modification ou suppression d'un enregistrement est détectée. Les enregistrements contiennent des identifiants, jamais le texte des preuves. | Who read a group's evidence or performed an administrative action, as recorded by each service. Each service keeps one hash chain per group; changing or removing a record is detected. Records hold identifiers, never evidence text. | Unverified, written by Claude Code |
+| `accesslog.kept` | Conservées | Kept | Unverified, written by Claude Code |
+| `accesslog.no_runs` | La tâche de conservation n'a pas encore été exécutée pour ce groupe. | The retention job has not run for this group yet. | Unverified, written by Claude Code |
+| `accesslog.none` | Vous n'êtes administrateur du locataire ni vérificateur d'aucun groupe responsable. | You are not tenant administrator or auditor of any responsible group. | Unverified, written by Claude Code |
+| `accesslog.of` | Journal des accès de : {tenant}. | Access log of: {tenant}. | Unverified, written by Claude Code |
+| `accesslog.records` | Enregistrements | Records | Unverified, written by Claude Code |
+| `accesslog.records_caption` | Enregistrements du journal des accès | Access log records | Unverified, written by Claude Code |
+| `accesslog.records_heading` | Enregistrements | Records | Unverified, written by Claude Code |
+| `accesslog.records_intro` | Les plus récents d'abord; {shown} affichés. | Newest first; {shown} shown. | Unverified, written by Claude Code |
+| `accesslog.retention_caption` | Exécutions de la tâche de conservation pour ce groupe | Runs of the retention job for this group | Unverified, written by Claude Code |
+| `accesslog.retention_heading` | Exécutions de la conservation | Retention runs | Unverified, written by Claude Code |
+| `accesslog.run.done` | Terminée | Done | Unverified, written by Claude Code |
+| `accesslog.run.failed` | Échec | Failed | Unverified, written by Claude Code |
+| `accesslog.service` | Service | Service | Unverified, written by Claude Code |
+| `accesslog.show` | Afficher le journal de ce groupe | Show this group's log | Unverified, written by Claude Code |
+| `accesslog.title` | 9. Journal des accès | 9. Access log | Unverified, written by Claude Code |
+| `accesslog.under_grant` | accès d'urgence | break-glass | Unverified, written by Claude Code |
+| `accesslog.what` | Sur quoi (identifiants) | On what (identifiers) | Unverified, written by Claude Code |
+| `accesslog.who` | Qui | Who | Unverified, written by Claude Code |
 | `action.accept` | Accepter | Accept | Unverified, written by Claude Code |
 | `action.accept-with-remediation` | Accepter avec mesures correctives | Accept with remediation | Unverified, written by Claude Code |
 | `action.accept-with-remediation.hint` | La constatation est exacte; ajoute un élément au plan d'action et une tâche de mesures correctives. | The finding is correct; adds a plan-of-action item and a remediation task. | Unverified, written by Claude Code |
@@ -37,8 +80,49 @@ strings before any use outside the demo.
 | `assessment.prompt` | invite | prompt | Unverified, written by Claude Code |
 | `assessment.run` | Évaluer cette constatation | Assess this finding | Unverified, written by Claude Code |
 | `assessment.run_hint` | Le moteur d'évaluation propose un verdict à partir des preuves; la constatation reste ouverte pour votre décision. | The assessment engine drafts a verdict from the evidence; the finding stays open for your decision. | Unverified, written by Claude Code |
-| `banner.demo` | Démo seulement : aucune authentification. | Demo only: no authentication. | Unverified, written by Claude Code |
-| `banner.detail` | Toute personne qui accède à cette page agit comme l'examinateur de démonstration. Ne l'exposez pas. | Anyone who can reach this page acts as the demo reviewer. Do not expose it. | Unverified, written by Claude Code |
+| `banner.demo` | Mode démo : utilisateurs fictifs, sans connexion. | Demo mode: fictional users, no sign-in. | Unverified, written by Claude Code |
+| `banner.detail` | Réservé aux démonstrations pour les évaluateurs, sur des données synthétiques. Il refuse de démarrer sur une adresse publique ou avec un locataire réel. Ne l'exposez pas. | For evaluator walkthroughs on synthetic data only. It refuses to start on a public address or with any real tenant. Do not expose it. | Unverified, written by Claude Code |
+| `breakglass.actions` | Actions | Actions | Unverified, written by Claude Code |
+| `breakglass.approve` | Approuver | Approve | Unverified, written by Claude Code |
+| `breakglass.banner` | Accès d'urgence : vous consultez les données de {tenant} (lecture seule) jusqu'à {until} UTC. Chaque lecture est consignée. | Break-glass access: you are reading the data of {tenant} (read only) until {until} UTC. Every read is recorded. | Unverified, written by Claude Code |
+| `breakglass.decided` | Décidé par {who} le {when} UTC | Decided by {who} on {when} UTC | Unverified, written by Claude Code |
+| `breakglass.deny` | Refuser | Deny | Unverified, written by Claude Code |
+| `breakglass.details` | Détails | Details | Unverified, written by Claude Code |
+| `breakglass.ended` | Arrêté par {who} | Ended by {who} | Unverified, written by Claude Code |
+| `breakglass.error.already-open` | Vous avez déjà une demande en attente ou un accès actif. | You already have a request waiting or an active grant. | Unverified, written by Claude Code |
+| `breakglass.error.decision` | Choisissez d'approuver ou de refuser. | Choose approve or deny. | Unverified, written by Claude Code |
+| `breakglass.error.not-active` | Cet accès n'est pas actif. | This access is not active. | Unverified, written by Claude Code |
+| `breakglass.error.not-found` | Cette demande est introuvable. | This request was not found. | Unverified, written by Claude Code |
+| `breakglass.error.not-pending` | Cette demande a déjà été tranchée. | This request has already been decided. | Unverified, written by Claude Code |
+| `breakglass.error.not-platform-admin` | Seul un administrateur de la plateforme peut demander un accès d'urgence. | Only a platform administrator can ask for break-glass access. | Unverified, written by Claude Code |
+| `breakglass.error.not-tenant-admin` | Seul un administrateur du locataire de ce groupe peut faire cela. | Only a tenant administrator of this group can do this. | Unverified, written by Claude Code |
+| `breakglass.error.own-request` | Vous ne pouvez pas approuver votre propre demande. | You cannot approve your own request. | Unverified, written by Claude Code |
+| `breakglass.error.reason` | Donnez une raison (500 caractères au plus). | Give a reason (at most 500 characters). | Unverified, written by Claude Code |
+| `breakglass.error.unknown-tenant` | Ce groupe responsable est introuvable. | This responsible group was not found. | Unverified, written by Claude Code |
+| `breakglass.grants_caption` | Demandes et accès d'urgence | Break-glass requests and grants | Unverified, written by Claude Code |
+| `breakglass.grants_heading` | Demandes et accès accordés | Requests and grants | Unverified, written by Claude Code |
+| `breakglass.intro` | Un administrateur de la plateforme n'a accès aux données d'aucun groupe. Pour examiner un problème, il demande un accès en lecture seule à un groupe, avec une raison; un administrateur du locataire de ce groupe l'approuve ou le refuse (jamais la personne qui l'a demandé). L'accès prend fin après {hours} heures, ou plus tôt s'il est arrêté. Chaque étape et chaque lecture sont consignées dans le journal des accès du groupe. | A platform administrator has no access to any group's data. To investigate a problem, they ask for read-only access to one group, with a reason; a tenant administrator of that group approves or denies it (never the person who asked). Access ends after {hours} hours, or earlier if ended. Every step and every read is recorded in the group's access log. | Unverified, written by Claude Code |
+| `breakglass.none` | Aucune demande que vous pouvez voir. | No requests you can see. | Unverified, written by Claude Code |
+| `breakglass.note` | Note (facultative) | Note (optional) | Unverified, written by Claude Code |
+| `breakglass.notice.approved` | Accès approuvé. C'est consigné dans le journal des accès du groupe. | Access approved. It is recorded in the group's access log. | Unverified, written by Claude Code |
+| `breakglass.notice.denied` | Demande refusée. C'est consigné dans le journal des accès du groupe. | Request denied. It is recorded in the group's access log. | Unverified, written by Claude Code |
+| `breakglass.notice.requested` | Demande envoyée. Un administrateur du locataire du groupe doit l'approuver. | Request sent. A tenant administrator of the group must approve it. | Unverified, written by Claude Code |
+| `breakglass.notice.revoked` | Accès arrêté. C'est consigné dans le journal des accès du groupe. | Access ended. It is recorded in the group's access log. | Unverified, written by Claude Code |
+| `breakglass.reason` | Raison | Reason | Unverified, written by Claude Code |
+| `breakglass.reason_hint` | Pourquoi vous devez consulter les données de ce groupe (p. ex. un numéro d'incident). Les administrateurs et les vérificateurs du groupe la voient. | Why you need to read this group's data (e.g. an incident number). The group's administrators and auditors see it. | Unverified, written by Claude Code |
+| `breakglass.request` | Demander un accès en lecture seule | Ask for read-only access | Unverified, written by Claude Code |
+| `breakglass.request_heading` | Demander un accès | Ask for access | Unverified, written by Claude Code |
+| `breakglass.requested_by` | Demandé par | Asked by | Unverified, written by Claude Code |
+| `breakglass.revoke` | Arrêter l'accès maintenant | End access now | Unverified, written by Claude Code |
+| `breakglass.state` | État | Status | Unverified, written by Claude Code |
+| `breakglass.state.active` | Actif | Active | Unverified, written by Claude Code |
+| `breakglass.state.denied` | Refusé | Denied | Unverified, written by Claude Code |
+| `breakglass.state.expired` | Terminé (délai écoulé) | Ended (time up) | Unverified, written by Claude Code |
+| `breakglass.state.requested` | En attente d'approbation | Waiting for approval | Unverified, written by Claude Code |
+| `breakglass.state.revoked` | Arrêté avant terme | Ended early | Unverified, written by Claude Code |
+| `breakglass.tenant` | Groupe responsable | Responsible group | Unverified, written by Claude Code |
+| `breakglass.title` | 8. Accès d'urgence | 8. Break-glass access | Unverified, written by Claude Code |
+| `breakglass.until` | Jusqu'au {when} UTC | Until {when} UTC | Unverified, written by Claude Code |
 | `check-type.judgment` | Jugement | Judgment | Unverified, written by Claude Code |
 | `check-type.rule-based` | Fondé sur des règles | Rule-based | Unverified, written by Claude Code |
 | `choose.heading` | Choisissez votre langue | Choose your language | Unverified, written by Claude Code |
@@ -47,8 +131,12 @@ strings before any use outside the demo.
 | `decide.annotation` | Motif ou note | Reason or note | Unverified, written by Claude Code |
 | `decide.annotation_hint` | Obligatoire pour rejeter, demander d'autres preuves ou remplacer le verdict. | Required to reject, request more evidence or override the verdict. | Unverified, written by Claude Code |
 | `decide.choose` | Choisissez un verdict | Choose a verdict | Unverified, written by Claude Code |
+| `decide.conflict.uploaded-evidence` | des preuves (vous avez téléversé des fichiers de preuve); | evidence (you uploaded evidence files); | Unverified, written by Claude Code |
+| `decide.conflict.wrote-facts` | des faits (vous avez consigné des faits utilisés par les contrôles fondés sur des règles). | facts (you recorded facts used by the rule-based checks). | Unverified, written by Claude Code |
 | `decide.error_action` | Choisissez une décision. | Choose a decision. | Unverified, written by Claude Code |
 | `decide.error_annotation` | Indiquez le motif de cette décision. | Give a reason for this decision. | Unverified, written by Claude Code |
+| `decide.error_conflict` | Conflit d'intérêts : vous ne pouvez pas trancher cette constatation, car vous avez fourni pour ce système | Conflict of interest: you cannot decide this finding, because you supplied this system's | Unverified, written by Claude Code |
+| `decide.error_provenance` | La décision n'a pas été consignée : le carrefour n'a pas pu vérifier l'absence de conflit d'intérêts pour le moment. Réessayez plus tard. | The decision was not recorded: the hub could not check for a conflict of interest right now. Try again later. | Unverified, written by Claude Code |
 | `decide.error_refused` | Le bureau d'examen a refusé la décision : {detail} | The review desk refused the decision: {detail} | Unverified, written by Claude Code |
 | `decide.error_remediation` | Décrivez les mesures correctives et indiquez leur échéance. | Describe the remediation and give its due date. | Unverified, written by Claude Code |
 | `decide.error_verdict` | Choisissez le nouveau verdict. | Choose the new verdict. | Unverified, written by Claude Code |
@@ -67,7 +155,7 @@ strings before any use outside the demo.
 | `decide.timer` | Séance d'examen {session} commencée; le temps de décision est mesuré. | Review session {session} started; the time to decide is being measured. | Unverified, written by Claude Code |
 | `drafts.acting_as` | Agir en tant que (démo) | Acting as (demo) | Unverified, written by Claude Code |
 | `drafts.acting_as_button` | Changer de personne | Change person | Unverified, written by Claude Code |
-| `drafts.acting_as_hint` | Démo seulement, sans connexion : choisissez qui vous êtes pour voir les rôles et la règle des deux personnes en action. | Demo only, no sign-in: choose who you are to see the roles and the two-person rule at work. | Unverified, written by Claude Code |
+| `drafts.acting_as_hint` | Mode démo seulement : passez à un autre utilisateur fictif pour voir les rôles en action. | Demo mode only: switch to another fictional user to see the roles at work. | Unverified, written by Claude Code |
 | `drafts.approve` | Approuver | Approve | Unverified, written by Claude Code |
 | `drafts.back` | Retour aux lots d'ébauches | Back to the drafting batches | Unverified, written by Claude Code |
 | `drafts.batch.open` | Ouvert : décisions requises | Open: decisions needed | Unverified, written by Claude Code |
@@ -202,6 +290,8 @@ strings before any use outside the demo.
 | `error.title` | Une erreur s'est produite | Something went wrong | Unverified, written by Claude Code |
 | `error.unreachable` | injoignable | unreachable | Unverified, written by Claude Code |
 | `evidence.caption` | Preuves pour {system} | Evidence for {system} | Unverified, written by Claude Code |
+| `evidence.delete` | Supprimer | Delete | Unverified, written by Claude Code |
+| `evidence.delete_label` | Supprimer le fichier de preuves {file} | Delete the evidence file {file} | Unverified, written by Claude Code |
 | `evidence.extraction.error` | Illisible | Could not be read | Unverified, written by Claude Code |
 | `evidence.extraction.no-text` | Aucun texte (numérisé?) | No text (scanned?) | Unverified, written by Claude Code |
 | `evidence.extraction.ok` | Texte extrait | Text extracted | Unverified, written by Claude Code |
@@ -256,7 +346,9 @@ strings before any use outside the demo.
 | `gap.owner_email` | courriel du responsable | owner email | Unverified, written by Claude Code |
 | `gap.profiles` | profils | profiles | Unverified, written by Claude Code |
 | `gap.tenant` | groupe responsable | responsible group | Unverified, written by Claude Code |
+| `home.access-log` | voir qui a consulté les preuves d'un groupe ou modifié ses paramètres, chaque chaîne étant vérifiée | see who read a group's evidence or changed its settings, with each chain verified | Unverified, written by Claude Code |
 | `home.ai` | Aucun modèle d'IA n'est encore utilisé : les constatations sont provisoires jusqu'à ce que le moteur d'évaluation existe. | No AI model is used yet: findings are placeholders until the assessment engine exists. | Unverified, written by Claude Code |
+| `home.break-glass` | demander, approuver et suivre l'accès en lecture seule, limité dans le temps, des administrateurs de la plateforme | ask for, approve and follow time-limited read-only access by platform administrators | Unverified, written by Claude Code |
 | `home.drafts` | faire rédiger par un modèle d'IA les modifications des contrôles après un changement de politique, puis les approuver dans une nouvelle version du catalogue | draft control changes with an AI model after a policy change, and approve them into a new catalog version | Unverified, written by Claude Code |
 | `home.impact` | voir les contrôles et les systèmes touchés par le changement, et l'effort d'examen | see which controls and systems the change affects, and the review effort | Unverified, written by Claude Code |
 | `home.intro` | Suivez un changement de règle, du texte de la politique jusqu'à une décision humaine consignée, en six écrans. | Follow one rule change from the policy text to a recorded human decision, in six screens. | Unverified, written by Claude Code |
@@ -264,6 +356,7 @@ strings before any use outside the demo.
 | `home.log` | vérifier que le registre des décisions n'a pas été modifié | check that the decision log has not been altered | Unverified, written by Claude Code |
 | `home.policy` | comparer deux versions d'une directive, disposition par disposition | compare two versions of a directive clause by clause | Unverified, written by Claude Code |
 | `home.review` | examiner les constatations classées et consigner une décision | review the ranked findings and record a decision | Unverified, written by Claude Code |
+| `home.settings` | fixer l'étiquette de résidence des données de chaque groupe responsable et la durée de conservation de ses preuves (administrateurs du locataire; les vérificateurs consultent) | set each responsible group's data residency label and how long its evidence is kept (tenant administrators; auditors read) | Unverified, written by Claude Code |
 | `home.title` | Aperçu de la démo | Demo overview | Unverified, written by Claude Code |
 | `impact.as_of` | En date du | As of | Unverified, written by Claude Code |
 | `impact.as_of_hint` | Les échéances sont calculées à partir de cette date. | Due dates are counted from this date. | Unverified, written by Claude Code |
@@ -336,6 +429,7 @@ strings before any use outside the demo.
 | `lifecycle.production` | Production | Production | Unverified, written by Claude Code |
 | `lifecycle.retired` | Retiré | Retired | Unverified, written by Claude Code |
 | `lifecycle.unknown` | Inconnu | Unknown | Unverified, written by Claude Code |
+| `log.chain_of` | Chaque groupe responsable a sa propre chaîne. Journal affiché : {tenant}. | Each responsible group has its own chain. Showing the log of: {tenant}. | Unverified, written by Claude Code |
 | `log.checkpoints` | Points de contrôle externes | External checkpoints | Unverified, written by Claude Code |
 | `log.checkpoints_caption` | Dernier point de contrôle à chaque endroit | Latest checkpoint in each place | Unverified, written by Claude Code |
 | `log.checkpoints_intro` | Après chaque tranche de {every} décision(s), le numéro et le hachage du dernier enregistrement sont aussi écrits hors de la base de données : dans un fichier de points de contrôle et dans une note de travail ServiceNow. La suppression des enregistrements les plus récents dans la base de données est donc quand même détectée. | After every {every} decision(s), the latest record number and hash are also written outside the database: to a checkpoint file and as a work note in ServiceNow. Deleting the newest records in the database is then still detected. | Unverified, written by Claude Code |
@@ -345,6 +439,11 @@ strings before any use outside the demo.
 | `log.intro` | Chaque décision humaine est un enregistrement. Chaque enregistrement contient le hachage du précédent; modifier, supprimer ou réordonner un enregistrement brise donc la chaîne. | Every human decision is one record. Each record holds the hash of the one before it, so changing, removing or reordering a record breaks the chain. | Unverified, written by Claude Code |
 | `log.latest_hash` | Hachage | Hash | Unverified, written by Claude Code |
 | `log.latest_seq` | Enregistrement | Record | Unverified, written by Claude Code |
+| `log.legacy_head` | Dernier hachage : | Last hash: | Unverified, written by Claude Code |
+| `log.legacy_heading` | Journal fermé (avant une chaîne par groupe) | Closed log (before one chain per group) | Unverified, written by Claude Code |
+| `log.legacy_intro` | Les décisions prises avant que chaque groupe responsable ait sa propre chaîne sont conservées dans un journal fermé : {records} enregistrements, se terminant à l'enregistrement {seq}. Il n'accepte plus d'enregistrements; la chaîne de chaque groupe commence en citant son dernier hachage. Sa vérification couvre les enregistrements de tous les groupes et n'affiche que des nombres et des hachages. | Decisions made before each responsible group had its own chain are kept in one closed log: {records} records, ending at record {seq}. It accepts no new records; each group's chain starts by naming its last hash. Checking it covers every group's records and shows only counts and hashes. | Unverified, written by Claude Code |
+| `log.legacy_verify` | Vérifier le journal fermé | Verify the closed log | Unverified, written by Claude Code |
+| `log.no_chain` | Aucun de vos groupes responsables n'a encore de journal des décisions. | None of your responsible groups has a decision log yet. | Unverified, written by Claude Code |
 | `log.not_verified` | Le registre a été modifié : | The log has been altered: | Unverified, written by Claude Code |
 | `log.previous` | précédent : | previous: | Unverified, written by Claude Code |
 | `log.records` | {n} enregistrements | {n} records | Unverified, written by Claude Code |
@@ -353,6 +452,7 @@ strings before any use outside the demo.
 | `log.records_intro` | Les plus récents d'abord; {shown} sur {total} affichés. | Newest first; {shown} of {total} shown. | Unverified, written by Claude Code |
 | `log.reviewer` | Examinateur | Reviewer | Unverified, written by Claude Code |
 | `log.seq` | Enregistrement | Record | Unverified, written by Claude Code |
+| `log.show_tenant` | Afficher le journal de ce groupe | Show this group's log | Unverified, written by Claude Code |
 | `log.source` | Endroit | Where | Unverified, written by Claude Code |
 | `log.source.database` | Base de données (dernier enregistrement) | Database (latest record) | Unverified, written by Claude Code |
 | `log.source.file` | Fichier de points de contrôle | Checkpoint file | Unverified, written by Claude Code |
@@ -363,6 +463,7 @@ strings before any use outside the demo.
 | `log.state.in-step` | Concorde avec la base de données | Matches the database | Unverified, written by Claude Code |
 | `log.state.none` | Aucun point de contrôle pour l'instant | No checkpoint yet | Unverified, written by Claude Code |
 | `log.state.unavailable` | Injoignable pour le moment | Not reachable right now | Unverified, written by Claude Code |
+| `log.tenant` | Groupe responsable | Responsible group | Unverified, written by Claude Code |
 | `log.this` | celui-ci : | this: | Unverified, written by Claude Code |
 | `log.title` | 4. Registre des décisions | 4. Decision log | Unverified, written by Claude Code |
 | `log.trust_legend` | Comparer aussi avec les points de contrôle conservés hors de la base de données | Also compare with the checkpoints kept outside the database | Unverified, written by Claude Code |
@@ -371,6 +472,8 @@ strings before any use outside the demo.
 | `log.verify` | Vérifier le registre | Verify the log | Unverified, written by Claude Code |
 | `log.verify_heading` | Vérifier le registre | Check the log | Unverified, written by Claude Code |
 | `log.when` | Date | When | Unverified, written by Claude Code |
+| `nav.access-log` | Journal des accès | Access log | Unverified, written by Claude Code |
+| `nav.break-glass` | Accès d'urgence | Break-glass access | Unverified, written by Claude Code |
 | `nav.drafts` | Ébauches du recueil de règles | Rulebook drafts | Unverified, written by Claude Code |
 | `nav.impact` | Rapport d'incidence | Impact report | Unverified, written by Claude Code |
 | `nav.inventory` | Inventaire des systèmes | System inventory | Unverified, written by Claude Code |
@@ -378,12 +481,17 @@ strings before any use outside the demo.
 | `nav.log` | Registre des décisions | Decision log | Unverified, written by Claude Code |
 | `nav.policy` | Changement de politique | Policy change | Unverified, written by Claude Code |
 | `nav.review` | File d'examen | Review queue | Unverified, written by Claude Code |
+| `nav.settings` | Paramètres des données | Data settings | Unverified, written by Claude Code |
 | `nav.skip` | Passer au contenu principal | Skip to main content | Unverified, written by Claude Code |
 | `note.fictional` | Systèmes et responsables fictifs | Fictional systems and owners | Provided by the project owner |
 | `note.label` | Remarque : | Note: | Unverified, written by Claude Code |
+| `note.placeholder-break-glass` | La durée de 4 heures de l'accès d'urgence est une valeur PROVISOIRE, pas une politique. | The 4-hour length of break-glass access is a PLACEHOLDER value, not policy. | Unverified, written by Claude Code |
+| `note.placeholder-settings` | Les étiquettes de résidence, la valeur par défaut de 2 ans et la plage permise sont des valeurs PROVISOIRES, pas une politique. | Residency labels, the default of 2 years and the allowed range are PLACEHOLDER values, not policy. | Unverified, written by Claude Code |
 | `note.synthetic` | Données d'essai synthétiques, pas une politique réelle | Synthetic test data, not real policy | Provided by the project owner |
 | `notice.assess-failed` | Le moteur d'évaluation n'a pas pu évaluer cette constatation. | The assessment engine could not assess this finding. | Unverified, written by Claude Code |
 | `notice.assessed` | Le moteur d'évaluation a fourni une ébauche. | The assessment engine returned a draft. | Unverified, written by Claude Code |
+| `notice.delete-failed` | Le fichier de preuves n'a pas pu être supprimé. | The evidence file could not be deleted. | Unverified, written by Claude Code |
+| `notice.deleted` | Le fichier de preuves a été supprimé. La suppression est consignée dans le journal des accès du groupe. | The evidence file was deleted. The deletion is recorded in the group's access log. | Unverified, written by Claude Code |
 | `notice.upload-failed` | Le fichier de preuve n'a pas pu être enregistré. | The evidence file could not be stored. | Unverified, written by Claude Code |
 | `notice.uploaded` | Le fichier de preuve a été enregistré. | The evidence file was stored. | Unverified, written by Claude Code |
 | `obligation.may` | peut | may | Unverified, written by Claude Code |
@@ -421,6 +529,9 @@ strings before any use outside the demo.
 | `problem.previous-hash-mismatch` | Enregistrement {seq} : son lien avec l'enregistrement {previous} ne concorde pas. | Record {seq}: its link to record {previous} does not match. | Unverified, written by Claude Code |
 | `problem.sequence-gap` | Enregistrement {seq} : l'enregistrement {expected} était attendu (un enregistrement manque ou est dans le désordre). | Record {seq}: record {expected} was expected (a record is missing or out of order). | Unverified, written by Claude Code |
 | `problem.truncated` | Le registre se termine à l'enregistrement {head}, mais le point de contrôle dans {source} ({source_name}) indique {checkpoint} : des enregistrements ont été supprimés à la fin. | The log ends at record {head}, but the checkpoint in {source} ({source_name}) says {checkpoint}: records were removed from the end. | Unverified, written by Claude Code |
+| `residency.ca-only` | Canada seulement | Canada only | Unverified, written by Claude Code |
+| `residency.ca-protected-b` | Canada, Protégé B | Canada, Protected B | Unverified, written by Claude Code |
+| `residency.unrestricted-synthetic` | Données synthétiques seulement (sans restriction) | Synthetic data only (no restriction) | Unverified, written by Claude Code |
 | `review.caption` | Constatations ouvertes, classées | Open findings, ranked | Unverified, written by Claude Code |
 | `review.empty` | Aucune constatation n'attend de décision. | No findings are waiting for a decision. | Unverified, written by Claude Code |
 | `review.intro` | Les constatations qui attendent une personne, les plus urgentes en premier. Ouvrez-en une, consultez les preuves et consignez une décision. | Findings waiting for a person, most urgent first. Open one, look at the evidence and record a decision. | Unverified, written by Claude Code |
@@ -428,8 +539,41 @@ strings before any use outside the demo.
 | `review.ranking_text` | Niveau d'incidence (inconnu d'abord, puis de IV à I), puis gravité du verdict, puis incertitude (aucune confiance ou confiance la plus faible d'abord), puis échéance. | Impact level (unknown first, then IV to I), then verdict severity, then uncertainty (no confidence or lowest confidence first), then due date. | Unverified, written by Claude Code |
 | `review.title` | 3. File d'examen | 3. Review queue | Unverified, written by Claude Code |
 | `review.total` | {n} constatations attendent une décision. | {n} findings waiting for a decision. | Unverified, written by Claude Code |
+| `role.auditor` | vérificateur | auditor | Unverified, written by Claude Code |
 | `role.governance-officer` | agent de gouvernance | governance officer | Unverified, written by Claude Code |
+| `role.platform-admin` | administrateur de la plateforme | platform administrator | Unverified, written by Claude Code |
 | `role.reviewer` | réviseur | reviewer | Unverified, written by Claude Code |
+| `role.system-owner` | responsable du système | system owner | Unverified, written by Claude Code |
+| `role.tenant-admin` | administrateur du locataire | tenant administrator | Unverified, written by Claude Code |
+| `service.assessment-engine` | Moteur d'évaluation | Assessment engine | Unverified, written by Claude Code |
+| `service.control-centre` | Centre de contrôle | Control centre | Unverified, written by Claude Code |
+| `service.rulebook` | Recueil de règles | Rulebook | Unverified, written by Claude Code |
+| `settings.days` | {n} jours | {n} days | Unverified, written by Claude Code |
+| `settings.error.not-tenant-admin` | Seul un administrateur du locataire de ce groupe peut modifier ses paramètres. | Only a tenant administrator of this group can change its settings. | Unverified, written by Claude Code |
+| `settings.error.residency` | Choisissez l'une des étiquettes de résidence proposées. | Choose one of the listed residency labels. | Unverified, written by Claude Code |
+| `settings.error.retention` | Entrez un nombre entier de jours entre {min} et {max}. | Enter a whole number of days between {min} and {max}. | Unverified, written by Claude Code |
+| `settings.error.synthetic-label` | Seul un groupe aux données synthétiques peut utiliser l'étiquette des données synthétiques. | Only a group with synthetic data may use the label for synthetic data. | Unverified, written by Claude Code |
+| `settings.error.unknown-tenant` | Ce groupe responsable est introuvable. | This responsible group was not found. | Unverified, written by Claude Code |
+| `settings.intro` | Où les données de chaque groupe responsable peuvent être conservées, et combien de temps les preuves sont gardées avant d'être supprimées. Vous voyez les groupes dont vous êtes administrateur du locataire (vous pouvez les modifier) ou vérificateur (lecture seule). | Where each responsible group's data may be kept, and how long evidence is kept before it is deleted. You see the groups where you are tenant administrator (you can change them) or auditor (read only). | Unverified, written by Claude Code |
+| `settings.none` | Vous n'êtes administrateur du locataire ni vérificateur d'aucun groupe responsable. | You are not tenant administrator or auditor of any responsible group. | Unverified, written by Claude Code |
+| `settings.read_only` | Lecture seule : seul un administrateur du locataire de ce groupe peut les modifier. | Read only: only a tenant administrator of this group can change them. | Unverified, written by Claude Code |
+| `settings.residency` | Résidence des données | Data residency | Unverified, written by Claude Code |
+| `settings.residency_hint` | Une exigence déclarée, affichée avec les données du groupe. Étiquettes PROVISOIRES jusqu'à ce que l'organisation fixe les siennes. | A declared requirement, shown with the group's data. PLACEHOLDER labels until the organization sets its own. | Unverified, written by Claude Code |
+| `settings.retention` | Conserver les preuves pendant (jours) | Keep evidence for (days) | Unverified, written by Claude Code |
+| `settings.retention_hint` | Entre {min} et {max} jours. Les preuves plus anciennes sont supprimées par la tâche de conservation; les décisions et les journaux sont conservés. | Between {min} and {max} days. Evidence older than this is deleted by the retention job; decisions and logs are kept. | Unverified, written by Claude Code |
+| `settings.save` | Enregistrer les paramètres | Save settings | Unverified, written by Claude Code |
+| `settings.saved` | Paramètres enregistrés pour {tenant}. La modification est consignée dans son journal des accès. | Settings saved for {tenant}. The change is recorded in its access log. | Unverified, written by Claude Code |
+| `settings.title` | 7. Paramètres des données | 7. Data settings | Unverified, written by Claude Code |
+| `settings.updated` | Dernière modification par {who} le {when} UTC. | Last changed by {who} on {when} UTC. | Unverified, written by Claude Code |
+| `signin.button` | Se connecter | Sign in | Unverified, written by Claude Code |
+| `signin.demo_button` | Continuer avec cet utilisateur | Continue as this user | Unverified, written by Claude Code |
+| `signin.demo_intro` | Mode démo : choisissez un utilisateur fictif. Chacun a des rôles différents dans les locataires fictifs. | Demo mode: choose a fictional user. Each one has different roles in the fictional tenants. | Unverified, written by Claude Code |
+| `signin.demo_user` | Utilisateur fictif | Fictional user | Unverified, written by Claude Code |
+| `signin.demo_user_hint` | Aucun mot de passe : le mode démo ne fonctionne que sur des données synthétiques et une adresse interne. | No password: demo mode runs only on synthetic data and an internal address. | Unverified, written by Claude Code |
+| `signin.error.oidc` | La connexion n'a pas abouti. Réessayez; si le problème persiste, communiquez avec votre administrateur. | Sign-in did not complete. Try again; if it keeps failing, contact your administrator. | Unverified, written by Claude Code |
+| `signin.error.unknown` | Cet utilisateur fictif n'existe pas. | That fictional user does not exist. | Unverified, written by Claude Code |
+| `signin.intro` | Connectez-vous avec le compte de votre organisation pour utiliser le carrefour. | Sign in with your organization's account to use the hub. | Unverified, written by Claude Code |
+| `signin.title` | Connexion | Sign in | Unverified, written by Claude Code |
 | `site.title` | Carrefour de gouvernance de l'IA (prototype) | AI Governance Hub (prototype) | Unverified, written by Claude Code |
 | `state.accepted` | Acceptée | Accepted | Unverified, written by Claude Code |
 | `state.accepted-with-remediation` | Acceptée avec mesures correctives | Accepted with remediation | Unverified, written by Claude Code |
@@ -445,6 +589,8 @@ strings before any use outside the demo.
 | `summary.splits` | Scindées | Split | Unverified, written by Claude Code |
 | `summary.text-changed` | Libellé modifié | Wording changed | Unverified, written by Claude Code |
 | `summary.unchanged` | Inchangées | Unchanged | Unverified, written by Claude Code |
+| `user.sign_out` | Se déconnecter | Sign out | Unverified, written by Claude Code |
+| `user.signed_in` | Connecté en tant que {name} | Signed in as {name} | Unverified, written by Claude Code |
 | `verdict.met` | Respecté | Met | Unverified, written by Claude Code |
 | `verdict.not-applicable` | Sans objet | Not applicable | Unverified, written by Claude Code |
 | `verdict.not-met` | Non respecté | Not met | Unverified, written by Claude Code |

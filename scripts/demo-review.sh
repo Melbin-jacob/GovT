@@ -14,14 +14,17 @@ DESK="${DESK:-http://127.0.0.1:8002}"
 MOCK="${MOCK:-http://127.0.0.1:8003}"
 OUT="${1:-$(mktemp -d)}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WHO=(-H "X-GovHub-User: governance-officer-01" -H "X-GovHub-Role: governance-officer")
 mkdir -p "$OUT"
 
+# shellcheck source=lib/hub-token.sh
+. "$ROOT/scripts/lib/hub-token.sh"
+hub_tokens
+auth() { hub_auth "$1" "$2"; }
 call() {  # call METHOD URL [BODY_FILE] -> stdout (fails on HTTP errors)
   if [ $# -ge 3 ]; then
-    curl --fail-with-body -sS -X "$1" "$2" "${WHO[@]}" -H 'content-type: application/json' --data-binary "@$3"
+    curl --fail-with-body -sS -X "$1" "$2" -H "$(auth "$1" "$2")" -H 'content-type: application/json' --data-binary "@$3"
   else
-    curl --fail-with-body -sS -X "$1" "$2" "${WHO[@]}"
+    curl --fail-with-body -sS -X "$1" "$2" -H "$(auth "$1" "$2")"
   fi
 }
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
@@ -71,6 +74,9 @@ python3 - "$OUT" <<'PY'
 import json, sys
 out = sys.argv[1]
 q = json.load(open(f"{out}/queue.json"))["findings"]
+# Five decisions in one tenant's chain (each tenant has its own hash chain).
+q = [f for f in q if f["tenant"] == q[0]["tenant"]]
+open(f"{out}/log-tenant.txt", "w").write(q[0]["tenant"])
 plan = [
     (q[0], {"action": "accept-with-remediation",
             "annotation": "Register lacks the firmware version required by the new clause.",
@@ -93,10 +99,12 @@ for i in $(seq 0 $((n - 1))); do
   call POST "$DESK/findings/$fid/decisions" "$OUT/decision-$i.json" > "$OUT/decision-$i-result.json"
 done
 
-echo "== 7. Verify the decision log; export; tamper with a copy; verify again"
-call GET "$DESK/decision-log/verify?trust=file&trust=servicenow" > "$OUT/verify.json"
-call GET "$DESK/decision-log/checkpoint" > "$OUT/checkpoint.json"
-call GET "$DESK/decision-log/export" > "$OUT/decision-log.jsonl"
+echo "== 7. Verify the tenant's decision log; export; tamper with a copy; verify again"
+tenant=$(cat "$OUT/log-tenant.txt")
+call GET "$DESK/decision-log/verify?tenant=$tenant&trust=file&trust=servicenow" > "$OUT/verify.json"
+call GET "$DESK/decision-log/checkpoint?tenant=$tenant" > "$OUT/checkpoint.json"
+call GET "$DESK/decision-log/export?tenant=$tenant" > "$OUT/decision-log.jsonl"
+call GET "$DESK/decision-log/legacy?trust=file&trust=servicenow" > "$OUT/verify-legacy.json"
 python3 - "$OUT" <<'PY'
 import sys
 out = sys.argv[1]
@@ -107,10 +115,10 @@ open(f"{out}/decision-log.tampered.jsonl", "w", encoding="utf-8").write("\n".joi
 # Drop the last two records: the chain itself still verifies; only the checkpoint notices.
 open(f"{out}/decision-log.truncated.jsonl", "w", encoding="utf-8").write("\n".join(lines[:3]) + "\n")
 PY
-curl --fail -sS -X POST "$DESK/decision-log/verify-export" "${WHO[@]}" --data-binary "@$OUT/decision-log.jsonl" > "$OUT/verify-export.json"
-curl --fail -sS -X POST "$DESK/decision-log/verify-export" "${WHO[@]}" --data-binary "@$OUT/decision-log.tampered.jsonl" > "$OUT/verify-tampered.json"
+curl --fail -sS -X POST "$DESK/decision-log/verify-export" -H "$(auth POST "$DESK/decision-log/")" --data-binary "@$OUT/decision-log.jsonl" > "$OUT/verify-export.json"
+curl --fail -sS -X POST "$DESK/decision-log/verify-export" -H "$(auth POST "$DESK/decision-log/")" --data-binary "@$OUT/decision-log.tampered.jsonl" > "$OUT/verify-tampered.json"
 seq_head=$(json "d['head_seq']" < "$OUT/checkpoint.json"); hash_head=$(json "d['head_hash']" < "$OUT/checkpoint.json")
-curl --fail -sS -X POST "$DESK/decision-log/verify-export?expect_seq=$seq_head&expect_head=$hash_head" "${WHO[@]}" \
+curl --fail -sS -X POST "$DESK/decision-log/verify-export?expect_seq=$seq_head&expect_head=$hash_head" -H "$(auth POST "$DESK/decision-log/")" \
   --data-binary "@$OUT/decision-log.truncated.jsonl" > "$OUT/verify-truncated.json"
 
 echo "== 8. OSCAL POA&M, forecast, ServiceNow state"

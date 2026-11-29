@@ -1,7 +1,8 @@
 """FastAPI application for the review desk.
 
-Must only be reachable on localhost or the internal network until control-centre provides
-real authentication: identity comes from placeholder headers (see identity.py).
+Callers present internal tokens (``govhub_shared.auth``); every request's database
+session is bound to the caller's tenants (row-level security, ``govhub_shared.tenancy``).
+The few platform-wide reads widen that scope explicitly below (``tenancy.widened``).
 """
 
 from __future__ import annotations
@@ -16,16 +17,37 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from review_desk import assessments, checkpoints, decision_log, forecast, queue
+from govhub_shared import tenancy
+from govhub_shared.auth import GOVERNANCE_OFFICER, Principal
+from govhub_shared.auth.client import trust_store
+from govhub_shared.auth.web import install
+from review_desk import assessments, checkpoints, decision_log, forecast, provenance, queue
 from review_desk.config import get_settings
 from review_desk.db import get_session
 from review_desk.decisions import DecisionError, DecisionRequest, decide, history
-from review_desk.deps import AnyUser, AuthorizedReviewer, ReadSession, Tx
+from review_desk.deps import (
+    EngineOnly,
+    ForecastReader,
+    IntakeCaller,
+    LogExporter,
+    LogReader,
+    ReadSession,
+    ReviewerAnywhere,
+    TenantReader,
+    Tx,
+)
+from review_desk.identity import reviewer_in, visible_tenants
 from review_desk.models import Finding, PoamVersion, ReviewSession
 from review_desk.tasks import HttpTaskSink, NullTaskSink, TaskSink
 
 RANKING = "impact level, verdict severity, uncertainty (lowest confidence first), due date"
 app = FastAPI(title="Canadian AI Governance Hub - Review desk", version="0.1.0")
+
+
+# Internal tokens (GOVHUB_TRUST_FILE); without them protected endpoints answer 503.
+_trust = trust_store()
+if _trust is not None:
+    install(app, "review-desk", _trust)
 
 
 @app.get("/health", tags=["ops"])
@@ -45,7 +67,7 @@ def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
 @app.post("/intake/impact-report", tags=["findings"])
 def intake(
     session: Tx,
-    user: AuthorizedReviewer,
+    user: IntakeCaller,
     report: Annotated[dict[str, Any], Body(description="A rulebook impact report")],
     servicenow: Annotated[
         dict[str, str] | None,
@@ -53,19 +75,21 @@ def intake(
     ] = None,
 ) -> dict[str, Any]:
     """Create one placeholder finding (unable-to-determine, no confidence) per affected
-    system x control. Idempotent per report."""
-    return queue.intake_report(session, report, servicenow)
+    system x control. Idempotent per report. Intake is platform-wide (a governance
+    officer or the hub's own services), so it reads and writes across tenants."""
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        return queue.intake_report(session, report, servicenow)
 
 
 @app.get("/queue", tags=["findings"])
 def get_queue(
     session: ReadSession,
-    user: AnyUser,
+    user: TenantReader,
     tenant: Annotated[str | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=1000)] = 100,
 ) -> dict[str, Any]:
     """Open findings ranked by impact level, verdict severity, uncertainty, due date."""
-    ranked = queue.ranked_queue(session, tenant=tenant)
+    ranked = queue.ranked_queue(session, tenant=tenant, tenants=visible_tenants(user))
     return {
         "total": len(ranked),
         "ranking": RANKING,
@@ -73,16 +97,18 @@ def get_queue(
     }
 
 
-def _finding(session: Session, finding_id: str) -> Finding:
+def _finding(session: Session, finding_id: str, who: Principal | None = None) -> Finding:
+    """The finding, if the caller may see its tenant (another tenant's: "not found")."""
     finding = session.get(Finding, finding_id)
-    if finding is None:
+    visible = visible_tenants(who) if who is not None else None
+    if finding is None or (visible is not None and finding.tenant not in visible):
         raise HTTPException(404, f"finding {finding_id} not found")
     return finding
 
 
 @app.get("/findings/{finding_id}", tags=["findings"])
-def get_finding(finding_id: str, session: ReadSession, user: AnyUser) -> dict[str, Any]:
-    return queue.finding_view(_finding(session, finding_id))
+def get_finding(finding_id: str, session: ReadSession, user: TenantReader) -> dict[str, Any]:
+    return queue.finding_view(_finding(session, finding_id, user))
 
 
 @app.put("/findings/{finding_id}/assessment", tags=["findings"])
@@ -90,12 +116,10 @@ def put_assessment(
     finding_id: str,
     result: assessments.AssessmentResult,
     session: Tx,
-    user: AnyUser,
+    user: EngineOnly,
 ) -> dict[str, Any]:
-    """The assessment engine's draft replaces the placeholder. The finding stays open:
-    a person decides."""
-    if user.role != assessments.ENGINE_ROLE:
-        raise HTTPException(403, "only the assessment engine may post assessment drafts")
+    """The assessment engine's draft replaces the placeholder (the engine's service
+    identity only). The finding stays open: a person decides."""
     finding = _finding(session, finding_id)
     try:
         assessments.apply(session, finding, result)
@@ -105,11 +129,17 @@ def put_assessment(
 
 
 @app.post("/findings/{finding_id}/open", tags=["findings"])
-def open_finding(finding_id: str, session: Tx, reviewer: AuthorizedReviewer) -> dict[str, Any]:
-    """Start a timed review. The decision measures time from here (server clock)."""
-    _finding(session, finding_id)
+def open_finding(finding_id: str, session: Tx, who: ReviewerAnywhere) -> dict[str, Any]:
+    """Start a timed review (a reviewer of the finding's tenant). The decision measures
+    time from here (server clock)."""
+    finding = _finding(session, finding_id, who)
+    reviewer = reviewer_in(who, finding.tenant)
     review = ReviewSession(
-        finding_id=finding_id, reviewer=reviewer.id, opened_at=datetime.now(UTC), closed=False
+        finding_id=finding_id,
+        reviewer=reviewer.id,
+        opened_at=datetime.now(UTC),
+        closed=False,
+        tenant=finding.tenant,
     )
     session.add(review)
     session.flush()
@@ -134,23 +164,57 @@ def get_task_sink() -> TaskSink:
 Sink = Annotated[TaskSink, Depends(get_task_sink)]
 
 
+def get_provenance() -> provenance.ProvenanceSource:
+    """The engine's provenance, or none when no engine is configured (overridden in tests)."""
+    url = get_settings().assessment_engine_url
+    return provenance.HttpProvenance(url) if url else provenance.NoProvenance()
+
+
+Provenance = Annotated[provenance.ProvenanceSource, Depends(get_provenance)]
+
+
+def check_conflict(source: provenance.ProvenanceSource, finding: Finding, person: str) -> None:
+    """409 ``conflict-of-interest`` when the reviewer supplied the system's evidence or
+    facts; 503 ``provenance-unavailable`` when the engine cannot say (fail closed)."""
+    try:
+        record = source.of(finding.system_id)
+    except provenance.ProvenanceUnavailableError as exc:
+        raise HTTPException(503, {
+            "code": "provenance-unavailable",
+            "message": f"cannot check for a conflict of interest ({exc}); try again later",
+        }) from exc  # fmt: skip
+    reasons = provenance.conflicts(record, person)
+    if reasons:
+        raise HTTPException(409, {
+            "code": "conflict-of-interest", "reasons": reasons,
+            "message": f"{person} supplied this system's evidence or facts "
+                       f"({', '.join(reasons)}) and cannot decide its findings",
+        })  # fmt: skip
+
+
 @app.post("/findings/{finding_id}/decisions", tags=["decisions"])
 def post_decision(
     finding_id: str,
     request: DecisionRequest,
     session: Tx,
-    reviewer: AuthorizedReviewer,
+    who: ReviewerAnywhere,
     sink: Sink,
+    source: Provenance,
 ) -> dict[str, Any]:
     """Record a human decision: accept, accept-with-remediation, reject,
-    request-more-evidence or override-verdict. Performs the side effects (POA&M item,
-    ServiceNow tasks through connector-hub) and appends one hash-chained log record."""
-    finding = _finding(session, finding_id)
+    request-more-evidence or override-verdict (a reviewer of the finding's tenant who did
+    not supply the system's evidence or facts: conflict of interest). Performs the side
+    effects (POA&M item, ServiceNow tasks through connector-hub) and appends one
+    hash-chained log record."""
+    finding = _finding(session, finding_id, who)
+    reviewer = reviewer_in(who, finding.tenant)
+    check_conflict(source, finding, reviewer.id)
     row = decide(session, finding, request, reviewer, sink=sink)
     record = json.loads(row.record_text)
     session.commit()  # the checkpoint must describe a committed log
     settings = get_settings()
     checkpoint = checkpoints.write(
+        tenant=row.tenant,
         seq=row.seq,
         head_hash=row.record_hash,
         every=settings.checkpoint_every,
@@ -161,15 +225,32 @@ def post_decision(
     return {
         "finding": queue.finding_view(finding),
         "side_effects": record["side-effects"],
-        "log": {"seq": row.seq, "record_hash": row.record_hash, "previous_hash": row.previous_hash},
+        "log": {
+            "tenant": row.tenant,
+            "seq": row.seq,
+            "record_hash": row.record_hash,
+            "previous_hash": row.previous_hash,
+        },
         "checkpoint": checkpoint,
     }
 
 
+def _visible_systems(session: Session, who: Principal) -> set[str] | None:
+    """Systems of the caller's tenants (from their findings); None: every system."""
+    visible = visible_tenants(who)
+    if visible is None:
+        return None
+    rows = session.scalars(select(Finding.system_id).where(Finding.tenant.in_(sorted(visible))))
+    return set(rows)
+
+
 @app.get("/poam", tags=["poam"])
-def list_poams(session: ReadSession, user: AnyUser) -> list[dict[str, Any]]:
+def list_poams(session: ReadSession, user: TenantReader) -> list[dict[str, Any]]:
     rows = session.scalars(select(PoamVersion).order_by(PoamVersion.system_id, PoamVersion.version))
-    latest: dict[str, PoamVersion] = {r.system_id: r for r in rows}
+    mine = _visible_systems(session, user)
+    latest: dict[str, PoamVersion] = {
+        r.system_id: r for r in rows if mine is None or r.system_id in mine
+    }
     return [
         {
             "system_id": r.system_id,
@@ -182,9 +263,12 @@ def list_poams(session: ReadSession, user: AnyUser) -> list[dict[str, Any]]:
 
 @app.get("/poam/{system_id}", tags=["poam"])
 def get_poam(
-    system_id: str, session: ReadSession, user: AnyUser, version: int | None = None
+    system_id: str, session: ReadSession, user: TenantReader, version: int | None = None
 ) -> dict[str, Any]:
     """The system's OSCAL 1.1.3 POA&M (latest version unless ``version`` is given)."""
+    mine = _visible_systems(session, user)
+    if mine is not None and system_id not in mine:
+        raise HTTPException(404, f"no POA&M for {system_id}")
     query = select(PoamVersion).where(PoamVersion.system_id == system_id)
     if version is not None:
         query = query.where(PoamVersion.version == version)
@@ -195,27 +279,29 @@ def get_poam(
 
 
 @app.get("/findings/{finding_id}/decisions", tags=["decisions"])
-def get_decisions(finding_id: str, session: ReadSession, user: AnyUser) -> list[dict[str, Any]]:
-    _finding(session, finding_id)
+def get_decisions(
+    finding_id: str, session: ReadSession, user: TenantReader
+) -> list[dict[str, Any]]:
+    _finding(session, finding_id, user)
     return history(session, finding_id)
 
 
 def trusted_checkpoints(
-    trust: list[str], sink: TaskSink
+    trust: list[str], sink: TaskSink, chain: str
 ) -> tuple[list[decision_log.Checkpoint], dict[str, Any]]:
-    """Checkpoints from the external sources named in ``trust`` (file, servicenow)."""
+    """One chain's checkpoints from the external sources named in ``trust``."""
     from pathlib import Path
 
     found: list[decision_log.Checkpoint] = []
     sources: dict[str, Any] = {}
     if "file" in trust:
         path = get_settings().checkpoint_file
-        from_file = checkpoints.read_file(Path(path)) if path else []
+        from_file = checkpoints.read_file(Path(path), chain) if path else []
         sources["file"] = {"path": path, "checkpoints": len(from_file)}
         found += from_file
     if "servicenow" in trust:
         notes = sink.task_notes()
-        from_sn = checkpoints.parse_notes(notes or [])
+        from_sn = checkpoints.parse_notes(notes or [], chain)
         sources["servicenow"] = {
             "available": notes is not None,
             "checkpoints": len(from_sn),
@@ -228,36 +314,87 @@ TrustQ = Annotated[
     list[str],
     Query(description="External checkpoint sources to trust: file, servicenow"),
 ]
+TenantQ = Annotated[str, Query(description="The tenant whose chain to use")]
+
+
+def _check_trust(trust: list[str]) -> None:
+    unknown = sorted(set(trust) - {"file", "servicenow"})
+    if unknown:
+        raise HTTPException(422, f"unknown trust source(s) {unknown}; use file, servicenow")
+
+
+def _chain(user: Principal, tenant: str) -> str:
+    """The tenant's chain, if the caller may read it (another tenant's: "not found")."""
+    visible = visible_tenants(user)
+    if visible is not None and tenant not in visible:
+        raise HTTPException(404, f"no decision log for tenant {tenant}")
+    return tenant
+
+
+@app.get("/decision-log/chains", tags=["decision log"])
+def list_chains(session: ReadSession, user: LogReader) -> dict[str, Any]:
+    """The caller's tenants' chains (head and size) and the closed legacy log's closure."""
+    visible = visible_tenants(user)
+    stored = set(decision_log.chain_tenants(session))
+    tenants = stored if visible is None else (stored & visible) | visible
+    return {
+        "chains": [decision_log.checkpoint(session, t) for t in sorted(tenants)],
+        "legacy": decision_log.legacy_closure(session),
+    }
 
 
 @app.get("/decision-log/verify", tags=["decision log"])
 def verify_log(
     session: ReadSession,
-    user: AnyUser,
+    user: LogReader,
     sink: Sink,
+    tenant: TenantQ,
     trust: TrustQ = [],  # noqa: B006 - FastAPI query default
     expect_seq: int | None = None,
     expect_head: str | None = None,
 ) -> dict[str, Any]:
-    """Recompute every hash and link. Checkpoints from the trusted external sources (or a
-    given seq + head hash) must still match, which detects records removed from the end."""
-    unknown = sorted(set(trust) - {"file", "servicenow"})
-    if unknown:
-        raise HTTPException(422, f"unknown trust source(s) {unknown}; use file, servicenow")
-    found, sources = trusted_checkpoints(trust, sink)
-    result = decision_log.verify_db(
-        session, expect_seq=expect_seq, expect_head=expect_head, checkpoints=found
+    """Recompute every hash and link of the tenant's chain. Checkpoints from the trusted
+    external sources (or a given seq + head hash) must still match, which detects records
+    removed from the end."""
+    _check_trust(trust)
+    chain = _chain(user, tenant)
+    found, sources = trusted_checkpoints(trust, sink, chain)
+    result = decision_log.verify_chain(
+        session, chain, expect_seq=expect_seq, expect_head=expect_head, checkpoints=found
     ).as_dict()
-    return {**result, "trusted_sources": sources}
+    return {"tenant": chain, **result, "trusted_sources": sources}
+
+
+@app.get("/decision-log/legacy", tags=["decision log"])
+def verify_legacy_log(
+    session: ReadSession,
+    user: LogReader,
+    sink: Sink,
+    trust: TrustQ = [],  # noqa: B006 - FastAPI query default
+) -> dict[str, Any]:
+    """The closed single log (every tenant's records before per-tenant chains), verified
+    whole against its recorded closing head and the trusted checkpoints. Returns counts
+    and hashes only, so it reads across tenants."""
+    _check_trust(trust)
+    found, sources = trusted_checkpoints(trust, sink, decision_log.LEGACY)
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        result = decision_log.verify_legacy(session, checkpoints=found).as_dict()
+        closure = decision_log.legacy_closure(session)
+    return {"closure": closure, **result, "trusted_sources": sources}
 
 
 @app.get("/decision-log/checkpoint-status", tags=["decision log"])
-def checkpoint_status(session: ReadSession, user: AnyUser, sink: Sink) -> dict[str, Any]:
-    """Latest external checkpoint from each source, compared with the database head."""
-    head = decision_log.checkpoint(session)
-    out: dict[str, Any] = {"database_head": head, "every": get_settings().checkpoint_every}
+def checkpoint_status(
+    session: ReadSession, user: LogReader, sink: Sink, tenant: TenantQ
+) -> dict[str, Any]:
+    """Latest external checkpoint of the tenant's chain from each source, compared with
+    the database head."""
+    chain = _chain(user, tenant)
+    head = decision_log.checkpoint(session, chain)
+    out: dict[str, Any] = {"tenant": chain, "database_head": head,
+                           "every": get_settings().checkpoint_every}  # fmt: skip
     for source in ("file", "servicenow"):
-        found, info = trusted_checkpoints([source], sink)
+        found, info = trusted_checkpoints([source], sink, chain)
         latest = max(found, key=lambda c: c.seq, default=None)
         out[source] = {
             **info[source],
@@ -269,35 +406,39 @@ def checkpoint_status(session: ReadSession, user: AnyUser, sink: Sink) -> dict[s
 
 
 @app.get("/decision-log/export", tags=["decision log"], response_class=PlainTextResponse)
-def export_log(session: ReadSession, user: AnyUser) -> str:
-    """JSON Lines with the exact hashed text of every record (verify offline with
-    ``review-desk verify-log --file``)."""
-    return "\n".join(decision_log.export_lines(session)) + "\n"
+def export_log(session: ReadSession, user: LogExporter, tenant: TenantQ) -> str:
+    """JSON Lines with the exact hashed text of the tenant's chain: verifiable on its own
+    (``review-desk verify-log --file`` or ``POST /decision-log/verify-export``)."""
+    chain = _chain(user, tenant)
+    return "".join(line + "\n" for line in decision_log.export_lines(session, chain))
 
 
 @app.post("/decision-log/verify-export", tags=["decision log"])
 async def verify_export(
     request: Request,
-    user: AnyUser,
+    user: LogExporter,
     expect_seq: int | None = None,
     expect_head: str | None = None,
 ) -> dict[str, Any]:
-    """Verify an exported JSON Lines file sent as the request body (same check as
+    """Verify one tenant's exported chain sent as the request body (same check as
     ``review-desk verify-log --file``). Nothing is stored."""
-    body = (await request.body()).decode("utf-8")
+    lines = (await request.body()).decode("utf-8").splitlines()
     try:
-        entries = decision_log.file_entries(body.splitlines())
+        entries = decision_log.file_entries(lines)
+        tenant = decision_log.export_tenant(lines)
     except (ValueError, KeyError) as exc:
         raise HTTPException(422, f"not a decision-log export: {exc}") from exc
-    return decision_log.verify_entries(
-        entries, expect_seq=expect_seq, expect_head=expect_head
-    ).as_dict()
+    if lines and tenant is None:
+        raise HTTPException(422, "an export holds exactly one tenant's chain")
+    result = decision_log.verify_entries(entries, expect_seq=expect_seq, expect_head=expect_head)
+    return {"tenant": tenant, **result.as_dict()}
 
 
 @app.get("/decision-log/checkpoint", tags=["decision log"])
-def get_checkpoint(session: ReadSession, user: AnyUser) -> dict[str, Any]:
-    """Current head (seq, hash). Keep it outside the hub to detect truncation later."""
-    return decision_log.checkpoint(session)
+def get_checkpoint(session: ReadSession, user: LogReader, tenant: TenantQ) -> dict[str, Any]:
+    """Current head (seq, hash) of the tenant's chain. Keep it outside the hub to detect
+    truncation later."""
+    return decision_log.checkpoint(session, _chain(user, tenant))
 
 
 def _rate_config() -> forecast.RateConfig:
@@ -309,14 +450,19 @@ def _rate_config() -> forecast.RateConfig:
 @app.post("/forecast", tags=["forecast"])
 def forecast_report(
     session: ReadSession,
-    user: AnyUser,
+    user: ForecastReader,
     report: Annotated[dict[str, Any], Body(description="A rulebook impact report")],
 ) -> dict[str, Any]:
-    """Reviewer hours an impact report will need, per tenant, against weekly capacity."""
-    return forecast.from_report(session, _rate_config(), report)
+    """Reviewer hours an impact report will need, per tenant, against weekly capacity
+    (the caller's tenants; a governance officer sees every tenant's totals, no findings)."""
+    tenants = None if user.has(GOVERNANCE_OFFICER) else visible_tenants(user)
+    with tenancy.widened(session, tenants):  # a governance officer: totals, no findings
+        return forecast.from_report(session, _rate_config(), report, tenants)
 
 
 @app.get("/forecast", tags=["forecast"])
-def forecast_queue(session: ReadSession, user: AnyUser) -> dict[str, Any]:
-    """Reviewer hours for the open review queue."""
-    return forecast.from_queue(session, _rate_config())
+def forecast_queue(session: ReadSession, user: ForecastReader) -> dict[str, Any]:
+    """Reviewer hours for the open review queue (the caller's tenants)."""
+    tenants = None if user.has(GOVERNANCE_OFFICER) else visible_tenants(user)
+    with tenancy.widened(session, tenants):  # a governance officer: totals, no findings
+        return forecast.from_queue(session, _rate_config(), tenants)

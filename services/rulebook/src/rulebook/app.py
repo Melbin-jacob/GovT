@@ -12,16 +12,20 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from govhub_shared import accesslog
+from govhub_shared.auth.client import trust_store
+from govhub_shared.auth.web import install
 from govhub_shared.oscal import OscalValidationError, ProfileResolutionError, resolve_profile
 from rulebook import store
+from rulebook.access import GovernContent, ReadShared
 from rulebook.api_drafts import router as drafts_router
 from rulebook.api_impact import router as impact_router
 from rulebook.api_inventory import router as inventory_router
 from rulebook.api_source_diff import router as source_diff_router
 from rulebook.api_sources import router as sources_router
-from rulebook.db import get_session
-from rulebook.deps import LangParam, Tx, User
+from rulebook.deps import LangParam, Tx, User, scoped_session
 from rulebook.diff import CatalogDiff
+from rulebook.models import ACCESS_LOG
 from rulebook.profiles import store_loader
 
 app = FastAPI(
@@ -36,6 +40,13 @@ app.include_router(source_diff_router)
 app.include_router(inventory_router)
 app.include_router(impact_router)
 app.include_router(drafts_router)
+app.include_router(accesslog.router(ACCESS_LOG, scoped_session))
+
+# Internal tokens: public keys of every issuer (GOVHUB_TRUST_FILE). Without them every
+# protected endpoint answers 503 (fail closed).
+_trust = trust_store()
+if _trust is not None:
+    install(app, "rulebook", _trust)
 
 
 @app.exception_handler(store.StoreError)
@@ -76,7 +87,7 @@ def health() -> dict[str, str]:
 
 
 @app.get("/ready", tags=["ops"])
-def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
+def ready(session: Annotated[Session, Depends(scoped_session)]) -> dict[str, str]:
     """Readiness: the database is reachable."""
     try:
         session.execute(text("SELECT 1"))
@@ -92,6 +103,7 @@ def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
 def import_catalog(
     session: Tx,
     user: User,
+    _who_govern: GovernContent,
     document: Annotated[dict[str, Any], Body(description="OSCAL 1.1.3 catalog document")],
     name: Annotated[str | None, Query(description="Defaults to metadata catalog-name")] = None,
     lang: Annotated[
@@ -108,7 +120,9 @@ def import_catalog(
 
 
 @app.get("/catalogs", tags=["catalogs"])
-def list_catalogs(session: Annotated[Session, Depends(get_session)]) -> list[dict[str, Any]]:
+def list_catalogs(
+    session: Annotated[Session, Depends(scoped_session)], _who_read: ReadShared
+) -> list[dict[str, Any]]:
     return store.list_catalogs(session)
 
 
@@ -116,7 +130,8 @@ def list_catalogs(session: Annotated[Session, Depends(get_session)]) -> list[dic
 def get_catalog_version(
     name: str,
     version: str,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(scoped_session)],
+    _who_read: ReadShared,
     lang: LangParam = "en",
 ) -> dict[str, Any]:
     """The stored OSCAL catalog document."""
@@ -129,7 +144,9 @@ def get_catalog_version(
     status_code=201,
     response_model=RetireOut,
 )
-def retire_control(name: str, version: str, control_id: str, session: Tx, user: User) -> Any:
+def retire_control(
+    name: str, version: str, control_id: str, session: Tx, user: User, _who_govern: GovernContent
+) -> Any:
     """Retire a control: creates the next minor version (every language present at
     ``version``) in which the control remains, with prop ``status = withdrawn``."""
     return store.retire_control(session, name, version, control_id, created_by=user)
@@ -152,7 +169,8 @@ ToQ = Annotated[str, Query(alias="to", description="Target version")]
 @app.post("/catalogs/{name}/diff", tags=["diff"], response_model=CatalogDiff)
 def diff_post(
     name: str,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(scoped_session)],
+    _who_read: ReadShared,
     from_version: FromQ,
     to_version: ToQ,
     lang: LangParam = "en",
@@ -166,7 +184,8 @@ def diff_post(
 @app.get("/catalogs/{name}/diff", tags=["diff"], response_model=CatalogDiff)
 def diff_get(
     name: str,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(scoped_session)],
+    _who_read: ReadShared,
     from_version: FromQ,
     to_version: ToQ,
     lang: LangParam = "en",
@@ -186,7 +205,8 @@ class ResolvedProfileOut(BaseModel):
 
 @app.post("/profiles/resolve", tags=["profiles"], response_model=ResolvedProfileOut)
 def resolve_profile_endpoint(
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(scoped_session)],
+    _who_read: ReadShared,
     profile: Annotated[dict[str, Any], Body(description="OSCAL 1.1.3 profile document")],
 ) -> Any:
     """Resolve a profile into a flat catalog. Import hrefs must name stored catalog
@@ -210,7 +230,8 @@ def resolve_profile_endpoint(
 @app.get("/controls/{control_id}", tags=["controls"])
 def get_control(
     control_id: str,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(scoped_session)],
+    _who_read: ReadShared,
     version: Annotated[str | None, Query(description="Defaults to the latest")] = None,
     catalog: Annotated[str | None, Query(description="Needed if the ID is ambiguous")] = None,
     lang: LangParam = "en",

@@ -6,9 +6,23 @@
 {% block content %}
 <p class="lead">{{ t('log.intro') }}</p>
 
+{% if tenants|length > 1 %}
+<form method="get" action="/{{ lang }}/decision-log" class="inline-form">
+  <label for="log-tenant">{{ t('log.tenant') }}</label>
+  <select id="log-tenant" name="tenant">
+    {% for tid in tenants %}<option value="{{ tid }}"{% if tid == chosen %} selected{% endif %}>{{ names.get(tid, tid) }}</option>{% endfor %}
+  </select>
+  <button type="submit">{{ t('log.show_tenant') }}</button>
+</form>
+{% endif %}
+
+{% if chosen %}
+<p data-chain="{{ chosen }}">{{ t('log.chain_of', tenant=names.get(chosen, chosen)) }}</p>
+
 <h2>{{ t('log.verify_heading') }}</h2>
 <form method="get" action="/{{ lang }}/decision-log">
   <input type="hidden" name="verify" value="true">
+  <input type="hidden" name="tenant" value="{{ chosen }}">
   <fieldset>
     <legend>{{ t('log.trust_legend') }}</legend>
     <div class="choice">
@@ -39,6 +53,9 @@
 {% endif %}
 {% endif %}
 
+{% endif %}
+
+{% if chosen %}
 <h2>{{ t('log.checkpoints') }}</h2>
 <p>{{ t('log.checkpoints_intro', every=status.every) }}</p>
 <table data-table="checkpoints">
@@ -97,5 +114,30 @@
   {% endfor %}
   </tbody>
 </table>
+{% endif %}
+{% else %}
+<p>{{ t('log.no_chain') }}</p>
+{% endif %}
+
+{% if closure and closure.records %}
+<h2>{{ t('log.legacy_heading') }}</h2>
+<p>{{ t('log.legacy_intro', records=closure.records, seq=closure.head_seq) }}</p>
+<p><span class="muted">{{ t('log.legacy_head') }}</span> <code class="hash">{{ closure.head_hash }}</code></p>
+<form method="get" action="/{{ lang }}/decision-log">
+  <input type="hidden" name="verify" value="true">
+  <input type="hidden" name="legacy" value="true">
+  {% if chosen %}<input type="hidden" name="tenant" value="{{ chosen }}">{% endif %}
+  {% for name in ['file', 'servicenow'] %}<input type="hidden" name="trust" value="{{ name }}">{% endfor %}
+  <button type="submit">{{ t('log.legacy_verify') }}</button>
+</form>
+{% if legacy_result %}
+<div class="alert {% if legacy_result.ok %}alert-ok{% else %}alert-error{% endif %}" role="{% if legacy_result.ok %}status{% else %}alert{% endif %}" id="legacy-result" data-ok="{{ 'true' if legacy_result.ok else 'false' }}">
+  <p><strong>{{ t('log.verified') if legacy_result.ok else t('log.not_verified') }}</strong>
+  {% if legacy_result.ok %}{{ t('log.verified_detail', records=legacy_result.records, checkpoints=legacy_result.checkpoints_checked) }}{% endif %}</p>
+  {% if not legacy_result.ok %}<ul>
+    {% for issue in legacy_result.get('issues', []) %}<li>{{ t('problem.' ~ issue.code, source=t('log.source.' ~ issue.params.get('source_kind', 'file')), **issue.params) }}</li>{% endfor %}
+  </ul>{% endif %}
+</div>
+{% endif %}
 {% endif %}
 {% endblock %}

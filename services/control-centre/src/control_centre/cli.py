@@ -6,14 +6,74 @@ import argparse
 from collections.abc import Sequence
 
 
+def _seed(path: str) -> list[str]:
+    """An operator's command: create tenants and their initial settings. It writes rows of
+    tenants no person is signed in for, so it binds every tenant (row-level security)."""
+    from pathlib import Path
+
+    from sqlalchemy.orm import sessionmaker
+
+    from control_centre.db import get_engine
+    from control_centre.tenants import seed
+    from govhub_shared import tenancy
+
+    with sessionmaker(bind=get_engine())() as session:
+        tenancy.bind(session, tenancy.ALL_TENANTS, actor="seed-tenants")
+        return seed(session, Path(path))
+
+
+def _housekeeping() -> dict[str, object]:
+    """The scheduled job (a Kubernetes CronJob in a deployment): break-glass grants past
+    their time are marked expired, and each tenant's evidence older than its retention
+    period is deleted (retention.py); everything is recorded in each tenant's access log.
+    It acts on every tenant, so it binds every tenant (row-level security). It signs its
+    calls with control-centre's service key (GOVHUB_SIGNING_KEY_FILE of the job)."""
+    from sqlalchemy.orm import sessionmaker
+
+    from control_centre import breakglass, retention
+    from control_centre.config import get_settings
+    from control_centre.db import get_engine
+    from govhub_shared import tenancy
+
+    with sessionmaker(bind=get_engine())() as session:
+        tenancy.bind(session, tenancy.ALL_TENANTS, actor="housekeeping")
+        expired = breakglass.expire_due(session)
+        url = get_settings().assessment_engine_url
+        runs = retention.run_retention(session, retention.HttpEvidenceRetention(url)) if url else []
+        return {"expired_grants": expired, "retention": runs}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="control-centre", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     serve = sub.add_parser("serve", help="Run the web UI")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8004)
+    serve.add_argument("--migrate", action="store_true", help="Apply migrations first")
+    serve.add_argument("--seed-tenants", metavar="FILE", help="Create missing tenants first")
     sub.add_parser("check-strings", help="EN/FR UI strings have the same keys")
+    sub.add_parser("migrate", help="Apply database migrations (advisory lock)")
+    seed_cmd = sub.add_parser("seed-tenants", help="Create the tenants of a TOML file (if missing)")
+    seed_cmd.add_argument("file", help="e.g. data/demo/tenants.toml")
+    sub.add_parser("housekeeping", help="Scheduled job: expire grants, apply retention")
     args = parser.parse_args(argv)
+    if args.command == "housekeeping":
+        import json
+
+        print(json.dumps(_housekeeping(), indent=2))
+        return 0
+    if args.command == "migrate" or (args.command == "serve" and args.migrate):
+        from control_centre.migrate import upgrade
+
+        upgrade()
+        if args.command == "migrate":
+            return 0
+    seed_file = getattr(args, "seed_tenants", None) or getattr(args, "file", None)
+    if args.command == "seed-tenants" or (args.command == "serve" and seed_file):
+        added = _seed(str(seed_file))
+        print(f"tenants added: {', '.join(added) or 'none (all present)'}")
+        if args.command == "seed-tenants":
+            return 0
     if args.command == "check-strings":
         from control_centre.i18n import check_parity
 
@@ -22,7 +82,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(problem)
         return 1 if problems else 0
     import uvicorn
+    from sqlalchemy.orm import sessionmaker as _sessionmaker
 
+    from control_centre.config import get_settings
+    from control_centre.db import get_engine as _get_engine
+    from control_centre.startup import StartupRefusedError, check
+
+    with _sessionmaker(bind=_get_engine())() as session:
+        try:
+            check(get_settings(), args.host, session)
+        except StartupRefusedError as exc:
+            print(exc)
+            return 2
     uvicorn.run("control_centre.app:app", host=args.host, port=args.port)
     return 0
 

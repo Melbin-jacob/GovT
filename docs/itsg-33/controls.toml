@@ -1,0 +1,355 @@
+# FIRST DRAFT ITSG-33 security control matrix for the hub (Protected B, medium integrity,
+# medium availability profile in mind). EVERY ROW: draft, needs security review.
+#
+# Written by Claude Code from the hub's design and code. The short descriptions are NOT
+# the official ITSG-33 (Annex 3A) or NIST SP 800-53 wording: they are unverified summaries
+# to orient a reviewer; the official text governs. Statuses:
+#   implemented  the hub does this, with tests (see evidence)
+#   partial      the hub does part of it; the gap is stated
+#   deployment   the deploying organization or its platform must provide it
+#   planned      not built yet
+# Generated into docs/itsg-33-draft.md by scripts/itsg33.py (checked in CI).
+
+review = "draft, needs security review"
+
+[[control]]
+id = "AC-2"
+family = "Access control"
+name = "Account management (unverified summary)"
+status = "partial"
+how = "Accounts live in the organization's identity provider (OIDC); the hub keeps no passwords. Roles per tenant come from IdP groups (data/config/oidc-roles.toml). Sessions end on sign-out and after idle/absolute timeouts (30 min / 8 h PLACEHOLDER)."
+evidence = ["docs/identity.md", "services/control-centre/src/control_centre/identity/rolemap.py", "services/control-centre/tests/test_signin.py"]
+gaps = "Joiner/mover/leaver processes and account reviews are the organization's (IdP)."
+
+[[control]]
+id = "AC-3"
+family = "Access control"
+name = "Access enforcement (unverified summary)"
+status = "implemented"
+how = "Every service checks an internal token and the caller's role per endpoint (103+ routes declared and checked against the code); tenant data is filtered in code and by PostgreSQL row-level security under a non-owner role. Cross-tenant reads are limited to the documented exceptions below."
+evidence = ["docs/access-matrix.md", "scripts/access_matrix.py", "shared/src/govhub_shared/tenancy.py", "services/review-desk/tests/test_tenant_isolation.py", "services/assessment-engine/tests/test_tenant_isolation.py", "services/rulebook/tests/test_tenant_isolation.py"]
+gaps = ""
+
+[[control]]
+id = "AC-4"
+family = "Access control"
+name = "Information flow enforcement (unverified summary)"
+status = "partial"
+how = "Only connector-hub (to configured hosts) and control-centre (to the sign-in provider) call out; the model server is internal and reached only through an allow-listed gateway; the browser loads nothing from other origins (CSP, tested)."
+evidence = ["CLAUDE.md", "services/control-centre/tests/test_layout.py", "shared/src/govhub_shared/model_gateway.py"]
+gaps = "Network policies (egress deny by default) are the platform's (Kubernetes/OpenShift NetworkPolicy)."
+
+[[control]]
+id = "AC-5"
+family = "Access control"
+name = "Separation of duties (unverified summary)"
+status = "implemented"
+how = "Two-person rules: a catalog draft is approved by a governance officer who did not last edit it; a break-glass grant is approved by a tenant-admin who did not request it (code and database constraint); a reviewer cannot decide a finding of a system whose evidence or facts they supplied (conflict of interest). Governance officers cannot decide findings."
+evidence = ["services/rulebook/tests/test_drafts_approval.py", "services/control-centre/tests/test_breakglass.py", "services/review-desk/tests/test_access.py"]
+gaps = ""
+
+[[control]]
+id = "AC-6"
+family = "Access control"
+name = "Least privilege (unverified summary)"
+status = "implemented"
+how = "Six roles; per-tenant roles; platform-admin has no tenant data; auditors are read-only; services run as govhub_app (no ownership, no BYPASSRLS); service tokens claim all tenants only where the matrix allows."
+evidence = ["docs/access-matrix.md", "shared/src/govhub_shared/dbroles.py", "services/rulebook/tests/test_db_roles.py"]
+gaps = ""
+
+[[control]]
+id = "AC-6(2)"
+family = "Access control"
+name = "Privileged access only for privileged functions (unverified summary)"
+status = "implemented"
+how = "Platform-admins reach tenant data only through a break-glass grant: requested with a reason, approved by the tenant, read-only, 4 hours (PLACEHOLDER), every step and read logged."
+evidence = ["services/control-centre/src/control_centre/breakglass.py", "services/control-centre/tests/test_breakglass.py", "services/control-centre/e2e/test_access_demo.py"]
+gaps = ""
+
+[[control]]
+id = "AC-6(9)"
+family = "Access control"
+name = "Log use of privileged functions (unverified summary)"
+status = "implemented"
+how = "Admin actions (data settings, profile assignments, break-glass steps, retention, evidence deletion) are recorded in the tenant's hash-chained access log; reads under a grant name the grant."
+evidence = ["shared/src/govhub_shared/accesslog.py", "services/assessment-engine/tests/test_access_log.py", "services/control-centre/tests/test_tenant_data.py"]
+gaps = ""
+
+[[control]]
+id = "AC-11"
+family = "Access control"
+name = "Session lock (unverified summary)"
+status = "partial"
+how = "Server-side web sessions end after 30 minutes idle (PLACEHOLDER)."
+evidence = ["services/control-centre/src/control_centre/identity/sessions.py"]
+gaps = "Device session lock is the endpoint's (organization)."
+
+[[control]]
+id = "AC-12"
+family = "Access control"
+name = "Session termination (unverified summary)"
+status = "implemented"
+how = "Idle 30 min and absolute 8 h limits (PLACEHOLDER); sign-out ends the server-side session; internal tokens live at most 5 minutes."
+evidence = ["services/control-centre/tests/test_signin.py", "shared/tests/test_auth_tokens.py"]
+gaps = ""
+
+[[control]]
+id = "AU-2"
+family = "Audit and accountability"
+name = "Event logging (unverified summary)"
+status = "implemented"
+how = "Logged: every human decision (per-tenant decision chains), every catalog approval (approval log), every evidence read/write and admin action (access logs), every retention deletion."
+evidence = ["services/review-desk/src/review_desk/decision_log.py", "shared/src/govhub_shared/accesslog.py", "docs/identity.md"]
+gaps = "Platform events (container starts, network) are the platform's."
+
+[[control]]
+id = "AU-3"
+family = "Audit and accountability"
+name = "Content of audit records (unverified summary)"
+status = "implemented"
+how = "Records hold who (ID, kind, roles in the tenant), what (action code), on what (IDs), when, the break-glass grant if any; never evidence text, queries or model output (tested)."
+evidence = ["services/assessment-engine/tests/test_access_log.py"]
+gaps = ""
+
+[[control]]
+id = "AU-6"
+family = "Audit and accountability"
+name = "Audit record review, analysis and reporting (unverified summary)"
+status = "partial"
+how = "Tenant-admins and auditors read and verify their tenant's access logs (screen 9) and decision chains (screen 4)."
+evidence = ["services/control-centre/src/control_centre/screens/accesslog.py", "services/control-centre/tests/test_access_screens.py"]
+gaps = "Alerting and correlation (SIEM) are the organization's; log export to a SIEM is not built (planned)."
+
+[[control]]
+id = "AU-8"
+family = "Audit and accountability"
+name = "Time stamps (unverified summary)"
+status = "deployment"
+how = "Records carry UTC timestamps from the service clocks."
+evidence = ["shared/src/govhub_shared/accesslog.py"]
+gaps = "Clock synchronization (NTP) is the platform's."
+
+[[control]]
+id = "AU-9"
+family = "Audit and accountability"
+name = "Protection of audit information (unverified summary)"
+status = "implemented"
+how = "Logs are append-only (database triggers refuse UPDATE/DELETE/TRUNCATE), hash-chained per tenant, and row-level-secured; decision-chain heads are checkpointed outside the database (ServiceNow work note and a file on a separate volume); the closed legacy log is verified against its recorded closing head."
+evidence = ["services/review-desk/tests/test_decisions.py", "services/review-desk/tests/test_checkpoints.py", "services/assessment-engine/tests/test_access_log.py"]
+gaps = "Access-log heads are not yet checkpointed outside the database (planned)."
+
+[[control]]
+id = "AU-10"
+family = "Audit and accountability"
+name = "Non-repudiation (unverified summary)"
+status = "partial"
+how = "Every decision and approval names the signed-in person (from the IdP) and is hash-chained; tokens are signed per issuer."
+evidence = ["services/review-desk/src/review_desk/decisions.py", "shared/src/govhub_shared/auth/tokens.py"]
+gaps = "Records are not individually signed by the person."
+
+[[control]]
+id = "AU-11"
+family = "Audit and accountability"
+name = "Audit record retention (unverified summary)"
+status = "partial"
+how = "Logs and decision records are never deleted by retention (only evidence is)."
+evidence = ["services/assessment-engine/src/assessment_engine/retention.py", "docs/identity.md"]
+gaps = "The retention period for logs themselves is the organization's decision (not set)."
+
+[[control]]
+id = "AU-12"
+family = "Audit and accountability"
+name = "Audit record generation (unverified summary)"
+status = "implemented"
+how = "Records are written in the same transaction as the access, before the response: no record, no access (tested)."
+evidence = ["services/assessment-engine/tests/test_access_log.py"]
+gaps = ""
+
+[[control]]
+id = "CM-2"
+family = "Configuration management"
+name = "Baseline configuration (unverified summary)"
+status = "partial"
+how = "Pinned dependencies (uv.lock), pinned images (Keycloak 26.0.7), migrations under an advisory lock, CI on every push."
+evidence = ["uv.lock", "docker-compose.yml", ".github/workflows/ci.yml"]
+gaps = "Image digests are not pinned for every base image; production configuration baseline is the organization's."
+
+[[control]]
+id = "CM-7"
+family = "Configuration management"
+name = "Least functionality (unverified summary)"
+status = "partial"
+how = "Non-root images under an arbitrary UID; API docs disabled on control-centre; demo mode refuses to start unless internal and every tenant synthetic."
+evidence = ["services/control-centre/src/control_centre/startup.py", "shared/src/govhub_shared/auth/demo_guard.py"]
+gaps = "Container hardening (read-only root file system, seccomp) is the platform's."
+
+[[control]]
+id = "CP-9"
+family = "Contingency planning"
+name = "System backup (unverified summary)"
+status = "deployment"
+how = "State is in PostgreSQL, the evidence volume and the checkpoint volume."
+evidence = ["docker-compose.yml"]
+gaps = "Backups, their encryption and restore tests are the organization's."
+
+[[control]]
+id = "IA-2"
+family = "Identification and authentication"
+name = "Identification and authentication (organizational users) (unverified summary)"
+status = "implemented"
+how = "Users sign in at control-centre with OIDC (code flow, PKCE S256, single-use state and nonce, ID token verified against the provider's keys); tested end to end with a pinned Keycloak in CI."
+evidence = ["services/control-centre/src/control_centre/identity/oidc.py", "services/control-centre/e2e_oidc/test_keycloak_signin.py"]
+gaps = ""
+
+[[control]]
+id = "IA-2(1)"
+family = "Identification and authentication"
+name = "Multi-factor authentication to privileged accounts (unverified summary)"
+status = "deployment"
+how = "The hub relies on the IdP."
+evidence = ["docs/identity.md"]
+gaps = "MFA policy is the IdP's (e.g. Entra ID conditional access); not tested with Entra yet."
+
+[[control]]
+id = "IA-5"
+family = "Identification and authentication"
+name = "Authenticator management (unverified summary)"
+status = "partial"
+how = "No user passwords in the hub; service keys (ES256) per service with key IDs and tested rotation; ServiceNow and model credentials from the environment, never committed."
+evidence = ["shared/tests/test_auth_tokens.py", "docs/identity.md"]
+gaps = "Key storage and rotation schedule (secrets manager) are the platform's."
+
+[[control]]
+id = "IA-9"
+family = "Identification and authentication"
+name = "Service identification and authentication (unverified summary)"
+status = "implemented"
+how = "Services call each other with internal tokens signed by their own key (one audience, at most 5 minutes, key ID), verified against a local trust file; a service token's subject must equal its issuer."
+evidence = ["shared/src/govhub_shared/auth/tokens.py", "shared/tests/test_auth_tokens.py"]
+gaps = ""
+
+[[control]]
+id = "MP-6"
+family = "Media protection"
+name = "Media sanitization (unverified summary)"
+status = "partial"
+how = "Retention and tenant-admin deletion remove evidence rows and files (per-tenant files), each deletion logged with the file's SHA-256."
+evidence = ["services/assessment-engine/tests/test_retention.py"]
+gaps = "Sanitization of storage media and backups is the platform's."
+
+[[control]]
+id = "RA-5"
+family = "Risk assessment"
+name = "Vulnerability monitoring and scanning (unverified summary)"
+status = "planned"
+how = "Not built: dependency and image scanning in CI."
+evidence = [".github/workflows/ci.yml"]
+gaps = "Add dependency (pip-audit) and image scanning to CI."
+
+[[control]]
+id = "SA-11"
+family = "System and services acquisition"
+name = "Developer testing and evaluation (unverified summary)"
+status = "implemented"
+how = "Lint, strict typing (shared, rulebook), unit and database tests on every push; browser tests with axe; cross-tenant tests through a non-owner role; accuracy release gates."
+evidence = [".github/workflows/ci.yml", "Makefile"]
+gaps = ""
+
+[[control]]
+id = "SC-7"
+family = "System and communications protection"
+name = "Boundary protection (unverified summary)"
+status = "partial"
+how = "Outbound calls only from connector-hub (allow-listed hosts) and control-centre (sign-in provider allow-list); everything else internal."
+evidence = ["CLAUDE.md", "services/connector-hub/tests"]
+gaps = "Ingress, WAF and network segmentation are the platform's."
+
+[[control]]
+id = "SC-8"
+family = "System and communications protection"
+name = "Transmission confidentiality and integrity (unverified summary)"
+status = "deployment"
+how = "Secure cookies by default; plain HTTP only on localhost in development."
+evidence = ["services/control-centre/src/control_centre/config.py"]
+gaps = "TLS between services and at ingress (service mesh or routes) is the platform's."
+
+[[control]]
+id = "SC-12"
+family = "System and communications protection"
+name = "Cryptographic key establishment and management (unverified summary)"
+status = "partial"
+how = "Per-service signing keys with key IDs and rotation by trust-file update; evidence encryption key from the environment."
+evidence = ["shared/src/govhub_shared/auth/devkeys.py", "docs/identity.md"]
+gaps = "Key custody (HSM or secrets manager) is the platform's."
+
+[[control]]
+id = "SC-13"
+family = "System and communications protection"
+name = "Cryptographic protection (unverified summary)"
+status = "partial"
+how = "ES256 tokens, SHA-256 hash chains, AES-256-GCM for evidence files at rest."
+evidence = ["services/assessment-engine/src/assessment_engine/storage.py"]
+gaps = "CMVP-validated modules (CCCS-approved cryptography) to be confirmed by the security review."
+
+[[control]]
+id = "SC-23"
+family = "System and communications protection"
+name = "Session authenticity (unverified summary)"
+status = "implemented"
+how = "Random session tokens stored hashed; SameSite cookies; CSRF-safe POST forms; single-use OIDC state and nonce."
+evidence = ["services/control-centre/src/control_centre/identity/sessions.py", "services/control-centre/tests/test_signin.py"]
+gaps = ""
+
+[[control]]
+id = "SC-28"
+family = "System and communications protection"
+name = "Protection of information at rest (unverified summary)"
+status = "partial"
+how = "Evidence files encrypted with AES-256-GCM when a key is set; files stored per tenant; tenant rows under row-level security."
+evidence = ["services/assessment-engine/src/assessment_engine/storage.py", "services/assessment-engine/tests/test_retention.py"]
+gaps = "Database and volume encryption at rest are the platform's."
+
+[[control]]
+id = "SC-39"
+family = "System and communications protection"
+name = "Process isolation (unverified summary)"
+status = "deployment"
+how = "Five services in separate containers with separate databases."
+evidence = ["docker-compose.yml"]
+gaps = "Pod security and namespaces are the platform's."
+
+[[control]]
+id = "SI-7"
+family = "System and information integrity"
+name = "Software, firmware and information integrity (unverified summary)"
+status = "implemented"
+how = "Hash chains detect changed, removed or reordered records; external checkpoints detect truncation; immutable catalog versions and assessments (database triggers)."
+evidence = ["services/review-desk/tests/test_checkpoints.py", "services/rulebook/tests/test_api.py"]
+gaps = ""
+
+[[control]]
+id = "SI-10"
+family = "System and information integrity"
+name = "Information input validation (unverified summary)"
+status = "implemented"
+how = "Pydantic models on every API; OSCAL documents validated against the NIST 1.1.3 schema; evidence reaches the model only as delimited data, instruction-like text is flagged and never trusted."
+evidence = ["shared/src/govhub_shared/oscal", "services/assessment-engine/src/assessment_engine/judgment.py"]
+gaps = ""
+
+[[control]]
+id = "SI-11"
+family = "System and information integrity"
+name = "Error handling (unverified summary)"
+status = "implemented"
+how = "Errors return codes, never tokens or evidence; prompts, evidence and model replies are never logged."
+evidence = ["shared/src/govhub_shared/auth/web.py", "CLAUDE.md"]
+gaps = ""
+
+[[control]]
+id = "SI-12"
+family = "System and information integrity"
+name = "Information management and retention (unverified summary)"
+status = "implemented"
+how = "Per-tenant retention period (2 years PLACEHOLDER) applied by a scheduled job; residency label per tenant (PLACEHOLDER labels); deletion logged, chains intact."
+evidence = ["services/control-centre/src/control_centre/retention.py", "services/assessment-engine/tests/test_retention.py", "services/control-centre/tests/test_tenant_data.py"]
+gaps = "The real periods and labels are the organization's to set."

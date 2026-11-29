@@ -15,8 +15,9 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - ruff (lint + format), mypy **strict** for `shared` and `rulebook`, pytest.
 - Docker Compose for local dev only. Everything must run as plain containers on
   Kubernetes/OpenShift: no cloud-specific services, non-root images that work under an
-  arbitrary UID. **Only connector-hub may make outbound calls, and only to hosts listed in
-  its configuration; nothing else ever calls out.** (Calls between hub services inside the
+  arbitrary UID. **Only connector-hub (to hosts listed in its configuration) and
+  control-centre (only to the configured sign-in provider, `OIDC_ALLOWED_HOSTS`) may make
+  outbound calls; nothing else ever calls out.** (Calls between hub services inside the
   deployment are internal.) The model server is also internal to the deployment: the
   assessment engine reaches it only through `govhub_shared.model_gateway`, and only hosts
   listed in `MODEL_GATEWAY_ALLOWED_HOSTS` (approved).
@@ -24,7 +25,7 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 ## Layout
 - `services/<name>/` — one folder per service: connector-hub, rulebook, assessment-engine,
   review-desk, control-centre. Implemented: rulebook (M1–2), connector-hub and review-desk (M3),
-  control-centre demo UI (M4; sign-in still TODO), rulebook drafts (M6).
+  control-centre UI (M4; sign-in M7), rulebook drafts (M6).
 - `shared/` — `govhub_shared`: constants, OSCAL helpers, model-gateway interface.
 - `data/golden/` — hand-mapped golden set CSVs. `data/catalogs/` — generated catalogs.
   `data/profiles/` — OSCAL profiles.
@@ -113,10 +114,28 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - ServiceNow credentials come from environment variables or a gitignored `.env.servicenow`;
   never commit them. CI and tests use the mock ServiceNow only.
 - Hub tasks go to the custom table `u_govhub_task` (extends `task`), never `incident`.
-- review-desk trusts placeholder identity headers until control-centre exists: bind it to
-  localhost or the internal network only, never expose it.
-- The decision log is append-only and hash-chained; never update or delete its rows.
-  Its head is checkpointed outside the database (ServiceNow work note + checkpoint file on
+- Identity (Milestone 7, `docs/identity.md`): users sign in at control-centre (OIDC);
+  services accept only internal tokens (ES256, key ID, one audience, 5 minutes) verified
+  against a local trust file, and call each other with their own service keys. Roles are
+  per tenant; governance-officer and platform-admin are platform-wide. No placeholder
+  identity headers remain. A reviewer never decides a finding of a system whose evidence
+  or facts they supplied (conflict of interest, enforced by review-desk).
+- Tenant data is isolated in the database too: services run as `govhub_app` (owns
+  nothing, no BYPASSRLS), migrations as the owner. Every table with tenant data gets a
+  `tenant` column and the RLS policy (`govhub_shared.tenancy.policy_sql`) in its migration
+  (a test fails otherwise); routes take their session from the binding dependency, never
+  `get_session` directly. A cross-tenant read is `tenancy.widened(...)`, named in code
+  and in `docs/identity.md`.
+- Every evidence read and every admin action is recorded in the tenant's access log
+  (`govhub_shared.accesslog.record`, IDs and codes only, never evidence text or queries),
+  in the same transaction and before the response: no record, no access.
+- Retention (`control-centre housekeeping`) deletes evidence only, never a log or a
+  decision record; each deletion is an access-log record. Evidence files are stored per
+  tenant (`tenants/<tenant>/`).
+- Decision logs are append-only and hash-chained, one chain per tenant
+  (`tenant_decision_log`); never update or delete their rows. The single pre-M7 log
+  (`decision_log`) is closed and kept, verified against its recorded closing head. Each
+  chain's head is checkpointed outside the database (ServiceNow work note + checkpoint file on
   a separate volume); a checkpoint failure is reported, never blocks a decision.
 
 ## Assessment engine
@@ -149,11 +168,12 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - French pages never show English generated text (test scans every French page).
 - Never use Government of Canada logos, wordmark, flag symbols or "Canada.ca" text. Keep the
   demo banner, the bilingual footer and the synthetic/fictional notes.
-- Demo only, no authentication: bind to localhost or the internal network only.
+- Sign-in: `AUTH_MODE=oidc` in any real deployment. `AUTH_MODE=demo` (fictional users,
+  labelled banner) refuses to start unless bound internally and every tenant is synthetic.
 - `make demo-ui` (Playwright + axe) must pass with zero axe violations; so must
   `make demo-drafts` (run last: it publishes a catalog version).
-- Drafts screen: each page shows its own language's drafts only; demo identity comes from
-  the "Acting as" selector until sign-in exists (TODO(control-centre)).
+- Drafts screen: each page shows its own language's drafts only; the acting person is the
+  signed-in user (in demo mode, the "Acting as" fictional user in the header).
 
 ## AI usage
 - All model access goes through `govhub_shared.model_gateway` (`OpenAIGateway` to a

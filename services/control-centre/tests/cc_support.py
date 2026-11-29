@@ -9,7 +9,9 @@ from typing import Any
 
 import httpx
 
-from control_centre.backends import Backends, Service
+from control_centre.backends import Backends, Service, identity_for
+from govhub_shared.auth import Principal
+from govhub_shared.auth.testing import KEYS
 
 FIXTURES = Path(__file__).parent / "fixtures"
 Handler = Callable[[httpx.Request], Any]
@@ -44,10 +46,12 @@ class FakeService:
             return httpx.Response(200, text=body)
         return httpx.Response(200, json=body)
 
-    def service(self) -> Service:
+    def service(self, who: Principal | None = None) -> Service:
+        identity = identity_for(who, KEYS.keys["control-centre"]) if who else None
         return Service(
             self.name,
             httpx.Client(base_url="http://fake", transport=httpx.MockTransport(self._handle)),
+            identity,
         )
 
 
@@ -58,12 +62,12 @@ class FakeHub:
         self.connector = FakeService("connector-hub")
         self.engine = FakeService("assessment-engine")
 
-    def backends(self) -> Backends:
+    def backends(self, who: Principal | None = None) -> Backends:
         return Backends(
-            self.rulebook.service(),
-            self.desk.service(),
-            self.connector.service(),
-            self.engine.service(),
+            self.rulebook.service(who),
+            self.desk.service(who),
+            self.connector.service(who),
+            self.engine.service(who),
         )
 
 
@@ -113,7 +117,17 @@ def stub_review(hub: FakeHub) -> dict[str, Any]:
     return dict(finding)
 
 
+LOG_TENANTS = ("agency-sample-benefits", "office-fictional-permits")
+LEGACY_CLOSURE = {"head_seq": 9, "head_hash": "sha256:" + "c" * 64, "records": 9,
+                  "closed_at": "2026-11-29T00:00:00+00:00"}  # fmt: skip
+
+
 def stub_log(hub: FakeHub) -> None:
+    chains = [{"tenant": t, "head_seq": 5, "head_hash": "sha256:" + "0" * 64, "records": 5}
+              for t in LOG_TENANTS]  # fmt: skip
+    hub.desk.on("GET", "/decision-log/chains", {"chains": chains, "legacy": LEGACY_CLOSURE})
+    hub.desk.on("GET", "/decision-log/legacy", {**fixture("verify.json"), "records": 9,
+                                                "closure": LEGACY_CLOSURE})  # fmt: skip
     hub.desk.on("GET", "/decision-log/export", (FIXTURES / "decision-log.jsonl").read_text("utf-8"))
     hub.desk.on("GET", "/decision-log/checkpoint-status", fixture("checkpoint-status.json"))
     hub.desk.on("GET", "/decision-log/verify", fixture("verify.json"))
@@ -221,3 +235,38 @@ def stub_catalog_change(hub: FakeHub) -> None:
         return fixture(f"impact-catalog.{body['lang']}.json")
 
     hub.rulebook.on("POST", "/impact-reports", report)
+
+
+def sign_in(client: Any, user: str, lang: str = "en") -> None:
+    """Demo-mode sign-in as one of the fictional users (data/demo/users.toml)."""
+    resp = client.post(f"/{lang}/sign-in/demo", data={"user": user}, follow_redirects=False)
+    assert resp.status_code == 303, resp.text
+
+
+def access_record(service: str, tenant: str, seq: int, action: str, actor: str,
+                  target: dict[str, Any], when: str, grant: str | None = None) -> dict[str, Any]:  # fmt: skip
+    record = {"service": service, "tenant": tenant, "seq": seq, "action": action,
+              "actor": {"id": actor, "kind": "user"}, "target": target, "timestamp": when,
+              "previous-record-hash": "sha256:" + "0" * 64, "record-hash": "sha256:" + "1" * 64}  # fmt: skip
+    if grant:
+        record["break-glass-grant"] = grant
+    return record
+
+
+def stub_access_log(hub: FakeHub, tenant: str = "office-fictional-permits") -> None:
+    """The engine's and rulebook's access logs of one tenant (fictional records)."""
+    engine = [
+        access_record("assessment-engine", tenant, 2, "evidence.read", "demo-platform-admin-01",
+                      {"system": "SYS-002", "document": "doc-1", "passages": 2},
+                      "2026-11-01T10:30:00+00:00", grant="g-1"),
+        access_record("assessment-engine", tenant, 1, "evidence.upload", "demo-owner-01",
+                      {"system": "SYS-002", "document": "doc-1", "created": True},
+                      "2026-11-01T09:00:00+00:00"),
+    ]  # fmt: skip
+    rulebook = [access_record("rulebook", tenant, 1, "profiles.assign", "demo-tenant-admin-01",
+                              {"system": "SYS-002", "profiles": []},
+                              "2026-11-01T09:30:00+00:00")]  # fmt: skip
+    for service, records in ((hub.engine, engine), (hub.rulebook, rulebook)):
+        service.on("GET", "/access-log", {"head": {}, "records": records})
+        service.on("GET", "/access-log/verify", {"tenant": tenant, "ok": True,
+                                                 "records": len(records)})  # fmt: skip

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block notes %}
+{{ m.note('placeholder-settings', t) }}
+{% endblock %}
+{% block content %}
+<p class="lead">{{ t('settings.intro') }}</p>
+
+{% if error %}
+<div class="alert alert-error" role="alert" id="settings-error" data-tenant="{{ error.tenant }}">
+  <p>{{ error.message }}</p>
+</div>
+{% endif %}
+{% if saved %}
+<div class="alert alert-ok" role="status" id="settings-saved">
+  <p>{{ t('settings.saved', tenant=names.get(saved, saved)) }}</p>
+</div>
+{% endif %}
+
+{% if not rows %}
+<p>{{ t('settings.none') }}</p>
+{% endif %}
+{% for row in rows %}
+<section class="card" id="tenant-{{ row.tenant }}" data-tenant="{{ row.tenant }}" aria-labelledby="h-{{ row.tenant }}">
+  <h2 id="h-{{ row.tenant }}">{{ names.get(row.tenant, row.tenant) }}</h2>
+  <p class="muted">{{ t('settings.updated', who=row.updated_by, when=row.updated_at[:19]|replace('T', ' ')) }}</p>
+  {% if row.editable %}
+  <form method="post" action="/{{ lang }}/settings/{{ row.tenant }}">
+    <div class="field">
+      <label for="residency-{{ row.tenant }}">{{ t('settings.residency') }}</label>
+      <span id="residency-hint-{{ row.tenant }}" class="hint">{{ t('settings.residency_hint') }}</span>
+      <select id="residency-{{ row.tenant }}" name="residency" aria-describedby="residency-hint-{{ row.tenant }}">
+        {% for label in labels %}{% if label != 'unrestricted-synthetic' or row.synthetic %}<option value="{{ label }}"{% if label == row.residency %} selected{% endif %}>{{ t('residency.' ~ label) }}</option>{% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="retention-{{ row.tenant }}">{{ t('settings.retention') }}</label>
+      <span id="retention-hint-{{ row.tenant }}" class="hint">{{ t('settings.retention_hint', min=min_days, max=max_days) }}</span>
+      <input id="retention-{{ row.tenant }}" name="retention_days" type="number" min="{{ min_days }}" max="{{ max_days }}" value="{{ row.retention_days }}" aria-describedby="retention-hint-{{ row.tenant }}">
+    </div>
+    <button type="submit">{{ t('settings.save') }}</button>
+  </form>
+  {% else %}
+  <dl class="facts">
+    <dt>{{ t('settings.residency') }}</dt><dd data-field="residency">{{ t('residency.' ~ row.residency) }}</dd>
+    <dt>{{ t('settings.retention') }}</dt><dd data-field="retention">{{ t('settings.days', n=row.retention_days) }}</dd>
+  </dl>
+  <p class="muted">{{ t('settings.read_only') }}</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

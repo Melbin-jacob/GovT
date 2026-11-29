@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block notes %}
+{{ m.note('placeholder-break-glass', t) }}
+{% endblock %}
+{% block content %}
+<p class="lead">{{ t('breakglass.intro', hours=hours) }}</p>
+
+{% if error %}
+<div class="alert alert-error" role="alert" id="break-glass-error"><p>{{ error }}</p></div>
+{% endif %}
+{% if notice %}
+<div class="alert alert-ok" role="status" id="break-glass-notice" data-notice="{{ notice }}"><p>{{ t('breakglass.notice.' ~ notice) }}</p></div>
+{% endif %}
+
+{% if can_request %}
+<h2>{{ t('breakglass.request_heading') }}</h2>
+<form method="post" action="/{{ lang }}/break-glass">
+  <div class="field">
+    <label for="bg-tenant">{{ t('breakglass.tenant') }}</label>
+    <select id="bg-tenant" name="tenant">
+      {% for tid in tenants %}<option value="{{ tid }}">{{ names.get(tid, tid) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="bg-reason">{{ t('breakglass.reason') }}</label>
+    <span id="bg-reason-hint" class="hint">{{ t('breakglass.reason_hint') }}</span>
+    <textarea id="bg-reason" name="reason" rows="3" maxlength="500" aria-describedby="bg-reason-hint" required></textarea>
+  </div>
+  <button type="submit">{{ t('breakglass.request') }}</button>
+</form>
+{% endif %}
+
+<h2>{{ t('breakglass.grants_heading') }}</h2>
+{% if not grants %}
+<p>{{ t('breakglass.none') }}</p>
+{% else %}
+<table data-table="grants">
+  <caption>{{ t('breakglass.grants_caption') }}</caption>
+  <thead><tr>
+    <th scope="col">{{ t('breakglass.tenant') }}</th>
+    <th scope="col">{{ t('breakglass.requested_by') }}</th>
+    <th scope="col">{{ t('breakglass.reason') }}</th>
+    <th scope="col">{{ t('breakglass.state') }}</th>
+    <th scope="col">{{ t('breakglass.details') }}</th>
+    <th scope="col">{{ t('breakglass.actions') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for g in grants %}
+    <tr data-grant="{{ g.id }}" data-state="{{ g.state }}">
+      <th scope="row">{{ names.get(g.tenant, g.tenant) }}</th>
+      <td>{{ g.requested_by }}<br><span class="muted">{{ g.requested_at.strftime('%Y-%m-%d %H:%M') }} UTC</span></td>
+      <td>{{ g.reason }}</td>
+      <td>{{ t('breakglass.state.' ~ g.state) }}</td>
+      <td>
+        {% if g.decided_by %}{{ t('breakglass.decided', who=g.decided_by, when=g.decided_at.strftime('%Y-%m-%d %H:%M')) }}{% if g.decision_note %}<br><span class="muted">{{ g.decision_note }}</span>{% endif %}{% endif %}
+        {% if g.expires_at %}<br>{{ t('breakglass.until', when=g.expires_at.strftime('%Y-%m-%d %H:%M')) }}{% endif %}
+        {% if g.ended_by %}<br>{{ t('breakglass.ended', who=g.ended_by) }}{% endif %}
+      </td>
+      <td>
+        {% if g.state == 'requested' and g.tenant in admin_of and g.requested_by != me %}
+        <form method="post" action="/{{ lang }}/break-glass/{{ g.id }}/decide" class="stacked">
+          <label for="note-{{ g.id }}">{{ t('breakglass.note') }}</label>
+          <input id="note-{{ g.id }}" name="note" maxlength="500">
+          <button type="submit" name="decision" value="approve">{{ t('breakglass.approve') }}</button>
+          <button type="submit" name="decision" value="deny" class="secondary">{{ t('breakglass.deny') }}</button>
+        </form>
+        {% elif g.state == 'active' and (g.tenant in admin_of or g.requested_by == me) %}
+        <form method="post" action="/{{ lang }}/break-glass/{{ g.id }}/revoke">
+          <button type="submit" class="secondary">{{ t('breakglass.revoke') }}</button>
+        </form>
+        {% else %}<span class="muted">{{ t('policy.none') }}</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

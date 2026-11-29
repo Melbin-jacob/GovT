@@ -52,8 +52,8 @@ def test_root_is_a_bilingual_language_choice(ui: TestClient) -> None:
     html = ui.get("/").text
     assert 'href="/en/"' in html and 'href="/fr/"' in html
     assert ">English<" in html and ">Français<" in html
-    assert "Demo only: no authentication." in html
-    assert "Démo seulement : aucune authentification." in html
+    assert "Demo mode: fictional users, no sign-in." in html  # tests run in demo mode
+    assert "Mode démo : utilisateurs fictifs, sans connexion." in html
     assert FOOTER_EN in html and FOOTER_FR.replace("'", "&#39;") in html
 
 
@@ -88,3 +88,25 @@ def test_security_headers_forbid_other_origins(ui: TestClient) -> None:
     css = ui.get("/static/style.css")
     assert css.status_code == 200
     assert "http" not in css.text.replace("http-equiv", "")  # nothing loaded from elsewhere
+
+
+def test_with_oidc_the_sign_in_form_may_redirect_to_the_provider_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Browsers apply form-action to the redirect after a form submission: the "Sign in"
+    form's redirect to the provider needs its origin (found in CI's Keycloak test)."""
+    from control_centre.app import csp
+    from control_centre.config import get_settings
+
+    monkeypatch.setenv("AUTH_MODE", "oidc")
+    monkeypatch.setenv("OIDC_ISSUER", "https://login.example.org/realms/govhub")
+    get_settings.cache_clear()
+    try:
+        policy = csp()
+        assert "form-action 'self' https://login.example.org;" in policy
+        assert "default-src 'self';" in policy  # nothing is loaded from the provider
+        monkeypatch.setenv("AUTH_MODE", "demo")
+        get_settings.cache_clear()
+        assert csp() == CSP
+    finally:
+        get_settings.cache_clear()

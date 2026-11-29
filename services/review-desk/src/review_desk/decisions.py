@@ -26,7 +26,13 @@ from sqlalchemy.orm import Session
 
 from review_desk import decision_log, poam
 from review_desk.identity import Reviewer
-from review_desk.models import VERDICTS, DecisionRecord, Finding, ReviewSession
+from review_desk.models import (
+    VERDICTS,
+    DecisionRecord,
+    Finding,
+    ReviewSession,
+    TenantDecisionRecord,
+)
 from review_desk.queue import OPEN_STATES
 from review_desk.tasks import NullTaskSink, TaskSink
 
@@ -104,7 +110,7 @@ def decide(
     *,
     sink: TaskSink | None = None,
     now: datetime | None = None,
-) -> DecisionRecord:
+) -> TenantDecisionRecord:
     """Apply the decision, perform its side effects (POA&M item, ServiceNow tasks through
     connector-hub) and append one log record with their outcomes, in the caller's
     transaction."""
@@ -239,11 +245,24 @@ def _task_outcome(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def history(session: Session, finding_id: str) -> list[dict[str, Any]]:
+    """The finding's decisions: those in the closed legacy log first (marked), then its
+    tenant's chain."""
     import json
 
-    rows = session.scalars(
+    legacy = session.scalars(
         select(DecisionRecord)
         .where(DecisionRecord.finding_id == finding_id)
         .order_by(DecisionRecord.seq)
     )
-    return [{**json.loads(r.record_text), "record-hash": r.record_hash} for r in rows]
+    current = session.scalars(
+        select(TenantDecisionRecord)
+        .where(TenantDecisionRecord.finding_id == finding_id)
+        .order_by(TenantDecisionRecord.seq)
+    )
+    return [
+        {**json.loads(r.record_text), "record-hash": r.record_hash, "chain": "legacy"}
+        for r in legacy
+    ] + [
+        {**json.loads(r.record_text), "record-hash": r.record_hash, "chain": r.tenant}
+        for r in current
+    ]

@@ -18,6 +18,8 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from connector_hub import app as connector_module
+from govhub_shared.auth.testing import KEYS, DefaultCaller, service
+from govhub_shared.auth.web import install
 from govhub_shared.oscal import validate
 from review_desk.app import app as desk_app
 from review_desk.app import get_task_sink
@@ -39,7 +41,10 @@ def servicenow(desk: TestClient, impact_report: dict[str, Any]) -> Iterator[Fast
     task sink pointed at connector-hub."""
     client, sn_app = mock_client()
     connector_module.app.dependency_overrides[connector_module.get_client] = lambda: client
+    install(connector_module.app, "connector-hub", KEYS.trust)
     connector = TestClient(connector_module.app)
+    # review-desk's own service identity, as HttpTaskSink sends it in production.
+    connector.auth = DefaultCaller(service("review-desk", all_tenants=True), "connector-hub")
     synced = connector.post("/tasks/sync-impact-report", json=impact_report).json()
     assert all(t["action"] == "created" for t in synced["tasks"])
     desk_app.dependency_overrides[get_task_sink] = lambda: HttpTaskSink("", http=connector)
@@ -73,7 +78,8 @@ def test_remediation_creates_poam_item_and_task(
     decision_note, checkpoint_note = reassessment["work_notes"][-2:]
     assert "WID-6.1.2: accept-with-remediation by governance-officer-01" in decision_note
     assert (
-        checkpoint_note == f"GovHub decision-log checkpoint seq=1 head={body['log']['record_hash']}"
+        checkpoint_note == f"GovHub decision-log checkpoint tenant={finding['tenant']} seq=1 "
+        f"head={body['log']['record_hash']}"
     )
 
     doc = desk.get(f"/poam/{finding['system_id']}", headers=OFFICER).json()
@@ -140,4 +146,6 @@ def test_decisions_are_logged_even_without_connector(
     assert body["side_effects"]["poam"]["version"] == 1  # POA&M is local, always recorded
     record = desk.get(f"/findings/{finding['id']}/decisions", headers=OFFICER).json()[0]
     assert record["side-effects"]["remediation-task"]["status"].startswith("not sent")
-    assert desk.get("/decision-log/verify", headers=OFFICER).json()["ok"] is True
+    verified = desk.get("/decision-log/verify", headers=OFFICER,
+                        params={"tenant": finding["tenant"]})  # fmt: skip
+    assert verified.json()["ok"] is True

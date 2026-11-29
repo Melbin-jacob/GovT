@@ -27,6 +27,7 @@ jobs:
       RULEBOOK_TEST_DATABASE_URL: postgresql+psycopg://govhub:govhub@localhost:5432/rulebook_test
       REVIEW_DESK_TEST_DATABASE_URL: postgresql+psycopg://govhub:govhub@localhost:5432/review_desk_test
       ASSESSMENT_TEST_DATABASE_URL: postgresql+psycopg://govhub:govhub@localhost:5432/assessment_engine_test
+      CONTROL_CENTRE_TEST_DATABASE_URL: postgresql+psycopg://govhub:govhub@localhost:5432/control_centre_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -58,6 +59,10 @@ jobs:
         run: |
           uv run control-centre check-strings
           python3 scripts/fr_strings.py --check
+      - name: Access matrix and ITSG-33 draft are current (every row marked for security review)
+        run: |
+          uv run python scripts/access_matrix.py --check
+          python3 scripts/itsg33.py --check
       - name: Committed source metadata matches the synthetic source files
         run: uv run rulebook import-source --check data/demo/sources/*.txt data/demo/sources/*.html
 
@@ -103,7 +108,7 @@ jobs:
         run: |
           curl --fail -sS http://127.0.0.1:8004/health
           curl --fail -sS http://127.0.0.1:8004/ | grep -q 'href="/fr/"'
-          curl --fail -sS http://127.0.0.1:8004/fr/ | grep -q 'lang="fr"'
+          curl --fail -sS http://127.0.0.1:8004/fr/sign-in | grep -q 'lang="fr"'
       - name: Vendored OSCAL schemas resolve inside the image
         run: >-
           docker compose exec -T rulebook python -c
@@ -111,17 +116,21 @@ jobs:
       - name: API smoke test (store golden catalogs, retire, diff)
         run: |
           set -euo pipefail
+          # Development keys only: a governance officer's internal token for the rulebook.
+          token=$(docker compose exec -T control-centre python -m govhub_shared.auth.mint \
+            --keys /keys --aud rulebook --user demo-officer-01)
+          auth="Authorization: Bearer $token"
           version=$(python3 -c 'import json; print(json.load(open("data/catalogs/dadm-section6.en.json"))["catalog"]["metadata"]["version"])')
           next=$(python3 -c "v='$version'.split('.'); print(f'{v[0]}.{int(v[1]) + 1}.0')")
           for lang in en fr; do
-            curl --fail -sS -X POST localhost:8000/catalogs -H 'content-type: application/json' \
+            curl --fail -sS -X POST localhost:8000/catalogs -H "$auth" -H 'content-type: application/json' \
               --data-binary @data/catalogs/dadm-section6.$lang.json
             echo
           done
-          curl --fail -sS -X POST \
+          curl --fail -sS -X POST -H "$auth" \
             "localhost:8000/catalogs/dadm-section6/versions/$version/retire-control/DADM-6.3.5"
           echo
-          curl --fail -sS "localhost:8000/catalogs/dadm-section6/diff?from=$version&to=$next" \
+          curl --fail -sS -H "$auth" "localhost:8000/catalogs/dadm-section6/diff?from=$version&to=$next" \
             | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["summary"]); assert d["retired"] == ["DADM-6.3.5"]'
       - name: Example profile resolves inside the image
         run: >-
@@ -173,3 +182,55 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose down -v
+
+  oidc:
+    name: Keycloak sign-in end to end (OIDC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull and start the pinned Keycloak (fictional realm)
+        run: |
+          set -euo pipefail
+          image=$(docker compose --profile oidc config --images | grep keycloak)
+          docker pull "$image"
+          {
+            echo "## Keycloak"
+            echo
+            echo "Pinned image: \`$image\`"
+            echo "Digest: \`$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          docker compose --profile oidc up -d --wait keycloak
+      - name: Start the stack with AUTH_MODE=oidc
+        run: AUTH_MODE=oidc docker compose up -d --build --wait
+      - name: Sign-in page is the provider's, not the demo mode's
+        run: |
+          page=$(curl --fail -sS http://127.0.0.1:8004/en/sign-in)
+          grep -q 'action="/auth/login"' <<< "$page"
+          if grep -q 'demo-banner' <<< "$page"; then echo "demo banner in OIDC mode"; exit 1; fi
+      - name: Synthetic review data (task to human decision)
+        run: scripts/demo-review.sh demo-review-output
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+      - name: Install the end-to-end test tools and Chromium
+        run: |
+          make setup
+          uv run playwright install --with-deps chromium
+      - name: Sign in through Keycloak in English and French (Playwright, axe)
+        run: make demo-oidc
+      - name: Sign-in test summary
+        if: always()
+        run: tee -a "$GITHUB_STEP_SUMMARY" < e2e-output/oidc-summary.md || true
+      - name: Keep screenshots and axe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oidc-e2e-output
+          path: e2e-output/
+          if-no-files-found: ignore
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --profile oidc logs
+      - name: Tear down
+        if: always()
+        run: docker compose --profile oidc down -v
