@@ -129,6 +129,9 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - Every evidence read and every admin action is recorded in the tenant's access log
   (`govhub_shared.accesslog.record`, IDs and codes only, never evidence text or queries),
   in the same transaction and before the response: no record, no access.
+- Retention (`control-centre housekeeping`) deletes evidence only, never a log or a
+  decision record; each deletion is an access-log record. Evidence files are stored per
+  tenant (`tenants/<tenant>/`).
 - Decision logs are append-only and hash-chained, one chain per tenant
   (`tenant_decision_log`); never update or delete their rows. The single pre-M7 log
   (`decision_log`) is closed and kept, verified against its recorded closing head. Each

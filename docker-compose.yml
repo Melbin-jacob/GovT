@@ -272,6 +272,29 @@ services:
       timeout: 3s
       retries: 20
 
+
+  # The scheduled job (a Kubernetes CronJob in a deployment): expires break-glass grants
+  # and applies each tenant's retention period. Run with:
+  #   docker compose --profile jobs run --rm housekeeping
+  housekeeping:
+    build:
+      context: .
+      dockerfile: services/control-centre/Dockerfile
+    profiles: ["jobs"]
+    command: ["control-centre", "housekeeping"]
+    environment:
+      CONTROL_CENTRE_DATABASE_URL: postgresql+psycopg://govhub_app:govhub_app@postgres:5432/control_centre
+      # control-centre's SERVICE identity (all tenants), not the user-token key.
+      GOVHUB_SIGNING_KEY_FILE: /keys/control-centre-service.pem
+      GOVHUB_SIGNING_KID_FILE: /keys/control-centre-service.kid
+      GOVHUB_TRUST_FILE: /keys/trust.json
+      ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
+    volumes:
+      - keys:/keys:ro
+    depends_on:
+      control-centre:
+        condition: service_healthy
+
 volumes:
   pgdata:
   checkpoints:

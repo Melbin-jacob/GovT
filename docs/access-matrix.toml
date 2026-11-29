@@ -945,6 +945,24 @@ roles = ["tenant-admin"]
 scope = "tenant"
 note = "a tenant-admin of that tenant only; recorded in its access log"
 
+[[route]]
+service = "assessment-engine"
+method = "DELETE"
+path = "/evidence/{document_id}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a tenant-admin of the system's tenant; recorded in its access log"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/retention/apply"
+gate = "require"
+services = ["control-centre-service"]
+scope = "platform"
+note = "the retention job, all-tenants scope; one access-log record per deleted document"
+
 # Documented exceptions: the only places where a service reads across tenants (row-level
 # security widened in code). scripts/access_matrix.py fails if any other function calls
 # tenancy.widened(...) or binds every tenant.

@@ -17,7 +17,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from assessment_engine import engine, evidence, rules
+from assessment_engine import engine, evidence, retention, rules
 from assessment_engine.access import (
     ASSESSORS,
     EVIDENCE_READERS,
@@ -26,6 +26,7 @@ from assessment_engine.access import (
     AnySignedIn,
     Officer,
     PrincipalDep,
+    RetentionJob,
     ReviewDeskOnly,
     Systems,
     check_system,
@@ -45,7 +46,7 @@ from assessment_engine.review_desk import HttpReviewDesk, ReviewDesk, draft_of
 from assessment_engine.rulebook_drafts import HttpRulebookDrafts, RulebookDrafts, draft_batch
 from assessment_engine.settings_file import AssessmentConfig, load_config
 from govhub_shared import accesslog, tenancy
-from govhub_shared.auth import Principal
+from govhub_shared.auth import TENANT_ADMIN, Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
 from govhub_shared.model_gateway import ChatGateway, gateway_from_env
@@ -188,6 +189,45 @@ def search_evidence(
     log_access(session, who, tenant, "evidence.search",
                {"system": system_id, "passages": [p["id"] for p in out]})  # fmt: skip
     return out
+
+
+@app.delete("/evidence/{document_id}", tags=["evidence"])
+def delete_evidence(
+    document_id: str, session: ReadSession, who: PrincipalDep, systems: Systems
+) -> dict[str, Any]:
+    """A tenant-admin deletes one evidence document of the tenant (its passages and file
+    too); recorded in the tenant's access log. Assessments that quoted it are kept."""
+    doc = session.get(EvidenceDocument, document_id)
+    if doc is None:
+        raise HTTPException(404, "evidence document not found")
+    check_system(systems, who, doc.system_id, TENANT_ADMIN)
+    (deleted,) = retention.delete_documents(
+        session, evidence.store_for(get_settings()), [doc], who=who, action="evidence.delete"
+    )
+    session.commit()
+    return deleted
+
+
+class RetentionRequest(BaseModel):
+    tenant: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+    cutoff: datetime
+    run: str = Field(min_length=1, max_length=64)
+
+
+@app.post("/retention/apply", tags=["evidence"])
+def apply_retention(
+    body: RetentionRequest, session: ReadSession, who: RetentionJob
+) -> dict[str, Any]:
+    """The retention job (control-centre's service identity, all tenants): delete the
+    tenant's evidence uploaded before ``cutoff``, one access-log record per document."""
+    if not who.all_tenants:
+        raise HTTPException(403, {"code": "scope", "message": "retention needs all tenants"})
+    result = retention.apply_retention(
+        session, evidence.store_for(get_settings()), tenant=body.tenant, cutoff=body.cutoff,
+        who=who, run=body.run,
+    )  # fmt: skip
+    session.commit()
+    return result
 
 
 # --- facts and rule-based checks -------------------------------------------------------

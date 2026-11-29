@@ -89,6 +89,7 @@ AnySignedIn = Annotated[
 ]
 Officer = Annotated[Principal, Depends(require(GOVERNANCE_OFFICER))]
 ReviewDeskOnly = Annotated[Principal, Depends(require(services=("review-desk",)))]
+RetentionJob = Annotated[Principal, Depends(require(services=("control-centre-service",)))]
 
 
 def check_system(systems: SystemDirectory, who: Principal, system_id: str,

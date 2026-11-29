@@ -102,6 +102,8 @@ the services behind them check the user's token again), `public`.
 | POST | `/drafting/batches/{batch_id}/draft` | require | GO | - | tenant |  |
 | GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (who read evidence, admin actions) |
 | GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
+| DELETE | `/evidence/{document_id}` | code | TA | - | tenant | a tenant-admin of the system's tenant; recorded in its access log |
+| POST | `/retention/apply` | require | - | control-centre-service | platform | the retention job, all-tenants scope; one access-log record per deleted document |
 
 ## connector-hub
 

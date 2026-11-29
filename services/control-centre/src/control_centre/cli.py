@@ -24,17 +24,23 @@ def _seed(path: str) -> list[str]:
 
 def _housekeeping() -> dict[str, object]:
     """The scheduled job (a Kubernetes CronJob in a deployment): break-glass grants past
-    their time are marked expired and the expiry recorded in each tenant's access log. It
-    acts on every tenant, so it binds every tenant (row-level security)."""
+    their time are marked expired, and each tenant's evidence older than its retention
+    period is deleted (retention.py); everything is recorded in each tenant's access log.
+    It acts on every tenant, so it binds every tenant (row-level security). It signs its
+    calls with control-centre's service key (GOVHUB_SIGNING_KEY_FILE of the job)."""
     from sqlalchemy.orm import sessionmaker
 
-    from control_centre import breakglass
+    from control_centre import breakglass, retention
+    from control_centre.config import get_settings
     from control_centre.db import get_engine
     from govhub_shared import tenancy
 
     with sessionmaker(bind=get_engine())() as session:
         tenancy.bind(session, tenancy.ALL_TENANTS, actor="housekeeping")
-        return {"expired_grants": breakglass.expire_due(session)}
+        expired = breakglass.expire_due(session)
+        url = get_settings().assessment_engine_url
+        runs = retention.run_retention(session, retention.HttpEvidenceRetention(url)) if url else []
+        return {"expired_grants": expired, "retention": runs}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -49,7 +55,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("migrate", help="Apply database migrations (advisory lock)")
     seed_cmd = sub.add_parser("seed-tenants", help="Create the tenants of a TOML file (if missing)")
     seed_cmd.add_argument("file", help="e.g. data/demo/tenants.toml")
-    sub.add_parser("housekeeping", help="Scheduled job: expire break-glass grants")
+    sub.add_parser("housekeeping", help="Scheduled job: expire grants, apply retention")
     args = parser.parse_args(argv)
     if args.command == "housekeeping":
         import json

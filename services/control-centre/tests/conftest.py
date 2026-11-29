@@ -25,8 +25,8 @@ from govhub_shared.auth.web import install
 
 DEFAULT_URL = "postgresql+psycopg://govhub:govhub@localhost:5432/control_centre_test"
 TABLES = (
-    "tenants", "tenant_settings", "break_glass_grants", "web_sessions", "oidc_logins",
-    "access_log",
+    "tenants", "tenant_settings", "break_glass_grants", "retention_runs", "web_sessions",
+    "oidc_logins", "access_log",
 )  # fmt: skip
 APPEND_ONLY = ("access_log",)
 

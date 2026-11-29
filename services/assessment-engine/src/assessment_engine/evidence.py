@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from assessment_engine import passages as psg
@@ -57,6 +57,16 @@ def passage_view(p: Passage) -> dict[str, Any]:
     }
 
 
+EVIDENCE_LOCK = 0x45564944  # "EVID": with the tenant's hash, one lock per tenant's files
+
+
+def lock(session: Session, tenant: str) -> None:
+    """Uploads and deletions of one tenant's files never interleave (a file is never
+    deleted while a new document starts to refer to it)."""
+    session.execute(text("SELECT pg_advisory_xact_lock(:k, hashtext(:t))"),
+                    {"k": EVIDENCE_LOCK, "t": tenant})  # fmt: skip
+
+
 def ingest(
     session: Session,
     store: EvidenceStore,
@@ -67,9 +77,12 @@ def ingest(
     uploaded_by: str,
     tenant: str | None = None,
 ) -> tuple[EvidenceDocument, list[Passage], bool]:
-    """Store and index one file. Returns (document, passages, created)."""
+    """Store and index one file (under the tenant's directory). Returns (document,
+    passages, created). Serialized per tenant with deletions (``lock``)."""
     extracted = extract(filename, data)
-    digest, relative = store.put(data)
+    if tenant is not None:
+        lock(session, tenant)
+    digest, relative = store.put(data, tenant)
     existing = session.scalar(
         select(EvidenceDocument).where(
             EvidenceDocument.system_id == system_id, EvidenceDocument.sha256 == digest

@@ -32,7 +32,7 @@ from govhub_shared.rls_testing import (
 
 ROOT = Path(__file__).resolve().parents[3]
 PERMITS, BENEFITS = "office-fictional-permits", "agency-sample-benefits"
-TENANT_TABLES = ("tenant_settings", "access_log", "break_glass_grants")
+TENANT_TABLES = ("tenant_settings", "access_log", "break_glass_grants", "retention_runs")
 
 
 @pytest.fixture

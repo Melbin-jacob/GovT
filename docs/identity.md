@@ -183,3 +183,21 @@ Every step (request, approve or deny, revoke, expire) is recorded in the tenant'
 log. The tenant's tenant-admins and auditors see all its grants; a platform-admin sees only
 the grants they requested (row-level security on the requester, `govhub.actor`). A
 platform-admin has at most one pending or active grant at a time.
+
+## Retention and deletion
+
+Each tenant's retention period is in its data settings (2 years, PLACEHOLDER). The
+scheduled job `control-centre housekeeping` (a Kubernetes CronJob; control-centre's service
+key, all-tenants scope) asks the assessment engine, per tenant, to delete evidence uploaded
+before `now - period` (`POST /retention/apply`, that identity only). The engine deletes
+the documents, their passages and their files, and records one `retention.delete` per
+document in the tenant's access log (document, system, the file's SHA-256 as proof of what
+was deleted, upload time, run ID; never content). control-centre records the run
+(`retention_runs`, and `retention.run` in the tenant's access log), including failures; a
+failure in one tenant never stops the others. A tenant-admin can also delete one document
+(`DELETE /evidence/{id}`, recorded as `evidence.delete`).
+
+Nothing in a log or a decision is deleted, so every hash chain stays whole; assessments
+are kept (the record of what a person decided on). Files are stored per tenant, so one
+tenant's deletion never touches another's; files stored before Milestone 7 (shared by
+content) are removed only once no document of any tenant refers to them.
