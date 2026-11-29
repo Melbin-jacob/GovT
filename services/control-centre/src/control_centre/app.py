@@ -20,6 +20,8 @@ from control_centre.backends import BackendError
 from control_centre.config import get_settings
 from control_centre.i18n import LANGS, Translator
 from control_centre.screens import (
+    accesslog,
+    breakglass,
     drafts,
     impact,
     inventory,
@@ -47,7 +49,9 @@ app.mount(
 )
 
 # Every screen needs a signed-in user (OIDC) or a demo-mode fictional user.
-for screen_router in (policy, impact, review, log, inventory, drafts, settings):
+for screen_router in (
+    policy, impact, review, log, inventory, drafts, settings, breakglass, accesslog,
+):  # fmt: skip
     app.include_router(screen_router.router, dependencies=[Depends(signed_in)])
 app.include_router(signin.router)
 app.include_router(tenants.router)

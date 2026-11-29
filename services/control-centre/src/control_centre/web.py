@@ -59,6 +59,8 @@ SCREENS: list[tuple[str, str, str]] = [
     ("inventory", "inventory", "nav.inventory"),
     ("drafts", "drafts", "nav.drafts"),
     ("settings", "settings", "nav.settings"),
+    ("break-glass", "break-glass", "nav.break-glass"),
+    ("access-log", "access-log", "nav.access-log"),
 ]
 
 
@@ -90,7 +92,9 @@ def signed_in(request: Request, db: Annotated[Session, Depends(get_session)]) ->
         raise SignInRequiredError(lang if lang in LANGS else "en", path)
     # A platform-admin with an active break-glass grant reads that tenant as an auditor,
     # and every token minted for them names the grant (breakglass.py).
-    who = breakglass.with_grant(who, breakglass.active_grant(db, who))
+    grant = breakglass.active_grant(db, who)
+    who = breakglass.with_grant(who, grant)
+    request.state.grant = grant
     request.state.principal = who
     return who
 
@@ -150,6 +154,7 @@ def render(
         screens=SCREENS,
         settings=settings,
         principal=getattr(request.state, "principal", None),
+        active_grant=getattr(request.state, "grant", None),
         request_path=request.url.path + (f"?{request.url.query}" if request.url.query else ""),
         auth_mode=settings.auth_mode,
         demo_people=demo_users(settings.demo_users_file) if settings.auth_mode == "demo" else {},

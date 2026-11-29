@@ -59,6 +59,9 @@ class Service:
     def put(self, path: str, body: Any, headers: dict[str, str] | None = None) -> Any:
         return self.call("PUT", path, json=body, headers=headers).json()
 
+    def delete(self, path: str) -> Any:
+        return self.call("DELETE", path).json()
+
     def text(self, path: str, **params: Any) -> str:
         return self.call("GET", path, params=params or None).text
 

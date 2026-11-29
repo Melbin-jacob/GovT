@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from control_centre.backends import BackendError, Backends
 from control_centre.i18n import Translator
 from control_centre.web import BackendsDep, LangDep, SettingsDep, render
+from govhub_shared.auth import TENANT_ADMIN
 
 router = APIRouter()
 
@@ -100,10 +101,18 @@ def _detail(
         verdicts=VERDICTS,
         evidence=engine_evidence(backends, finding),
         notice=notice,
+        can_delete=_can_delete(request, finding),
     )
 
 
-NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed")
+NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed", "deleted",
+                  "delete-failed")  # fmt: skip
+
+
+def _can_delete(request: Request, finding: dict[str, Any]) -> bool:
+    """Tenant-admins of the finding's tenant delete evidence (the engine checks again)."""
+    who = getattr(request.state, "principal", None)
+    return bool(who is not None and who.has(TENANT_ADMIN, finding["tenant"]))
 
 
 @router.get("/{lang}/review/{finding_id}", response_class=HTMLResponse)
@@ -144,6 +153,22 @@ async def upload_evidence(
         notice = "uploaded"
     except BackendError:
         notice = "upload-failed"
+    return RedirectResponse(
+        f"/{lang}/review/{finding_id}?notice={notice}#evidence", status_code=303
+    )
+
+
+@router.post("/{lang}/review/{finding_id}/evidence/{document_id}/delete")
+def delete_evidence(
+    lang: LangDep, backends: BackendsDep, finding_id: str, document_id: str
+) -> RedirectResponse:
+    """A tenant-admin deletes one evidence document (recorded in the tenant's access log
+    by the assessment engine)."""
+    try:
+        backends.engine.delete(f"/evidence/{document_id}")
+        notice = "deleted"
+    except BackendError:
+        notice = "delete-failed"
     return RedirectResponse(
         f"/{lang}/review/{finding_id}?notice={notice}#evidence", status_code=303
     )

@@ -241,3 +241,32 @@ def sign_in(client: Any, user: str, lang: str = "en") -> None:
     """Demo-mode sign-in as one of the fictional users (data/demo/users.toml)."""
     resp = client.post(f"/{lang}/sign-in/demo", data={"user": user}, follow_redirects=False)
     assert resp.status_code == 303, resp.text
+
+
+def access_record(service: str, tenant: str, seq: int, action: str, actor: str,
+                  target: dict[str, Any], when: str, grant: str | None = None) -> dict[str, Any]:  # fmt: skip
+    record = {"service": service, "tenant": tenant, "seq": seq, "action": action,
+              "actor": {"id": actor, "kind": "user"}, "target": target, "timestamp": when,
+              "previous-record-hash": "sha256:" + "0" * 64, "record-hash": "sha256:" + "1" * 64}  # fmt: skip
+    if grant:
+        record["break-glass-grant"] = grant
+    return record
+
+
+def stub_access_log(hub: FakeHub, tenant: str = "office-fictional-permits") -> None:
+    """The engine's and rulebook's access logs of one tenant (fictional records)."""
+    engine = [
+        access_record("assessment-engine", tenant, 2, "evidence.read", "demo-platform-admin-01",
+                      {"system": "SYS-002", "document": "doc-1", "passages": 2},
+                      "2026-11-01T10:30:00+00:00", grant="g-1"),
+        access_record("assessment-engine", tenant, 1, "evidence.upload", "demo-owner-01",
+                      {"system": "SYS-002", "document": "doc-1", "created": True},
+                      "2026-11-01T09:00:00+00:00"),
+    ]  # fmt: skip
+    rulebook = [access_record("rulebook", tenant, 1, "profiles.assign", "demo-tenant-admin-01",
+                              {"system": "SYS-002", "profiles": []},
+                              "2026-11-01T09:30:00+00:00")]  # fmt: skip
+    for service, records in ((hub.engine, engine), (hub.rulebook, rulebook)):
+        service.on("GET", "/access-log", {"head": {}, "records": records})
+        service.on("GET", "/access-log/verify", {"tenant": tenant, "ok": True,
+                                                 "records": len(records)})  # fmt: skip

@@ -963,6 +963,60 @@ services = ["control-centre-service"]
 scope = "platform"
 note = "the retention job, all-tenants scope; one access-log record per deleted document"
 
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/{finding_id}/evidence/{document_id}/delete"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "the engine checks the tenant-admin role again; recorded in the access log"
+
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/break-glass"
+gate = "session"
+roles = ["auditor", "platform-admin", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's grants (tenant-admins, auditors); a platform-admin sees only their own requests"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/break-glass"
+gate = "session"
+roles = ["platform-admin"]
+scope = "platform"
+note = "a platform-admin asks for read-only access to one tenant, with a reason"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/break-glass/{grant_id}/decide"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a tenant-admin of the grant's tenant, never the requester"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/break-glass/{grant_id}/revoke"
+gate = "session"
+roles = ["platform-admin", "tenant-admin"]
+scope = "tenant"
+note = "a tenant-admin of the grant's tenant, or the requester"
+
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/access-log"
+gate = "session"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's access-log records of control-centre, the engine and the rulebook; also a platform-admin with an active grant (read-only)"
+
 # Documented exceptions: the only places where a service reads across tenants (row-level
 # security widened in code). scripts/access_matrix.py fails if any other function calls
 # tenancy.widened(...) or binds every tenant.

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="lead">{{ t('accesslog.intro') }}</p>
+
+{% if not tenants %}
+<p>{{ t('accesslog.none') }}</p>
+{% else %}
+{% if tenants|length > 1 %}
+<form method="get" action="/{{ lang }}/access-log" class="inline-form">
+  <label for="al-tenant">{{ t('log.tenant') }}</label>
+  <select id="al-tenant" name="tenant">
+    {% for tid in tenants %}<option value="{{ tid }}"{% if tid == chosen %} selected{% endif %}>{{ names.get(tid, tid) }}</option>{% endfor %}
+  </select>
+  <button type="submit">{{ t('accesslog.show') }}</button>
+</form>
+{% endif %}
+<p data-chain="{{ chosen }}">{{ t('accesslog.of', tenant=names.get(chosen, chosen)) }}</p>
+
+<h2>{{ t('accesslog.chains_heading') }}</h2>
+<table data-table="chains">
+  <caption>{{ t('accesslog.chains_caption') }}</caption>
+  <thead><tr>
+    <th scope="col">{{ t('accesslog.service') }}</th>
+    <th scope="col" class="num">{{ t('accesslog.records') }}</th>
+    <th scope="col">{{ t('log.state') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for c in chains %}
+    <tr data-service="{{ c.service }}" data-ok="{{ 'true' if c.get('ok') else 'false' }}">
+      <th scope="row">{{ t('service.' ~ c.service) }}</th>
+      <td class="num">{{ c.get('records', '') }}</td>
+      <td>{% if not c.available %}{{ t('log.state.unavailable') }}{% elif c.ok %}{{ t('log.verified') }}{% else %}<strong>{{ t('log.not_verified') }}</strong>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>{{ t('accesslog.retention_heading') }}</h2>
+{% if runs %}
+<table data-table="retention">
+  <caption>{{ t('accesslog.retention_caption') }}</caption>
+  <thead><tr>
+    <th scope="col">{{ t('log.when') }}</th>
+    <th scope="col">{{ t('accesslog.cutoff') }}</th>
+    <th scope="col" class="num">{{ t('accesslog.deleted') }}</th>
+    <th scope="col" class="num">{{ t('accesslog.kept') }}</th>
+    <th scope="col">{{ t('log.state') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr data-run="{{ r.run }}" data-status="{{ r.status }}">
+      <th scope="row">{{ r.started_at.strftime('%Y-%m-%d %H:%M') }} UTC</th>
+      <td>{{ r.cutoff.strftime('%Y-%m-%d') }} ({{ t('settings.days', n=r.retention_days) }})</td>
+      <td class="num">{{ r.deleted }}</td>
+      <td class="num">{{ r.kept if r.kept is not none else '' }}</td>
+      <td>{{ t('accesslog.run.' ~ r.status) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{{ t('accesslog.no_runs') }}</p>
+{% endif %}
+
+<h2>{{ t('accesslog.records_heading') }}</h2>
+<p>{{ t('accesslog.records_intro', shown=records|length) }}</p>
+{% if records %}
+<table data-table="access">
+  <caption>{{ t('accesslog.records_caption') }}</caption>
+  <thead><tr>
+    <th scope="col">{{ t('log.when') }}</th>
+    <th scope="col">{{ t('accesslog.service') }}</th>
+    <th scope="col">{{ t('accesslog.action') }}</th>
+    <th scope="col">{{ t('accesslog.who') }}</th>
+    <th scope="col">{{ t('accesslog.what') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for r in records %}
+    <tr data-action="{{ r.action }}" data-service="{{ r.service }}"{% if r.get('break-glass-grant') %} data-grant="{{ r['break-glass-grant'] }}" class="highlight"{% endif %}>
+      <th scope="row">{{ r.timestamp[:19]|replace('T', ' ') }} UTC</th>
+      <td>{{ t('service.' ~ r.service) }}</td>
+      <td>{{ t('access.action.' ~ r.action) }}</td>
+      <td>{{ r.actor.id }}{% if r.get('break-glass-grant') %}<br><strong>{{ t('accesslog.under_grant') }}</strong>{% endif %}</td>
+      <td><code class="hash">{{ target_text(r.target) }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

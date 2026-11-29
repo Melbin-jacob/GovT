@@ -147,6 +147,12 @@ the services behind them check the user's token again), `public`.
 | GET | `/{lang}/` | session | - | - | tenant | signed-in user; the services check the user's token again |
 | GET | `/{lang}/settings` | session | AU, TA | - | tenant | each tenant's data settings; row-level security shows only the person's tenants |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
+| POST | `/{lang}/review/{finding_id}/evidence/{document_id}/delete` | session | TA | - | tenant | the engine checks the tenant-admin role again; recorded in the access log |
+| GET | `/{lang}/break-glass` | session | AU, PA, TA | - | tenant | the tenant's grants (tenant-admins, auditors); a platform-admin sees only their own requests |
+| POST | `/{lang}/break-glass` | session | PA | - | platform | a platform-admin asks for read-only access to one tenant, with a reason |
+| POST | `/{lang}/break-glass/{grant_id}/decide` | session | TA | - | tenant | a tenant-admin of the grant's tenant, never the requester |
+| POST | `/{lang}/break-glass/{grant_id}/revoke` | session | PA, TA | - | tenant | a tenant-admin of the grant's tenant, or the requester |
+| GET | `/{lang}/access-log` | session | AU, TA | - | tenant | the tenant's access-log records of control-centre, the engine and the rulebook; also a platform-admin with an active grant (read-only) |
 
 platform-admin holds no tenant role: it reaches no tenant data, except read-only
 (auditor) in one tenant while a break-glass grant approved by that tenant's

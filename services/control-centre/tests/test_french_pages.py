@@ -140,6 +140,32 @@ def french_pages(ui: TestClient, hub: FakeHub) -> dict[str, str]:
     out["drafts-published"] = ui.get(f"{page}?notice=published").text
     stub_catalog_change(hub)
     out["impact-catalog"] = ui.get("/fr/impact?catalog_from=1.0.0&catalog_to=1.1.0").text
+    # Milestone 7: data settings, break-glass access and the access log, as the auditor of
+    # every demo tenant (read-only views) and as a tenant-admin (forms).
+    from pathlib import Path
+
+    from cc_support import sign_in, stub_access_log
+
+    from control_centre.db import get_session
+    from control_centre.tenants import seed
+
+    session = next(ui.app.dependency_overrides[get_session]())  # type: ignore[attr-defined]
+    seed(session, Path(__file__).resolve().parents[3] / "data/demo/tenants.toml")
+    stub_access_log(hub)
+    sign_in(ui, "demo-tenant-admin-01", "fr")
+    out["settings-admin"] = ui.get("/fr/settings").text
+    out["settings-error"] = ui.post("/fr/settings/office-fictional-permits",
+                                    data={"residency": "ca-only", "retention_days": "5"}).text  # fmt: skip
+    out["break-glass-admin"] = ui.get("/fr/break-glass").text
+    sign_in(ui, "demo-platform-admin-01", "fr")
+    out["break-glass-request"] = ui.post(
+        "/fr/break-glass",
+        data={"tenant": "office-fictional-permits", "reason": "Incident INC-1 (fictif)"},
+    ).text
+    sign_in(ui, "demo-auditor-01", "fr")
+    out["settings-auditor"] = ui.get("/fr/settings").text
+    out["break-glass-auditor"] = ui.get("/fr/break-glass").text
+    out["access-log"] = ui.get("/fr/access-log?tenant=office-fictional-permits").text
     return out
 
 
