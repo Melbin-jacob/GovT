@@ -39,7 +39,11 @@ def realm() -> dict[str, object]:
         paths = [f"/govhub/platform/{r}" for r in u.get("platform", [])]
         for role in TENANT_ROLES:
             paths += [f"/govhub/{t}/{role}" for t in u.get(role, [])]
-        first, _, last = u["name"].partition(" ")
+        # Keycloak (24+) refuses names with characters such as parentheses and would stop
+        # every sign-in at "Update account information": "Riley Reviewer (fictional)"
+        # becomes Riley / Reviewer. The realm's name and the example.invalid addresses
+        # still mark every user as fictional.
+        first, _, last = u["name"].split(" (")[0].partition(" ")
         kc_users.append({
             "username": u["id"], "enabled": True, "emailVerified": True,
             "firstName": first, "lastName": last, "email": f"{u['id']}@example.invalid",

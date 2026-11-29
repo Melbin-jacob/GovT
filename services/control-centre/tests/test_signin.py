@@ -320,3 +320,18 @@ def test_keycloak_realm_matches_the_demo_users() -> None:
     (client,) = realm["clients"]
     assert client["attributes"]["pkce.code.challenge.method"] == "S256"
     assert client["directAccessGrantsEnabled"] is False
+
+
+def test_realm_names_pass_keycloaks_person_name_check() -> None:
+    """Keycloak 24+ stops every sign-in at "Update account information" when a first or
+    last name holds characters such as parentheses (found by CI's Keycloak test)."""
+    import json
+    import re
+
+    realm = json.loads((ROOT / "docker/keycloak/govhub-realm.json").read_text("utf-8"))
+    prohibited = re.compile(r"[<>&\"$%!#?§;*~/\\|^=\[\]{}()]")
+    for user in realm["users"]:
+        for field in ("firstName", "lastName", "email"):
+            assert user[field], (user["username"], field)
+        assert not prohibited.search(user["firstName"] + user["lastName"]), user["username"]
+    assert "fictional" in realm["displayName"]

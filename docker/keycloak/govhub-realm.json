@@ -82,7 +82,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Riley",
-   "lastName": "Reviewer (fictional)",
+   "lastName": "Reviewer",
    "email": "demo-reviewer-01@example.invalid",
    "credentials": [
     {
@@ -102,7 +102,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Olivia",
-   "lastName": "Officer (fictional)",
+   "lastName": "Officer",
    "email": "demo-officer-01@example.invalid",
    "credentials": [
     {
@@ -120,7 +120,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Omar",
-   "lastName": "Officer (fictional)",
+   "lastName": "Officer",
    "email": "demo-officer-02@example.invalid",
    "credentials": [
     {
@@ -138,7 +138,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Sam",
-   "lastName": "Owner (fictional)",
+   "lastName": "Owner",
    "email": "demo-owner-01@example.invalid",
    "credentials": [
     {
@@ -158,7 +158,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Tara",
-   "lastName": "Tenant-Admin (fictional)",
+   "lastName": "Tenant-Admin",
    "email": "demo-tenant-admin-01@example.invalid",
    "credentials": [
     {
@@ -176,7 +176,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Theo",
-   "lastName": "Tenant-Admin (fictional)",
+   "lastName": "Tenant-Admin",
    "email": "demo-tenant-admin-02@example.invalid",
    "credentials": [
     {
@@ -194,7 +194,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Ari",
-   "lastName": "Auditor (fictional)",
+   "lastName": "Auditor",
    "email": "demo-auditor-01@example.invalid",
    "credentials": [
     {
@@ -214,7 +214,7 @@
    "enabled": true,
    "emailVerified": true,
    "firstName": "Pat",
-   "lastName": "Platform-Admin (fictional)",
+   "lastName": "Platform-Admin",
    "email": "demo-platform-admin-01@example.invalid",
    "credentials": [
     {
