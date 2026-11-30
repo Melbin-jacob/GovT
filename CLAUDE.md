@@ -33,7 +33,9 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - `data/sources/` — source registry and metadata-only JSON; `raw/` (official text) is gitignored.
 - `data/inventory/` — fictional inventory; `data/config/` — PLACEHOLDER due dates.
 - `data/demo/` — synthetic demo data (Directive on Example Widgets). Keep it obviously fictional.
-- `docs/` — design notes and the decision log.
+- `deploy/` — Helm charts (`govhub`, demo-only `govhub-postgres`), scripts for demo Secrets,
+  key rotation and the kind test; chart tests in `deploy/tests`.
+- `docs/` — design notes and the decision log; `docs/claims.md` (from `claims.toml`).
 
 ## OSCAL rules
 - **OSCAL version is pinned to 1.1.3** (`govhub_shared.OSCAL_VERSION`). Use
@@ -182,6 +184,15 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - Never log prompts, evidence passages or model replies (evidence may be personal or
   Protected information). Log task, model, token counts and timings only.
 - The model drafts verdicts; it never closes a finding. A human decides.
+
+## Deployment (Milestone 8)
+- Charts create no Secrets; every pod meets `restricted` pod security with no fixed UID
+  (tests render the charts and check it). Images from a registry are pinned by digest; our
+  own images are built locally and in CI, never published.
+- A new call between services means a new entry in the NetworkPolicy call map and in
+  `deploy/tests/test_network_policy.py`; egress is denied by default.
+- `docs/claims.md` is generated (`scripts/claims.py`); statuses are strict, and a claim is
+  `proven` only when a test or CI job shows it.
 
 ## Working rules
 - Small commits with clear messages. Never put model identifiers in commits or code.

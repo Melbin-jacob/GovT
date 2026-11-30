@@ -17,7 +17,6 @@ TAG="${TAG:-kind}"
 OUT="${OUT:-kind-output}"
 KEYS="${KEYS:-$OUT/keys}"
 SERVICES=(rulebook review-desk assessment-engine connector-hub control-centre)
-PG_IMAGE_REF="${PG_IMAGE_REF:-quay.io/sclorg/postgresql-16-c9s:latest}"
 mkdir -p "$OUT"
 k() { kubectl --namespace "$NS" "$@"; }
 
@@ -28,11 +27,12 @@ up() {
     docker build -q -f "services/$s/Dockerfile" -t "govhub/$s:$TAG" . >/dev/null
     kind load docker-image --name "$CLUSTER" "govhub/$s:$TAG"
   done
-  # Resolve the PostgreSQL image's digest (the chart pins it); the node pulls it by digest
+  # The PostgreSQL image is pinned by digest in the chart; the node pulls it by digest
   # (kind cannot load this multi-platform image from the local store).
-  docker pull -q "$PG_IMAGE_REF" >/dev/null
-  docker image inspect "$PG_IMAGE_REF" --format '{{index .RepoDigests 0}}' > "$OUT/postgres-digest.txt"
-  echo "PostgreSQL image resolved to: $(cat "$OUT/postgres-digest.txt")"
+  helm template deploy/helm/govhub-postgres | sed -n 's/^ *image: *"*\([^"]*@sha256:[0-9a-f]*\)"*$/\1/p' \
+    | head -1 > "$OUT/postgres-digest.txt"
+  grep -q '@sha256:' "$OUT/postgres-digest.txt" || { echo "PostgreSQL image is not pinned" >&2; exit 1; }
+  echo "PostgreSQL image (pinned): $(cat "$OUT/postgres-digest.txt")"
   kubectl get namespace "$NS" >/dev/null 2>&1 || kubectl create namespace "$NS"
   kubectl label --overwrite namespace "$NS" pod-security.kubernetes.io/enforce=restricted \
     pod-security.kubernetes.io/enforce-version=latest pod-security.kubernetes.io/warn=restricted
@@ -41,9 +41,8 @@ up() {
   uid="$(cat "$OUT/uid")"
   NAMESPACE="$NS" deploy/scripts/demo-secrets.sh "$KEYS"
   local sec=(--set "podSecurity.runAsUser=$uid" --set "podSecurity.fsGroup=$uid")
-  local pg_digest; pg_digest="$(cut -d@ -f2 < "$OUT/postgres-digest.txt")"
   helm upgrade --install govhub-db deploy/helm/govhub-postgres --namespace "$NS" "${sec[@]}" \
-    --set image.digest="$pg_digest" --wait --wait-for-jobs --timeout 10m
+    --wait --wait-for-jobs --timeout 10m
   helm upgrade --install govhub deploy/helm/govhub --namespace "$NS" "${sec[@]}" \
     -f deploy/helm/govhub/values-demo.yaml --set image.tag="$TAG" --set image.pullPolicy=Never \
     --wait --timeout 15m

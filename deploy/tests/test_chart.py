@@ -8,6 +8,7 @@ installs it. The charts' behaviour on a cluster is tested by CI's kind job.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -171,3 +172,15 @@ def test_control_centre_is_exposed_by_route_or_ingress_only() -> None:
         p["backend"]["service"]["name"] for r in ing["spec"]["rules"] for p in r["http"]["paths"]
     ]
     assert backends == ["control-centre"]
+
+
+def test_every_outside_image_is_pinned_by_digest() -> None:
+    """Our own images are built locally and in CI (never published); anything pulled from a
+    registry (PostgreSQL, Keycloak) is pinned to a sha256 digest, not a moving tag."""
+    with_kc = render(CHART, "values-demo.yaml", sets=("demo.keycloak.enabled=true",))
+    for docs in (with_kc, render(PG_CHART)):
+        for where, spec in pod_specs(docs):
+            for c in spec.get("initContainers", []) + spec["containers"]:
+                image = c["image"]
+                if not image.startswith("govhub"):
+                    assert re.search(r"@sha256:[0-9a-f]{64}$", image), f"{where}: {image}"
