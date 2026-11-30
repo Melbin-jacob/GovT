@@ -894,6 +894,79 @@ note = "signed-in user; the services check the user's token again"
 [[route]]
 service = "assessment-engine"
 method = "GET"
+path = "/monitoring/config"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer", "platform-admin"]
+services = ["control-centre-service", "review-desk"]
+scope = "shared"
+note = "measures, default thresholds (PLACEHOLDER), measure-to-check mappings"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/systems/{system_id}/monitoring"
+gate = "code"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+scope = "tenant"
+note = "thresholds in force, latest results, monitoring checks"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/systems/{system_id}/monitoring/history"
+gate = "code"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+scope = "tenant"
+
+[[route]]
+service = "assessment-engine"
+method = "PUT"
+path = "/systems/{system_id}/monitoring/thresholds/{measure}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a new threshold version; access-logged"
+
+[[route]]
+service = "assessment-engine"
+method = "PUT"
+path = "/monitoring/tenants/{tenant}/thresholds/{measure}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a new department-wide threshold version; access-logged"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/measurements"
+gate = "code"
+roles = ["system-owner"]
+scope = "tenant"
+note = "also the connector-hub service (MLflow); recorder kept (conflict of interest)"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/measurements/csv"
+gate = "code"
+roles = ["system-owner"]
+scope = "tenant"
+note = "CSV upload for teams without MLflow; recorder kept (conflict of interest)"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/monitoring/breaches"
+gate = "require"
+roles = ["governance-officer", "reviewer"]
+services = ["control-centre-service"]
+scope = "tenant"
+note = "breached monitoring checks per system (input of a monitoring impact report)"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
 path = "/access-log"
 gate = "require"
 roles = ["auditor", "tenant-admin"]
@@ -1075,3 +1148,10 @@ functions = ["control_centre/cli.py:_housekeeping"]
 reads = "break-glass grants of every tenant (and, with retention, each tenant's settings)"
 returns = "the IDs of the grants it expired, to the job's log"
 why = "The scheduled job acts on every tenant: it records each expiry in that tenant's access log."
+
+[[exception]]
+service = "assessment-engine"
+functions = ["assessment_engine/monitoring_api.py:get_breaches"]
+reads = "monitoring results of every tenant (governance officer, or the hub's monitoring job)"
+returns = "system IDs, check IDs and breached measure codes only; no values"
+why = "Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only."

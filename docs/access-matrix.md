@@ -100,6 +100,14 @@ the services behind them check the user's token again), `public`.
 | GET | `/runs/{run_id}/assessment-results` | code | SO, RV, AU | - | tenant | OSCAL assessment-results |
 | POST | `/systems/{system_id}/assess-open-findings` | code | RV | - | tenant | drafts go to review-desk |
 | POST | `/drafting/batches/{batch_id}/draft` | require | GO | - | tenant |  |
+| GET | `/monitoring/config` | require | SO, RV, TA, AU, GO, PA | control-centre-service, review-desk | shared | measures, default thresholds (PLACEHOLDER), measure-to-check mappings |
+| GET | `/systems/{system_id}/monitoring` | code | SO, RV, TA, AU | - | tenant | thresholds in force, latest results, monitoring checks |
+| GET | `/systems/{system_id}/monitoring/history` | code | SO, RV, TA, AU | - | tenant |  |
+| PUT | `/systems/{system_id}/monitoring/thresholds/{measure}` | code | TA | - | tenant | a new threshold version; access-logged |
+| PUT | `/monitoring/tenants/{tenant}/thresholds/{measure}` | code | TA | - | tenant | a new department-wide threshold version; access-logged |
+| POST | `/systems/{system_id}/measurements` | code | SO | - | tenant | also the connector-hub service (MLflow); recorder kept (conflict of interest) |
+| POST | `/systems/{system_id}/measurements/csv` | code | SO | - | tenant | CSV upload for teams without MLflow; recorder kept (conflict of interest) |
+| GET | `/monitoring/breaches` | require | GO, RV | control-centre-service | tenant | breached monitoring checks per system (input of a monitoring impact report) |
 | GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (who read evidence, admin actions) |
 | GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
 | DELETE | `/evidence/{document_id}` | code | TA | - | tenant | a tenant-admin of the system's tenant; recorded in its access log |
@@ -175,3 +183,4 @@ fails if any other function widens the scope.
 | 6 | all services with tenant data | `govhub_shared/accesslog.py:record` | the head (sequence number and hash) of one tenant's access-log chain | nothing; it appends a record about an action on that tenant | An admin action on a tenant outside the actor's scope (a platform-admin's break-glass request) must still be logged in that tenant's chain. |
 | 7 | control-centre | `control_centre/cli.py:_seed` | the tenants list and every tenant's settings row | the IDs of the tenants it added, to the operator's terminal | An operator's command (no signed-in person): onboarding creates each new tenant's initial settings. |
 | 8 | control-centre | `control_centre/cli.py:_housekeeping` | break-glass grants of every tenant (and, with retention, each tenant's settings) | the IDs of the grants it expired, to the job's log | The scheduled job acts on every tenant: it records each expiry in that tenant's access log. |
+| 9 | assessment-engine | `assessment_engine/monitoring_api.py:get_breaches` | monitoring results of every tenant (governance officer, or the hub's monitoring job) | system IDs, check IDs and breached measure codes only; no values | Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only. |

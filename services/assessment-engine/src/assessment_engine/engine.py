@@ -18,7 +18,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from assessment_engine import evidence, oscal_ar, rules
+from assessment_engine import evidence, monitoring, oscal_ar, rules
 from assessment_engine.controls import ControlInfo, ControlSource
 from assessment_engine.judgment import ControlText, EvidencePassage, assess_judgment
 from assessment_engine.models import Assessment, AssessmentResultsDocument, SystemFact
@@ -36,6 +36,9 @@ class RunRequest:
     as_of: date
     findings: dict[str, str]  # control ID -> review-desk finding ID
     tenant: str | None = None  # the system's tenant (row-level security)
+    # Controls judged from monitoring results whatever their check type (findings raised
+    # by a monitoring breach).
+    monitoring_controls: frozenset[str] = frozenset()
 
 
 def facts_of(session: Session, system_id: str) -> dict[str, rules.Fact]:
@@ -66,16 +69,26 @@ def assess_control(
     control_id: str,
     as_of: date,
     config: AssessmentConfig,
+    catalog: str = "",
+    monitoring_config: monitoring.MonitoringConfig | None = None,
+    by_monitoring: bool = False,
 ) -> tuple[str, str, float | None, str, dict[str, Any]]:
     """(method, verdict, confidence, lang, detail) for one control."""
     info = controls["en"].get(control_id) or controls["fr"].get(control_id)
     if info is None:
         raise LookupError(f"control {control_id} is not in the catalog")
+    if by_monitoring or info.check_type == "monitoring":  # plain code, never a model
+        if monitoring_config is None:
+            return "monitoring", "unable-to-determine", None, "both", {"reason": "no-config"}
+        checked = monitoring.check(
+            session, monitoring_config, system_id=system_id, catalog=catalog,
+            control_id=control_id, as_of=as_of,
+        )  # fmt: skip
+        confidence = None if checked.verdict == "unable-to-determine" else 1.0
+        return "monitoring", checked.verdict, confidence, "both", checked.as_dict()
     if info.check_type.startswith("rule-based"):
         outcome = rules.assess_rule(ruleset, control_id, facts, as_of)
         return "rule", outcome.verdict, outcome.confidence, "both", outcome.as_dict()
-    if info.check_type == "monitoring":  # plain code from monitoring results, never a model
-        return "monitoring", "unable-to-determine", None, "both", {"reason": "no-monitoring"}
     query = retrieval_query(controls, control_id)
     retrieved = evidence.retrieve(session, system_id, query, config.passages)
     lang = evidence_language(retrieved)
@@ -104,6 +117,7 @@ def run(
     source: ControlSource,
     rules_dir: Path,
     config: AssessmentConfig,
+    monitoring_config: monitoring.MonitoringConfig | None = None,
 ) -> tuple[str, list[Assessment], AssessmentResultsDocument]:
     run_id = str(uuid.uuid4())
     started = datetime.now(UTC)
@@ -124,6 +138,9 @@ def run(
             control_id=control_id,
             as_of=request.as_of,
             config=config,
+            catalog=request.catalog,
+            monitoring_config=monitoring_config,
+            by_monitoring=control_id in request.monitoring_controls,
         )
         rows.append(
             Assessment(

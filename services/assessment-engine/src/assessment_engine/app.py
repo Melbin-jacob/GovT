@@ -17,7 +17,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from assessment_engine import engine, evidence, retention, rules
+from assessment_engine import engine, evidence, monitoring_api, retention, rules
 from assessment_engine.access import (
     ASSESSORS,
     EVIDENCE_READERS,
@@ -40,6 +40,7 @@ from assessment_engine.models import (
     Assessment,
     AssessmentResultsDocument,
     EvidenceDocument,
+    MonitoringResult,
     SystemFact,
 )
 from assessment_engine.review_desk import HttpReviewDesk, ReviewDesk, draft_of
@@ -56,6 +57,7 @@ app = FastAPI(title="Canadian AI Governance Hub - Assessment engine", version="0
 scoped_session = tenancy.tenant_session(get_session, visible_tenants)
 ReadSession = Annotated[Session, Depends(scoped_session)]
 app.include_router(accesslog.router(ACCESS_LOG, scoped_session))
+app.include_router(monitoring_api.router)
 # Internal tokens (GOVHUB_TRUST_FILE); without them protected endpoints answer 503.
 _trust = trust_store()
 if _trust is not None:
@@ -293,9 +295,12 @@ def provenance(
     uploaders = session.scalars(
         select(EvidenceDocument.uploaded_by).where(EvidenceDocument.system_id == system_id)
     )
-    writers = session.scalars(
-        select(SystemFact.recorded_by).where(SystemFact.system_id == system_id)
-    )
+    writers = [
+        *session.scalars(select(SystemFact.recorded_by).where(SystemFact.system_id == system_id)),
+        *session.scalars(  # measured values are facts too (monitoring results)
+            select(MonitoringResult.recorded_by).where(MonitoringResult.system_id == system_id)
+        ),
+    ]
     return {
         "system_id": system_id,
         "evidence_uploaders": sorted(set(uploaders)),
@@ -370,6 +375,7 @@ def run_assessments(
     gateway: Annotated[ChatGateway, Depends(get_gateway)],
     source: Annotated[ControlSource, Depends(get_controls)],
     config: Annotated[AssessmentConfig, Depends(get_config)],
+    monitoring_config: monitoring_api.Config,
 ) -> dict[str, Any]:
     """Assess controls for one system (a reviewer of its tenant). Results are drafts: a
     person decides."""
@@ -382,6 +388,7 @@ def run_assessments(
             source=source,
             rules_dir=Path(get_settings().rules_dir),
             config=config,
+            monitoring_config=monitoring_config,
         )
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
@@ -427,6 +434,12 @@ def get_review_desk() -> ReviewDesk:
     return HttpReviewDesk(get_settings().review_desk_url)
 
 
+def is_monitoring_finding(finding: dict[str, Any]) -> bool:
+    """Raised by a monitoring impact report (reason code monitoring-breach)."""
+    return any(isinstance(r, dict) and r.get("code") == "monitoring-breach"
+               for r in finding.get("reasons") or [])  # fmt: skip
+
+
 class SystemRunBody(BaseModel):
     as_of: date
     control_ids: list[str] | None = Field(default=None, description="Default: all open")
@@ -443,20 +456,23 @@ def assess_open_findings(
     desk: Annotated[ReviewDesk, Depends(get_review_desk)],
     who: PrincipalDep,
     systems: Systems,
+    monitoring_config: monitoring_api.Config,
 ) -> dict[str, Any]:
     """Assess the system's open findings in review-desk and post the drafts back (a
-    reviewer of the system's tenant). The findings stay open: a person decides."""
+    reviewer of the system's tenant). The findings stay open: a person decides. A finding
+    raised by a monitoring breach is judged from monitoring results (plain code)."""
     tenant = check_system(systems, who, system_id, *ASSESSORS)
     findings = [
         f
         for f in desk.open_findings(system_id)
         if body.control_ids is None or f["control_id"] in body.control_ids
     ]
-    groups: dict[tuple[str, str], dict[str, str]] = {}
+    groups: dict[tuple[str, str, bool], dict[str, str]] = {}
     for f in findings:
-        groups.setdefault((f["catalog"], f["catalog_version"]), {})[f["control_id"]] = f["id"]
+        key = (f["catalog"], f["catalog_version"], is_monitoring_finding(f))
+        groups.setdefault(key, {})[f["control_id"]] = f["id"]
     runs = []
-    for (catalog, version), by_control in sorted(groups.items()):
+    for (catalog, version, by_monitoring), by_control in sorted(groups.items()):
         request = engine.RunRequest(
             system_id=system_id,
             catalog=catalog,
@@ -465,6 +481,7 @@ def assess_open_findings(
             as_of=body.as_of,
             findings=by_control,
             tenant=tenant,
+            monitoring_controls=frozenset(by_control) if by_monitoring else frozenset(),
         )
         try:
             run_id, rows, doc = engine.run(
@@ -474,6 +491,7 @@ def assess_open_findings(
                 source=source,
                 rules_dir=Path(get_settings().rules_dir),
                 config=config,
+                monitoring_config=monitoring_config,
             )
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from exc

@@ -31,7 +31,8 @@ from govhub_shared.rls_testing import (
 )
 
 TENANT_TABLES = ("evidence_documents", "evidence_passages", "system_facts", "assessments",
-                 "assessment_results_documents", "access_log")  # fmt: skip
+                 "assessment_results_documents", "monitoring_thresholds",
+                 "monitoring_results", "access_log")  # fmt: skip
 SYSTEMS = {"office-fictional-permits": "SYS-002", "agency-sample-benefits": "SYS-001"}
 PERMITS, OTHER = "office-fictional-permits", "agency-sample-benefits"
 FACTS = {"facts": {"widgets_in_service": {"value": 2, "source": "register"}}}
@@ -72,6 +73,11 @@ def populated(api_rls: TestClient) -> dict[str, str]:
         body = {"system_id": system, "catalog": "example-widgets", "catalog_version": "1.0.0",
                 "control_ids": ["WID-6.1.2"], "as_of": "2026-12-01"}  # fmt: skip
         assert api_rls.post("/assessments", json=body).status_code == 201
+        measured = {"results": [{"measure": "accuracy", "value": 0.9, "observed_at": "2026-11-20"}]}
+        assert api_rls.post(f"/systems/{system}/measurements", json=measured).status_code == 201
+        threshold = api_rls.put(f"/systems/{system}/monitoring/thresholds/accuracy",
+                                json={"threshold": 0.8})  # fmt: skip
+        assert threshold.status_code == 200, threshold.text
     return docs
 
 

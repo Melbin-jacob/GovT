@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     )
     assessment_config_path: str = "data/config/assessment.toml"
     rules_dir: str = "data/rules"
+    # Measures, default thresholds (PLACEHOLDER) and measure-to-check mappings.
+    monitoring_config_path: str = "data/config/monitoring.toml"
 
 
 @lru_cache

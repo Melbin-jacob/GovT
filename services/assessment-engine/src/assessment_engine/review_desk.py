@@ -65,4 +65,6 @@ def draft_of(row: Assessment) -> dict[str, Any]:
         "rule_status": d.get("rule_status"),
         "facts_used": d.get("facts_used", {}),
         "missing_facts": d.get("missing_facts", []),
+        "measures_used": d.get("measures", []) if row.method == "monitoring" else [],
+        "mapping_status": d.get("mapping_status") if row.method == "monitoring" else None,
     }

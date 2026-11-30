@@ -13,6 +13,8 @@ TABLES: tuple[str, ...] = (
     "system_facts",
     "assessments",
     "assessment_results_documents",
+    "monitoring_thresholds",
+    "monitoring_results",
     "access_log",
 )
 # Tables with tenant data (row-level security).

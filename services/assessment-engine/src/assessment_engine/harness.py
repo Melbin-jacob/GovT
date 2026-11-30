@@ -181,6 +181,11 @@ def run_case(
     info = controls.get(case.control_id)
     if info is None:
         raise CaseError(f"{case.case_id}: control {case.control_id} not in {case.catalog}")
+    if info.check_type == "monitoring":
+        raise CaseError(
+            f"{case.case_id}: {case.control_id} is judged from monitoring results "
+            "(plain code, tests in test_monitoring.py), not an evidence case"
+        )
     if info.check_type.startswith("rule-based"):
         ruleset = rules.load_rules(rules_dir, case.catalog)
         outcome = rules.assess_rule(ruleset, case.control_id, case.facts, case.as_of)

@@ -54,6 +54,17 @@
   <dd><blockquote class="quote"{% if a.evidence_language in ('en', 'fr') and a.evidence_language != lang %} lang="{{ a.evidence_language }}"{% endif %}>{{ a.cited_quote }}</blockquote></dd>
   {% endif %}
 </dl>
+{% if a.method == 'monitoring' and a.measures_used %}
+<table data-table="measures-used">
+  <caption>{{ t('assessment.measures') }}{% if a.mapping_status %} · {{ t('monitoring.mapping.' ~ a.mapping_status) }}{% endif %}</caption>
+  <thead><tr><th scope="col">{{ t('monitoring.col.measure') }}</th><th scope="col">{{ t('monitoring.col.value') }}</th><th scope="col">{{ t('monitoring.col.threshold') }}</th><th scope="col">{{ t('monitoring.col.outcome') }}</th></tr></thead>
+  <tbody>
+  {% for mu in a.measures_used %}
+  <tr data-outcome="{{ mu.outcome }}"><td><code>{{ mu.measure }}</code></td><td>{{ mu.value if mu.value is not none else t('policy.none') }}</td><td>{{ mu.threshold.threshold if mu.threshold else t('policy.none') }}</td><td>{{ t('monitoring.outcome.' ~ mu.outcome) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
 {% if a.flagged_passage_ids %}
 <div class="alert alert-warn" role="note" data-flagged="{{ a.flagged_passage_ids|length }}">
   <p><strong>{{ t('assessment.flagged', n=a.flagged_passage_ids|length) }}</strong> {{ t('assessment.flagged_detail') }}</p>

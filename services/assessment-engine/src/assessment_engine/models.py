@@ -87,7 +87,7 @@ class Assessment(Base):
     catalog: Mapped[str] = mapped_column(String(128))
     catalog_version: Mapped[str] = mapped_column(String(32))
     control_id: Mapped[str] = mapped_column(String(64))
-    method: Mapped[str] = mapped_column(String(8))  # rule | model
+    method: Mapped[str] = mapped_column(String(16))  # rule | model | monitoring
     lang: Mapped[str] = mapped_column(String(8))
     verdict: Mapped[str] = mapped_column(String(32))
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -107,6 +107,45 @@ class AssessmentResultsDocument(Base):
     document: Mapped[dict[str, Any]] = mapped_column(JSONB)
     content_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MonitoringThreshold(Base):
+    """A department's threshold (and baseline) for one measure: for one system, or for all
+    its systems (``system_id`` "*"). Append-only: a change is a new version."""
+
+    __tablename__ = "monitoring_thresholds"
+    __table_args__ = (UniqueConstraint("tenant", "system_id", "measure", "version"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    system_id: Mapped[str] = mapped_column(String(64))
+    measure: Mapped[str] = mapped_column(String(64))
+    version: Mapped[int] = mapped_column(Integer)
+    threshold: Mapped[float] = mapped_column(Float)
+    baseline: Mapped[float | None] = mapped_column(Float, nullable=True)
+    note: Mapped[str] = mapped_column(String(500), default="")
+    set_by: Mapped[str] = mapped_column(String(128))
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MonitoringResult(Base):
+    """One measured value supplied by a team (MLflow or upload), judged against the
+    threshold in force when it was recorded (a copy is kept). Append-only."""
+
+    __tablename__ = "monitoring_results"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    system_id: Mapped[str] = mapped_column(String(64), index=True)
+    measure: Mapped[str] = mapped_column(String(64))
+    value: Mapped[float] = mapped_column(Float)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(255))
+    model_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    recorded_by: Mapped[str] = mapped_column(String(128))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    threshold: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    outcome: Mapped[str] = mapped_column(String(10))
 
 
 # Who read evidence or facts, one hash chain per tenant (govhub_shared.accesslog).

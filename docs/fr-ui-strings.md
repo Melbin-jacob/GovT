@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-700 strings: 3 provided by the project owner, 697 unverified.
+719 strings: 3 provided by the project owner, 716 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -71,8 +71,10 @@ strings before any use outside the demo.
 | `assessment.flagged_detail` | Il a été traité comme des données, jamais comme des instructions, et ne peut pas être le seul appui d'un verdict « respecté ». Vérifiez-le avant de décider. | It was treated as data, never as instructions, and cannot be the only support for a met verdict. Check it before you decide. | Unverified, written by Claude Code |
 | `assessment.heading` | Ébauche d'évaluation | Assessment draft | Unverified, written by Claude Code |
 | `assessment.human_decides` | Le moteur d'évaluation ne fait que proposer ce verdict; une personne décide. | The assessment engine only drafts this verdict; a person decides. | Unverified, written by Claude Code |
+| `assessment.measures` | Mesures utilisées | Measures used | Unverified, written by Claude Code |
 | `assessment.method` | Évalué par | Assessed by | Unverified, written by Claude Code |
 | `assessment.method.model` | Ébauche du modèle | Model draft | Unverified, written by Claude Code |
+| `assessment.method.monitoring` | Résultats de surveillance (code simple) | Monitoring results (plain code) | Unverified, written by Claude Code |
 | `assessment.method.rule` | Règle (code simple) | Rule (plain code) | Unverified, written by Claude Code |
 | `assessment.model` | Modèle | Model | Unverified, written by Claude Code |
 | `assessment.model_verdict` | Le modèle a proposé | The model proposed | Unverified, written by Claude Code |
@@ -473,6 +475,17 @@ strings before any use outside the demo.
 | `log.verify` | Vérifier le registre | Verify the log | Unverified, written by Claude Code |
 | `log.verify_heading` | Vérifier le registre | Check the log | Unverified, written by Claude Code |
 | `log.when` | Date | When | Unverified, written by Claude Code |
+| `monitoring.col.measure` | Mesure | Measure | Unverified, written by Claude Code |
+| `monitoring.col.observed` | Observé le | Observed | Unverified, written by Claude Code |
+| `monitoring.col.outcome` | Résultat | Outcome | Unverified, written by Claude Code |
+| `monitoring.col.threshold` | Seuil | Threshold | Unverified, written by Claude Code |
+| `monitoring.col.value` | Valeur | Value | Unverified, written by Claude Code |
+| `monitoring.mapping.confirmed` | Association confirmée | Mapping confirmed | Unverified, written by Claude Code |
+| `monitoring.mapping.proposed-unverified` | Association proposée, pas encore confirmée | Mapping proposed, not yet confirmed | Unverified, written by Claude Code |
+| `monitoring.mapping.synthetic` | Association de démonstration synthétique | Synthetic demo mapping | Unverified, written by Claude Code |
+| `monitoring.outcome.breach` | Seuil dépassé | Threshold breached | Unverified, written by Claude Code |
+| `monitoring.outcome.no-recent-result` | Aucun résultat récent | No recent result | Unverified, written by Claude Code |
+| `monitoring.outcome.within` | Dans le seuil | Within threshold | Unverified, written by Claude Code |
 | `nav.access-log` | Journal des accès | Access log | Unverified, written by Claude Code |
 | `nav.break-glass` | Accès d'urgence | Break-glass access | Unverified, written by Claude Code |
 | `nav.drafts` | Ébauches du recueil de règles | Rulebook drafts | Unverified, written by Claude Code |
@@ -653,6 +666,12 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `judgment.downgraded` | Le verdict proposé par le modèle ({model_verdict}) a été remplacé par « impossible à déterminer » : {reason} | The model's draft verdict ({model_verdict}) was set to unable to determine: {reason} | Unverified, written by Claude Code |
 | `judgment.drafted` | Ébauche rédigée par le modèle {model} (invite {prompt}); une personne décide. {reasoning} | Drafted by the model {model} (prompt {prompt}); a person decides. {reasoning} | Unverified, written by Claude Code |
 | `list.and` | et | and | Unverified, written by Claude Code |
+| `monitoring.breach` | Résultats de surveillance (code simple) : au-delà du seuil fixé pour ce système ou ce ministère : {measures}. | Monitoring results (plain code): above or below the threshold set for this system or department: {measures}. | Unverified, written by Claude Code |
+| `monitoring.measure` | {measure} = {value} (seuil {threshold}) | {measure} = {value} (threshold {threshold}) | Unverified, written by Claude Code |
+| `monitoring.met` | Résultats de surveillance (code simple) : chaque mesure associée respecte son seuil : {measures}. | Monitoring results (plain code): every mapped measure is within its threshold: {measures}. | Unverified, written by Claude Code |
+| `monitoring.missing` | Résultats de surveillance (code simple) : aucun résultat dans les {days} jours précédant la date de référence pour {measures}; impossible à déterminer. | Monitoring results (plain code): no result in the {days} days before the as-of date for {measures}, so this cannot be determined. | Unverified, written by Claude Code |
+| `monitoring.no-mapping` | Aucune mesure de surveillance n'est associée à ce contrôle. | No monitoring measure is mapped to this check. | Unverified, written by Claude Code |
+| `monitoring.unverified` | L'association des mesures à ce contrôle est proposée et n'est pas encore confirmée par les annotateurs. | The mapping of measures to this check is proposed and not yet confirmed by the annotators. | Unverified, written by Claude Code |
 | `reason.flagged-in-context` | un texte ressemblant à des instructions a été trouvé dans les preuves fournies au modèle (injection d'invite possible); un verdict « respecté » n'est donc pas accepté. | instruction-like text was found in the evidence given to the model (possible prompt injection), so a "met" verdict is not accepted. | Unverified, written by Claude Code |
 | `reason.flagged-support` | le seul passage qui appuie « respecté » contient un texte ressemblant à des instructions (injection d'invite possible). | the only passage supporting "met" contains instruction-like text (possible prompt injection). | Unverified, written by Claude Code |
 | `reason.invalid-verdict` | le modèle a donné un verdict hors des cinq permis. | the model gave a verdict outside the five allowed. | Unverified, written by Claude Code |
