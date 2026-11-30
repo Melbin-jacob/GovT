@@ -147,7 +147,9 @@ a decision reads only that tenant's chain.
 The policies back up the application's own checks (a forgotten filter returns nothing
 rather than another tenant's rows). They do not defend against arbitrary SQL run as the
 app role, which could change the settings. control-centre's tables (tenants, sign-in
-sessions) are platform tables and have no policy; connector-hub has no database.
+sessions) are platform tables and have no policy. connector-hub's database (Milestone 9)
+holds notification subscriptions, notifications, deliveries and their attempt log, each
+with a `tenant` column and the policy.
 
 ## Access log
 

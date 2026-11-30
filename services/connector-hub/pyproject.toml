@@ -1,7 +1,7 @@
 [project]
 name = "govhub-connector-hub"
 version = "0.1.0"
-description = "Connector hub: ServiceNow (Table API) inventory and task sync; mock ServiceNow for tests"
+description = "Connector hub: ServiceNow, MLflow and notifications (webhooks, email, Teams); mocks for tests"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "govhub-shared",
@@ -10,6 +10,9 @@ dependencies = [
     "httpx>=0.28",
     "pydantic>=2.9,<3",
     "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36,<2.1",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
 ]
 
 [project.scripts]

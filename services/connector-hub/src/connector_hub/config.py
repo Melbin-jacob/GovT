@@ -23,6 +23,17 @@ class Settings(BaseSettings):
     mlflow_mapping_path: str = Field(
         default="data/config/mlflow-mapping.toml", validation_alias="MLFLOW_MAPPING_PATH"
     )
+    # Notifications: outbox, delivery log and subscriptions (Milestone 9). Services run as
+    # the app role (row-level security); migrations as the owner.
+    database_url: str = Field(
+        default="postgresql+psycopg://govhub:govhub@localhost:5432/connector_hub",
+        validation_alias="CONNECTOR_HUB_DATABASE_URL",
+    )
+    migration_database_url: str = Field(
+        default="", validation_alias="CONNECTOR_HUB_MIGRATION_DATABASE_URL"
+    )
+    # Where people open the hub (links in notifications).
+    hub_url: str = Field(default="http://127.0.0.1:8004", validation_alias="HUB_PUBLIC_URL")
 
 
 @lru_cache

@@ -1,0 +1,21 @@
+# English text of the notifications connector-hub sends (same keys as notifications.fr.toml,
+# checked by a test). Parameters are IDs, codes and counts only: never evidence text,
+# policy wording or model output.
+[messages]
+"prefix" = "AI Governance Hub"
+"open" = "Open in the hub: {link}"
+"demo" = "SYNTHETIC demo data and fictional people."
+"findings.created.title" = "{count} new finding(s) to review"
+"findings.created.body" = "Report {report}: {count} finding(s) for {systems} wait for a reviewer's decision."
+"monitoring.breach.title" = "Monitoring breach: {system}"
+"monitoring.breach.body" = "{system}: {measures} outside the threshold set for the system. A finding for {checks} is in the review queue."
+"rollout.proposed.title" = "Staged rollout proposed: {count} finding(s) in {waves} wave(s)"
+"rollout.proposed.body" = "The review effort exceeds the group's weekly capacity. A plan in {waves} wave(s) waits for the governance lead's confirmation; due dates change only when it is confirmed."
+"finding.past-due.title" = "Past due: {count} finding(s)"
+"finding.past-due.body" = "{count} finding(s) passed their due date without a decision (oldest: {oldest}). Escalated to the governance lead."
+"closure.proposed.title" = "Closure proposed: {system} {check}"
+"closure.proposed.body" = "After the remediation evidence, the re-check of {check} for {system} came back met. A person must confirm the closure; nothing closes automatically."
+"recheck.assigned.title" = "Blind re-check assigned: {count} finding(s)"
+"recheck.assigned.body" = "{count} accepted finding(s) from week {week} were sampled for a second, blind review."
+"test.title" = "Test notification"
+"test.body" = "This subscription works."

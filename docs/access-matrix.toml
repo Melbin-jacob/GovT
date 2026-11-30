@@ -640,6 +640,86 @@ scope = "tenant"
 
 [[route]]
 service = "connector-hub"
+method = "GET"
+path = "/ready"
+gate = "public"
+scope = "public"
+note = "probe (the notification database answers)"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/events"
+gate = "require"
+services = ["assessment-engine", "control-centre-service", "review-desk", "rulebook"]
+scope = "tenant"
+note = "hub services only; parameters are IDs, codes and counts (free text refused)"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/deliver"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "retries due deliveries of every tenant (the housekeeping job)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/notifications"
+gate = "code"
+roles = ["tenant-admin", "auditor"]
+scope = "tenant"
+note = "the tenant's notifications, deliveries and every attempt (codes and destinations)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/notifications/subscriptions"
+gate = "code"
+roles = ["tenant-admin", "auditor"]
+scope = "tenant"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/subscriptions"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "allow-listed hosts and email domains only; access-logged"
+
+[[route]]
+service = "connector-hub"
+method = "DELETE"
+path = "/notifications/subscriptions/{subscription_id}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "deactivates (never deletes); access-logged"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/access-log"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's access-log records (subscription changes)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/access-log/verify"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "recomputes the tenant's access-log chain"
+
+[[route]]
+service = "connector-hub"
 method = "POST"
 path = "/mlflow/sync"
 gate = "require"
@@ -1201,3 +1281,10 @@ functions = ["assessment_engine/monitoring_api.py:get_breaches"]
 reads = "monitoring results of every tenant (governance officer, or the hub's monitoring job)"
 returns = "system IDs, check IDs and breached measure codes only; no values"
 why = "Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only."
+
+[[exception]]
+service = "connector-hub"
+functions = ["connector_hub/notify_api.py:deliver_due"]
+reads = "pending notification deliveries of every tenant"
+returns = "counts only (attempted, sent)"
+why = "The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows."

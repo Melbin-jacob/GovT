@@ -117,6 +117,15 @@ the services behind them check the user's token again), `public`.
 
 | Method | Path | Gate | Roles | Services | Scope | Notes |
 |---|---|---|---|---|---|---|
+| GET | `/ready` | public | - | - | public | probe (the notification database answers) |
+| POST | `/notifications/events` | require | - | assessment-engine, control-centre-service, review-desk, rulebook | tenant | hub services only; parameters are IDs, codes and counts (free text refused) |
+| POST | `/notifications/deliver` | require | GO | control-centre-service | platform | retries due deliveries of every tenant (the housekeeping job) |
+| GET | `/notifications` | code | TA, AU | - | tenant | the tenant's notifications, deliveries and every attempt (codes and destinations) |
+| GET | `/notifications/subscriptions` | code | TA, AU | - | tenant |  |
+| POST | `/notifications/subscriptions` | code | TA | - | tenant | allow-listed hosts and email domains only; access-logged |
+| DELETE | `/notifications/subscriptions/{subscription_id}` | code | TA | - | tenant | deactivates (never deletes); access-logged |
+| GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (subscription changes) |
+| GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
 | POST | `/mlflow/sync` | require | GO | control-centre-service | platform | pulls mapped MLflow models (versions, metrics, artifact metadata only) into monitoring results |
 | GET | `/health` | public | - | - | public | probe |
 | POST | `/inventory/sync` | require | TA | control-centre-service | platform | the sync job runs as connector-hub, all tenants |
@@ -189,3 +198,4 @@ fails if any other function widens the scope.
 | 7 | control-centre | `control_centre/cli.py:_seed` | the tenants list and every tenant's settings row | the IDs of the tenants it added, to the operator's terminal | An operator's command (no signed-in person): onboarding creates each new tenant's initial settings. |
 | 8 | control-centre | `control_centre/cli.py:_housekeeping` | break-glass grants of every tenant (and, with retention, each tenant's settings) | the IDs of the grants it expired, to the job's log | The scheduled job acts on every tenant: it records each expiry in that tenant's access log. |
 | 9 | assessment-engine | `assessment_engine/monitoring_api.py:get_breaches` | monitoring results of every tenant (governance officer, or the hub's monitoring job) | system IDs, check IDs and breached measure codes only; no values | Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only. |
+| 10 | connector-hub | `connector_hub/notify_api.py:deliver_due` | pending notification deliveries of every tenant | counts only (attempted, sent) | The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows. |

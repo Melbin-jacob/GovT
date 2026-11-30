@@ -50,6 +50,7 @@ ACTIONS: Final = frozenset({
     "assessment-results.read", "profiles.assign", "settings.change",
     "break-glass.request", "break-glass.approve", "break-glass.deny", "break-glass.revoke",
     "break-glass.expire", "retention.run", "retention.delete", "monitoring.threshold",
+    "notifications.subscribe", "notifications.unsubscribe",
 })  # fmt: skip
 
 
