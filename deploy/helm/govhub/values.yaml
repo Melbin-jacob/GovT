@@ -51,6 +51,11 @@ servicenow:
   allowInsecureHttp: false
   credentialsSecretName: govhub-servicenow   # keys: username, password
 
+mlflow:
+  trackingUrl: ""          # empty: no MLflow connector (teams upload results instead)
+  allowedHosts: ""         # joins CONNECTOR_ALLOWED_HOSTS
+  credentialsSecretName: govhub-mlflow   # key: token (optional)
+
 model:
   url: ""
   name: ""
@@ -89,6 +94,7 @@ networkPolicy:
     ports: [53]
   usersFrom: []        # who may open control-centre (router/ingress namespace); empty: anyone
   servicenow: {cidrs: [], ports: [443]}   # only connector-hub
+  mlflow: {cidrs: [], ports: [443]}       # only connector-hub
   signIn: {cidrs: [], ports: [443]}       # only control-centre
   model: {cidrs: [], ports: [443]}        # only assessment-engine
   postgres: {cidrs: []}                   # an external PostgreSQL (database clients only)
@@ -103,6 +109,7 @@ egressFirewall:
 # Demo-only pieces (values-demo.yaml turns them on; production never).
 demo:
   mockServicenow: false
+  mockMlflow: false
   fakeModel: false
   keycloak:
     enabled: false

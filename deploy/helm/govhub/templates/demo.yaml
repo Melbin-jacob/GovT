@@ -1,9 +1,12 @@
-{{- /* Demo-only pieces: the mock ServiceNow, the scripted fake model and, optionally,
+{{- /* Demo-only pieces: the mock ServiceNow, the mock MLflow, the scripted fake model and, optionally,
 Keycloak with the fictional realm. Off unless the values turn them on (values-demo.yaml).
 Production values never enable them. */ -}}
 {{- $pieces := list }}
 {{- if .Values.demo.mockServicenow }}
 {{- $pieces = append $pieces (dict "name" "mock-servicenow" "image" "connector-hub" "args" (list "connector-hub" "mock-servicenow" "--host" "0.0.0.0" "--port" "8000") "ready" "/__mock/health" "env" (dict)) }}
+{{- end }}
+{{- if .Values.demo.mockMlflow }}
+{{- $pieces = append $pieces (dict "name" "mock-mlflow" "image" "connector-hub" "args" (list "connector-hub" "mock-mlflow" "--host" "0.0.0.0" "--port" "8000") "ready" "/health" "env" (dict)) }}
 {{- end }}
 {{- if .Values.demo.fakeModel }}
 {{- $pieces = append $pieces (dict "name" "fake-model" "image" "assessment-engine" "args" (list "assessment-engine" "fake-model" "--host" "0.0.0.0" "--port" "8000") "ready" "/health" "env" (dict "FAKE_MODEL_RECORDINGS" "/app/data/accuracy/synthetic-demo/recordings")) }}

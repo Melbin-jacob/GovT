@@ -640,6 +640,16 @@ scope = "tenant"
 
 [[route]]
 service = "connector-hub"
+method = "POST"
+path = "/mlflow/sync"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "pulls mapped MLflow models (versions, metrics, artifact metadata only) into monitoring results"
+
+[[route]]
+service = "connector-hub"
 method = "GET"
 path = "/health"
 gate = "public"

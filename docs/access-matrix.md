@@ -117,6 +117,7 @@ the services behind them check the user's token again), `public`.
 
 | Method | Path | Gate | Roles | Services | Scope | Notes |
 |---|---|---|---|---|---|---|
+| POST | `/mlflow/sync` | require | GO | control-centre-service | platform | pulls mapped MLflow models (versions, metrics, artifact metadata only) into monitoring results |
 | GET | `/health` | public | - | - | public | probe |
 | POST | `/inventory/sync` | require | TA | control-centre-service | platform | the sync job runs as connector-hub, all tenants |
 | POST | `/tasks/sync-impact-report` | require | GO | control-centre-service, review-desk | shared |  |

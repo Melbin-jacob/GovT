@@ -29,8 +29,8 @@ threshold = 0.90
 
 [measures.accuracy-drop]
 kind = "accuracy"
-en = "Drop in accuracy from the approved baseline"
-fr = "Baisse de l'exactitude par rapport à la référence approuvée"
+en = "Accuracy compared with the approved baseline (breach when it drops by more than the threshold)"
+fr = "Exactitude comparée à la référence approuvée (dépassement lorsqu'elle baisse de plus que le seuil)"
 unit = "ratio"
 direction = "max-drop"
 threshold = 0.05

@@ -65,6 +65,20 @@ services:
       timeout: 3s
       retries: 20
 
+  # Mock MLflow tracking server: synthetic models of the fictional inventory (demo, CI only).
+  mock-mlflow:
+    build:
+      context: .
+      dockerfile: services/connector-hub/Dockerfile
+    command: ["connector-hub", "mock-mlflow", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8006:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   connector-hub:
     build:
       context: .
@@ -77,9 +91,12 @@ services:
       SERVICENOW_INSTANCE_URL: http://mock-servicenow:8000
       SERVICENOW_USERNAME: govhub.integration
       SERVICENOW_PASSWORD: mock-only-password  # mock instance only
-      CONNECTOR_ALLOWED_HOSTS: mock-servicenow
-      CONNECTOR_ALLOW_INSECURE_HTTP: "1"  # the mock speaks plain HTTP; never for a real instance
+      CONNECTOR_ALLOWED_HOSTS: mock-servicenow,mock-mlflow
+      CONNECTOR_ALLOW_INSECURE_HTTP: "1"  # the mocks speak plain HTTP; never for a real instance
       RULEBOOK_URL: http://rulebook:8000
+      ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
+      MLFLOW_TRACKING_URL: http://mock-mlflow:8000
+      MLFLOW_TOKEN: demo-mlflow-token-not-a-secret  # the mock's fixed, fictional token
     volumes:
       - keys:/keys:ro
     ports:
@@ -88,6 +105,8 @@ services:
       keys:
         condition: service_completed_successfully
       mock-servicenow:
+        condition: service_healthy
+      mock-mlflow:
         condition: service_healthy
       rulebook:
         condition: service_healthy

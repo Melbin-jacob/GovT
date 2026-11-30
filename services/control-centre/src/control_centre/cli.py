@@ -64,11 +64,19 @@ def _monitoring_sweep() -> dict[str, object]:
     if key is None:
         return {"skipped": "no service key (GOVHUB_SIGNING_KEY_FILE)"}
     identity = identity_for(JOB, key)
+    hub = Backends.for_user(settings, identity)
+    out: dict[str, object] = {}
+    try:  # fresh MLflow results first (503: MLflow not configured; teams upload instead)
+        out["mlflow"] = hub.connector.post("/mlflow/sync", {})
+    except BackendError as exc:
+        out["mlflow"] = {"not_synced": exc.status}
+    except httpx.HTTPError as exc:
+        out["mlflow"] = {"failed": exc.__class__.__name__}
     try:
-        hub = Backends.for_user(settings, identity)
-        return monitoring_sweep.sweep(hub, datetime.now(UTC).date())
+        out["sweep"] = monitoring_sweep.sweep(hub, datetime.now(UTC).date())
     except (BackendError, httpx.HTTPError, KeyError) as exc:
-        return {"failed": exc.__class__.__name__}
+        out["sweep"] = {"failed": exc.__class__.__name__}
+    return out
 
 
 def main(argv: Sequence[str] | None = None) -> int:

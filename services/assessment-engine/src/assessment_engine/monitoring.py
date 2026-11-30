@@ -275,9 +275,12 @@ def record(
     source: str,
     who: str,
     now: datetime | None = None,
-) -> list[MonitoringResult]:
+) -> tuple[list[MonitoringResult], list[str]]:
+    """Judge and store each value; one the system already holds (same measure, time,
+    source and value: a re-run of a sync) is skipped and returned as a duplicate."""
     now = now or datetime.now(UTC)
     rows = []
+    duplicates: list[str] = []
     for i, entry in enumerate(entries):
         where = f"result {i + 1}"
         measure = str(entry.get("measure", ""))
@@ -291,6 +294,10 @@ def record(
         observed_at = observed if isinstance(observed, datetime) else _parse_time(observed, where)
         if observed_at > now + timedelta(days=1):
             raise MeasurementError(f"{where}: observed_at is in the future")
+        source_of = str(entry.get("source") or source)[:255]
+        if _already_recorded(session, system_id, measure, observed_at, source_of, value):
+            duplicates.append(measure)
+            continue
         threshold = threshold_in_force(session, config, tenant, system_id, measure)
         rows.append(
             MonitoringResult(
@@ -300,7 +307,7 @@ def record(
                 measure=measure,
                 value=value,
                 observed_at=observed_at,
-                source=str(entry.get("source") or source)[:255],
+                source=source_of,
                 model_version=(
                     str(entry["model_version"])[:100] if entry.get("model_version") else None
                 ),
@@ -312,7 +319,22 @@ def record(
         )
     session.add_all(rows)
     session.flush()
-    return rows
+    return rows, duplicates
+
+
+def _already_recorded(
+    session: Session, system_id: str, measure: str, observed_at: datetime, source: str,
+    value: float,
+) -> bool:  # fmt: skip
+    """The same value from the same source for the same time (a re-run of a sync)."""
+    found = session.scalar(
+        select(func.count()).select_from(MonitoringResult).where(
+            MonitoringResult.system_id == system_id, MonitoringResult.measure == measure,
+            MonitoringResult.observed_at == observed_at, MonitoringResult.source == source,
+            MonitoringResult.value == value,
+        )
+    )  # fmt: skip
+    return bool(found)
 
 
 def _parse_time(value: Any, where: str) -> datetime:

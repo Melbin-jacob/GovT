@@ -18,6 +18,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     mock.add_argument("--host", default="127.0.0.1")
     mock.add_argument("--port", type=int, default=8003)
     mock.add_argument("--seed", default="data/demo/servicenow/seed.json")
+    mock_ml = sub.add_parser(
+        "mock-mlflow", help="Run the mock MLflow server (tests, CI, demo only)"
+    )
+    mock_ml.add_argument("--host", default="127.0.0.1")
+    mock_ml.add_argument("--port", type=int, default=8006)
+    mock_ml.add_argument("--seed", default="data/demo/mlflow/seed.json")
     sync = sub.add_parser(
         "sync-inventory",
         help="Pull AI systems from ServiceNow, push them to the rulebook, sync data-gap tasks",
@@ -57,6 +63,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         response = TestClient(app).post("/inventory/sync", params={"dry_run": args.dry_run})
         print(json.dumps(response.json(), indent=2, ensure_ascii=False))
         return 0 if response.status_code == 200 else 1
+    if args.command == "mock-mlflow":
+        import uvicorn
+
+        from connector_hub.mock_mlflow import create_app as create_mlflow
+
+        uvicorn.run(create_mlflow(args.seed), host=args.host, port=args.port)
+        return 0
     if args.command == "mock-servicenow":
         import uvicorn
 

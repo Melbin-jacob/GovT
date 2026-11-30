@@ -94,12 +94,18 @@ spec:
             {{- end }}
             {{- if eq $name "connector-hub" }}
             - {name: SERVICENOW_INSTANCE_URL, value: {{ $.Values.servicenow.instanceUrl | quote }}}
-            - {name: CONNECTOR_ALLOWED_HOSTS, value: {{ $.Values.servicenow.allowedHosts | quote }}}
+            - {name: CONNECTOR_ALLOWED_HOSTS, value: {{ compact (list $.Values.servicenow.allowedHosts $.Values.mlflow.allowedHosts) | join "," | quote }}}
             - {name: CONNECTOR_ALLOW_INSECURE_HTTP, value: {{ ternary "1" "0" $.Values.servicenow.allowInsecureHttp | quote }}}
             - name: SERVICENOW_USERNAME
               valueFrom: {secretKeyRef: {name: {{ $.Values.servicenow.credentialsSecretName }}, key: username}}
             - name: SERVICENOW_PASSWORD
               valueFrom: {secretKeyRef: {name: {{ $.Values.servicenow.credentialsSecretName }}, key: password}}
+            - {name: ASSESSMENT_ENGINE_URL, value: "http://assessment-engine:8000"}
+            {{- with $.Values.mlflow.trackingUrl }}
+            - {name: MLFLOW_TRACKING_URL, value: {{ . | quote }}}
+            - name: MLFLOW_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ $.Values.mlflow.credentialsSecretName }}, key: token, optional: true}}
+            {{- end }}
             {{- end }}
             {{- if eq $name "assessment-engine" }}
             - {name: MODEL_GATEWAY_URL, value: {{ $.Values.model.url | quote }}}

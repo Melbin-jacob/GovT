@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     mapping_path: str = Field(
         default="data/config/servicenow-mapping.toml", validation_alias="SERVICENOW_MAPPING_PATH"
     )
+    # Internal URL of the assessment engine (monitoring results from MLflow go there).
+    assessment_engine_url: str = Field(
+        default="http://localhost:8005", validation_alias="ASSESSMENT_ENGINE_URL"
+    )
+    mlflow_mapping_path: str = Field(
+        default="data/config/mlflow-mapping.toml", validation_alias="MLFLOW_MAPPING_PATH"
+    )
 
 
 @lru_cache

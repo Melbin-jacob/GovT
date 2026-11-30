@@ -1,5 +1,6 @@
 """The rendered NetworkPolicies, evaluated: who may open a connection to whom. The result
-must be exactly the network rules of CLAUDE.md (only connector-hub reaches ServiceNow,
+must be exactly the network rules of CLAUDE.md (only connector-hub reaches ServiceNow and
+MLflow,
 only control-centre the sign-in provider, only assessment-engine the model server; calls
 between services only where the code makes them; everything else denied). CI's kind job
 then checks that a real cluster enforces them."""
@@ -24,6 +25,8 @@ CALLS = {  # what the code calls (CLAUDE.md, docs/identity.md)
     # The monitoring sweep (breaches -> report -> tasks -> findings), Milestone 9.
     ("housekeeping", "rulebook"), ("housekeeping", "review-desk"),
     ("housekeeping", "connector-hub"),
+    # MLflow results go to the assessment engine (Milestone 9).
+    ("connector-hub", "assessment-engine"),
 }  # fmt: skip
 
 
@@ -100,7 +103,7 @@ def test_calls_between_services_are_exactly_what_the_code_makes() -> None:
 @pytest.mark.parametrize(
     ("target", "port", "only"),
     [("mock-servicenow", 8000, "connector-hub"), ("fake-model", 8000, "assessment-engine"),
-     ("keycloak", 8080, "control-centre")],
+     ("keycloak", 8080, "control-centre"), ("mock-mlflow", 8000, "connector-hub")],
 )  # fmt: skip
 def test_each_external_stand_in_has_exactly_one_client(target: str, port: int, only: str) -> None:
     policies, pods = _setup("values-demo.yaml", sets=("demo.keycloak.enabled=true",))
@@ -112,6 +115,7 @@ def test_each_external_stand_in_has_exactly_one_client(target: str, port: int, o
 @pytest.mark.parametrize(
     ("address", "port", "only"),
     [("203.0.113.10", 443, {"connector-hub"}),      # ServiceNow (documentation range)
+     ("192.0.2.20", 443, {"connector-hub"}),        # MLflow (documentation range)
      ("198.51.100.5", 443, {"control-centre"}),     # the sign-in provider
      ("10.20.4.4", 8000, {"assessment-engine"}),    # the model server
      ("8.8.8.8", 443, set()),                       # anything else on the internet

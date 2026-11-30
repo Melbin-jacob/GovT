@@ -12,13 +12,16 @@ OpenShift, templates/egressfirewall.yaml can) or, in the demo, the in-cluster st
   "control-centre" (list "rulebook" "review-desk" "connector-hub" "assessment-engine")
   "review-desk" (list "assessment-engine" "connector-hub")
   "assessment-engine" (list "rulebook" "review-desk")
-  "connector-hub" (list "rulebook")
+  "connector-hub" (list "rulebook" "assessment-engine")
   "rulebook" (list)
   "housekeeping" (list "assessment-engine" "rulebook" "review-desk" "connector-hub") }}
+{{- /* External destinations: each pod's list of {spec (cidrs, ports), demoPod}. */ -}}
 {{- $external := dict
-  "connector-hub" (dict "spec" $np.servicenow "demoPod" (ternary "mock-servicenow" "" .Values.demo.mockServicenow))
-  "control-centre" (dict "spec" $np.signIn "demoPod" (ternary "keycloak" "" .Values.demo.keycloak.enabled))
-  "assessment-engine" (dict "spec" $np.model "demoPod" (ternary "fake-model" "" .Values.demo.fakeModel)) }}
+  "connector-hub" (list
+    (dict "spec" $np.servicenow "demoPod" (ternary "mock-servicenow" "" .Values.demo.mockServicenow))
+    (dict "spec" $np.mlflow "demoPod" (ternary "mock-mlflow" "" .Values.demo.mockMlflow)))
+  "control-centre" (list (dict "spec" $np.signIn "demoPod" (ternary "keycloak" "" .Values.demo.keycloak.enabled)))
+  "assessment-engine" (list (dict "spec" $np.model "demoPod" (ternary "fake-model" "" .Values.demo.fakeModel))) }}
 {{- $selector := dict "app.kubernetes.io/part-of" "govhub" }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -85,8 +88,9 @@ spec:
       ports: [{protocol: TCP, port: 8000}]
     {{- end }}
   {{- end }}
-  {{- $ext := get $external $name }}
-  {{- if not (or $callees (and $ext (or $ext.spec.cidrs $ext.demoPod))) }}
+  {{- $exts := list }}
+  {{- range (get $external $name | default list) }}{{ if or .spec.cidrs .demoPod }}{{ $exts = append $exts . }}{{ end }}{{ end }}
+  {{- if not (or $callees $exts) }}
   egress: []
   {{- else }}
   egress:
@@ -97,8 +101,7 @@ spec:
         {{- end }}
       ports: [{protocol: TCP, port: 8000}]
     {{- end }}
-    {{- with get $external $name }}
-    {{- if or .spec.cidrs .demoPod }}
+    {{- range $exts }}
     - to:
         {{- range .spec.cidrs }}
         - ipBlock: {cidr: {{ . }}}
@@ -113,7 +116,6 @@ spec:
         {{- if .demoPod }}
         - {protocol: TCP, port: {{ ternary 8080 8000 (eq .demoPod "keycloak") }}}
         {{- end }}
-    {{- end }}
     {{- end }}
   {{- end }}
 {{- end }}
@@ -169,7 +171,7 @@ spec:
     - to:
         - podSelector: {matchLabels: {app.kubernetes.io/name: postgres}}
       ports: [{protocol: TCP, port: 5432}]
-{{- range $demo, $caller := dict "mock-servicenow" "connector-hub" "fake-model" "assessment-engine" "keycloak" "control-centre" }}
+{{- range $demo, $caller := dict "mock-servicenow" "connector-hub" "mock-mlflow" "connector-hub" "fake-model" "assessment-engine" "keycloak" "control-centre" }}
 ---
 # Demo stand-in {{ $demo }}: reached only by {{ $caller }}{{ if eq $demo "keycloak" }} and people's browsers{{ end }}; it calls nothing.
 apiVersion: networking.k8s.io/v1

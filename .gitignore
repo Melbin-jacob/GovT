@@ -13,6 +13,7 @@ build/
 .env.*
 !.env.example
 !.env.servicenow.example
+!.env.mlflow.example
 .DS_Store
 .idea/
 .vscode/

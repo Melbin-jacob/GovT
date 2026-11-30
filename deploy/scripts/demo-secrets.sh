@@ -29,6 +29,8 @@ if ! kubectl "${ns[@]}" get secret govhub-db >/dev/null 2>&1; then
 fi
 secret govhub-servicenow --from-literal=username=govhub.integration \
   --from-literal=password=mock-only-password
+# The mock MLflow's fixed, fictional token (data/demo/mlflow/seed.json); not a secret.
+secret govhub-mlflow --from-literal=token=demo-mlflow-token-not-a-secret
 secret govhub-evidence --from-literal=key="$(python3 -c 'import base64, os; print(base64.b64encode(os.urandom(32)).decode())')"
 secret govhub-oidc --from-literal=client-secret=dev-only-fictional-client-secret
 echo "Secrets ready (keys in $keys)"

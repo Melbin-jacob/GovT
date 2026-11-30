@@ -272,7 +272,7 @@ def _record(
     source: str,
 ) -> dict[str, Any]:
     try:
-        rows = monitoring.record(
+        rows, duplicates = monitoring.record(
             session,
             config,
             tenant=tenant,
@@ -287,6 +287,7 @@ def _record(
     return {
         "system_id": system_id,
         "recorded": len(rows),
+        "duplicates": len(duplicates),
         "breaches": sum(r.outcome == "breach" for r in rows),
         "results": [monitoring.result_view(r) for r in rows],
     }
