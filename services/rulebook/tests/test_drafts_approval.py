@@ -108,13 +108,13 @@ def test_roles_needs_human_and_language_agreement(client: TestClient) -> None:
 def test_source_date_default_and_guard(client: TestClient) -> None:
     batch = drafted_batch(client)
     bounds = client.get(f"/drafts/batches/{batch['id']}/publish-defaults").json()
-    assert bounds["previous"] == "2026-11-28T00:00:00Z"
+    assert bounds["previous"] == "2026-11-30T00:00:00Z"
     # The later of the 2025-01-01 effective date and the previous SOURCE_DATE + 1 day.
-    assert bounds["default"] == "2026-11-29T00:00:00Z" and bounds["version"] == "1.1.0"
+    assert bounds["default"] == "2026-12-01T00:00:00Z" and bounds["version"] == "1.1.0"
     approve_all(client, batch)
     early = client.post(
         f"/drafts/batches/{batch['id']}/publish",
-        json={"source_date": "2026-11-28T00:00:00Z"},
+        json={"source_date": "2026-11-30T00:00:00Z"},
         headers=OFFICER,
     )
     assert early.status_code == 422 and early.json()["detail"]["code"] == "source-date"
@@ -130,7 +130,7 @@ def test_publish_builds_version_1_1_0(client: TestClient, checkpoint_file: Path)
     out = resp.json()
     assert (out["version"], out["source_date"], out["checkpoint"]) == (
         "1.1.0",
-        "2026-11-29T00:00:00Z",
+        "2026-12-01T00:00:00Z",
         "written",
     )
     for lang in ("en", "fr"):
@@ -158,11 +158,11 @@ def test_publish_builds_version_1_1_0(client: TestClient, checkpoint_file: Path)
         client.get("/catalogs/example-widgets/versions/1.1.0").json()
     ).replace("firmware", "Firmware")
     log = client.get("/drafts/log/verify").json()
-    assert log["ok"] and log["records"] == 1 + 2 * 6 + 10 + 1
+    assert log["ok"] and log["records"] == 1 + 2 * 6 + 13 + 1  # 13 items: 3 more references (M9)
     lines = checkpoint_file.read_text("utf-8").splitlines()
     assert json.loads(lines[-1])["seq"] == log["head_seq"]
     change_set = client.get(f"/drafts/batches/{batch['id']}/change-set").json()
-    assert change_set["new_version"] == "1.1.0" and len(change_set["changes"]) == 10
+    assert change_set["new_version"] == "1.1.0" and len(change_set["changes"]) == 13
     again = client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER)
     assert again.json()["detail"]["code"] == "batch-closed"
 

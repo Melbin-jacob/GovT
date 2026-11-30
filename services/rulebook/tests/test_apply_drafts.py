@@ -50,7 +50,7 @@ def test_csv_with_the_change_set_equals_the_stored_version(
         ).json()
         assert result.catalogs[lang] == stored, lang
     settings = (csv_path.parent / "example-widgets.settings.toml").read_text("utf-8")
-    assert 'SOURCE_DATE = "2026-11-29T00:00:00Z"' in settings
+    assert 'SOURCE_DATE = "2026-12-01T00:00:00Z"' in settings
     assert 'SOURCE_VERSION = "2025-01-01"' in settings and "APPROVAL_LOG_HEAD" in settings
     text = csv_path.read_text("utf-8")
     assert '"WID-C001","6.2.1"' in text and '"withdrawn"' in text

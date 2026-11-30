@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-699 strings: 3 provided by the project owner, 696 unverified.
+700 strings: 3 provided by the project owner, 697 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -124,6 +124,7 @@ strings before any use outside the demo.
 | `breakglass.title` | 8. Accès d'urgence | 8. Break-glass access | Unverified, written by Claude Code |
 | `breakglass.until` | Jusqu'au {when} UTC | Until {when} UTC | Unverified, written by Claude Code |
 | `check-type.judgment` | Jugement | Judgment | Unverified, written by Claude Code |
+| `check-type.monitoring` | Résultats de surveillance | Monitoring results | Unverified, written by Claude Code |
 | `check-type.rule-based` | Fondé sur des règles | Rule-based | Unverified, written by Claude Code |
 | `choose.heading` | Choisissez votre langue | Choose your language | Unverified, written by Claude Code |
 | `choose.intro` | Prototype pour examiner des systèmes d'IA au regard des règles de gouvernance. Un modèle ne fait que rédiger une ébauche; une personne décide. | Prototype for reviewing AI systems against governance rules. A model only drafts; a person decides. | Unverified, written by Claude Code |

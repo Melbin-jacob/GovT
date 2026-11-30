@@ -395,6 +395,7 @@
 "obligation.restriction" = "restriction"
 "check-type.rule-based" = "Rule-based"
 "check-type.judgment" = "Judgment"
+"check-type.monitoring" = "Monitoring results"
 "drafts.decided.approved" = "Approved by {who}"
 "drafts.decided.rejected" = "Rejected by {who}"
 "drafts.log_record" = "approval log record {seq}"

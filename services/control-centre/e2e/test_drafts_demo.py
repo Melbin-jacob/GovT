@@ -87,7 +87,7 @@ def test_policy_change_to_new_catalog_version(rec: Recorder) -> None:
     expect(page.locator("#notice")).to_contain_text("the model's drafts have arrived")
     batch_url = page.url.split("?")[0]
     batch_id = batch_url.rsplit("/", 1)[1]
-    expect(page.locator("section.draft-item")).to_have_count(10)
+    expect(page.locator("section.draft-item")).to_have_count(13)
     expect(item(page, "WID-6.1.2")).to_contain_text("Obligation differs from the clause")
     expect(item(page, "WID-6.3.1")).to_contain_text("The model proposes no change of wording.")
     rec.capture("drafts-batch-en")

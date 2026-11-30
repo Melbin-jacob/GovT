@@ -115,7 +115,7 @@ def test_empty_links_are_not_an_error(tmp_path: Path) -> None:
     for check in ("WID-6.1.1", "WID-6.1.2"):
         _edit_links(csv_path, check, "")
     result = import_golden(csv_path, tmp_path / "out", write=False)
-    assert "7/9 controls linked" in format_summary(result)
+    assert "10/12 controls linked" in format_summary(result)
     assert "no links yet (2): WID-6.1.1, WID-6.1.2" in format_summary(result)
 
 
@@ -156,7 +156,7 @@ def test_suggest_cli(tmp_path: Path) -> None:
     args = ["suggest-source-clauses", str(WIDGETS), "--source", str(source), "--out", str(out)]
     assert main([*args, "--top", "2", "--with-text"]) == 0
     rows = list(csv.DictReader(io.StringIO(out.read_text(encoding="utf-8"))))
-    assert len(rows) == 18
+    assert len(rows) == 24
     assert rows[0]["Suggested clause"] == "6.1.1"
     assert rows[0]["Clause text (excerpt)"].startswith("Each department must register")
     golden_before = WIDGETS.read_bytes()

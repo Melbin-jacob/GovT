@@ -74,6 +74,8 @@ def assess_control(
     if info.check_type.startswith("rule-based"):
         outcome = rules.assess_rule(ruleset, control_id, facts, as_of)
         return "rule", outcome.verdict, outcome.confidence, "both", outcome.as_dict()
+    if info.check_type == "monitoring":  # plain code from monitoring results, never a model
+        return "monitoring", "unable-to-determine", None, "both", {"reason": "no-monitoring"}
     query = retrieval_query(controls, control_id)
     retrieved = evidence.retrieve(session, system_id, query, config.passages)
     lang = evidence_language(retrieved)

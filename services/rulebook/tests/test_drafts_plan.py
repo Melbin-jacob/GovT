@@ -23,7 +23,10 @@ def test_plan_covers_every_kind_of_change(client: TestClient) -> None:
         and "split" in edits["WID-6.3.1"]["flags"]
     )
     refs = {i["target_control"]: i["new_clauses"] for i in kinds["reference"]}
-    assert refs == {"WID-6.2.2": ["6.3.2"], "WID-6.2.3": ["6.3.3"], "WID-6.4.1": ["6.5.1"]}
+    assert refs == {
+        "WID-6.2.2": ["6.3.2"], "WID-6.2.3": ["6.3.3"], "WID-6.4.1": ["6.5.1"],
+        "WID-6.5.1": ["6.6.1"], "WID-6.5.2": ["6.6.2"], "WID-6.5.3": ["6.6.3"],
+    }  # fmt: skip
     assert [i["target_control"] for i in kinds["retire"]] == ["WID-6.3.2"]
     new = kinds["new"]
     assert [(i["proposed_id"], i["new_clauses"], i["group"]) for i in new] == [

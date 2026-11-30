@@ -31,7 +31,10 @@
      "6.3.1": "Operators must log every calibration and must retain the log for two years.",
      "6.3.2": "The widget register may be published on the department's website.",
      "6.4.1": "Clients are informed when a widget is used to process their request.",
-     "6.4.2": "Departments report annually on the number of widgets in service."
+     "6.4.2": "Departments report annually on the number of widgets in service.",
+     "6.5.1": "Departments must measure the accuracy and consistency of widget outputs at least every 30 days and compare them with thresholds they set.",
+     "6.5.2": "Departments must verify that widget input data are complete and that widget outputs do not differ unfairly between groups of clients.",
+     "6.5.3": "Departments must record harmful widget outputs and keep their rate below a threshold they set."
     },
     "new": {
      "6.1.2": "The register must record the owner, the location, the model and the firmware version of each widget.",
@@ -43,7 +46,10 @@
      "6.4.1": "Operators must log every calibration.",
      "6.4.2": "Operators must retain the calibration log for two years.",
      "6.5.1": "Clients are informed when a widget is used to process their request.",
-     "6.5.2": "Departments report annually on the number of widgets in service. The report covers the fiscal year."
+     "6.5.2": "Departments report annually on the number of widgets in service. The report covers the fiscal year.",
+     "6.6.1": "Departments must measure the accuracy and consistency of widget outputs at least every 30 days and compare them with thresholds they set.",
+     "6.6.2": "Departments must verify that widget input data are complete and that widget outputs do not differ unfairly between groups of clients.",
+     "6.6.3": "Departments must record harmful widget outputs and keep their rate below a threshold they set."
     }
    },
    "fr": {
@@ -55,7 +61,10 @@
      "6.3.1": "Les opérateurs doivent consigner chaque étalonnage et doivent conserver le journal pendant deux ans.",
      "6.3.2": "Le registre des widgets peut être publié sur le site Web du ministère.",
      "6.4.1": "Les clients sont informés lorsqu'un widget sert à traiter leur demande.",
-     "6.4.2": "Les ministères font rapport chaque année sur le nombre de widgets en service."
+     "6.4.2": "Les ministères font rapport chaque année sur le nombre de widgets en service.",
+     "6.5.1": "Les ministères doivent mesurer l'exactitude et la constance des résultats des widgets au moins tous les 30 jours et les comparer aux seuils qu'ils fixent.",
+     "6.5.2": "Les ministères doivent vérifier que les données d'entrée des widgets sont complètes et que les résultats des widgets ne diffèrent pas injustement d'un groupe de clients à l'autre.",
+     "6.5.3": "Les ministères doivent consigner les résultats préjudiciables des widgets et maintenir leur taux sous un seuil qu'ils fixent."
     },
     "new": {
      "6.1.2": "Le registre doit consigner le propriétaire, l’emplacement, le modèle et la version du micrologiciel de chaque widget.",
@@ -67,7 +76,10 @@
      "6.4.1": "Les opérateurs doivent consigner chaque étalonnage.",
      "6.4.2": "Les opérateurs doivent conserver le journal d’étalonnage pendant deux ans.",
      "6.5.1": "Les clients sont informés lorsqu’un widget sert à traiter leur demande.",
-     "6.5.2": "Les ministères font rapport chaque année sur le nombre de widgets en service. Le rapport porte sur l’exercice financier."
+     "6.5.2": "Les ministères font rapport chaque année sur le nombre de widgets en service. Le rapport porte sur l’exercice financier.",
+     "6.6.1": "Les ministères doivent mesurer l'exactitude et la constance des résultats des widgets au moins tous les 30 jours et les comparer aux seuils qu'ils fixent.",
+     "6.6.2": "Les ministères doivent vérifier que les données d'entrée des widgets sont complètes et que les résultats des widgets ne diffèrent pas injustement d'un groupe de clients à l'autre.",
+     "6.6.3": "Les ministères doivent consigner les résultats préjudiciables des widgets et maintenir leur taux sous un seuil qu'ils fixent."
     }
    }
   }
@@ -214,6 +226,78 @@
     "label": "6.4.2",
     "source_clauses": [
      "6.4.2"
+    ]
+   }
+  },
+  "WID-6.5.1": {
+   "en": {
+    "statement": "Widget output accuracy and consistency are measured at least every 30 days against thresholds the department sets.",
+    "guidance": "Widgets in service",
+    "objective": "Monitoring results for accuracy and consistency within the last 30 days",
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.1",
+    "source_clauses": [
+     "6.5.1"
+    ]
+   },
+   "fr": {
+    "statement": "L'exactitude et la constance des résultats des widgets sont mesurées au moins tous les 30 jours par rapport aux seuils fixés par le ministère.",
+    "guidance": null,
+    "objective": null,
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.1",
+    "source_clauses": [
+     "6.5.1"
+    ]
+   }
+  },
+  "WID-6.5.2": {
+   "en": {
+    "statement": "Widget input data are complete and widget outputs do not differ unfairly between groups of clients.",
+    "guidance": "Widgets in service",
+    "objective": "Monitoring results for data completeness, input drift and the fairness gap",
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.2",
+    "source_clauses": [
+     "6.5.2"
+    ]
+   },
+   "fr": {
+    "statement": "Les données d'entrée des widgets sont complètes et les résultats ne diffèrent pas injustement d'un groupe de clients à l'autre.",
+    "guidance": null,
+    "objective": null,
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.2",
+    "source_clauses": [
+     "6.5.2"
+    ]
+   }
+  },
+  "WID-6.5.3": {
+   "en": {
+    "statement": "Harmful widget outputs are recorded and their rate stays below a threshold the department sets.",
+    "guidance": "Widgets in service",
+    "objective": "Monitoring results for the harmful-output rate",
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.3",
+    "source_clauses": [
+     "6.5.3"
+    ]
+   },
+   "fr": {
+    "statement": "Les résultats préjudiciables des widgets sont consignés et leur taux demeure sous un seuil fixé par le ministère.",
+    "guidance": null,
+    "objective": null,
+    "check_type": "monitoring",
+    "obligation": "must",
+    "label": "6.5.3",
+    "source_clauses": [
+     "6.5.3"
     ]
    }
   },
@@ -419,6 +503,81 @@
   {
    "id": "item-07",
    "seq": 7,
+   "kind": "reference",
+   "old_clauses": [
+    "6.5.1"
+   ],
+   "new_clauses": [
+    "6.6.1"
+   ],
+   "target_control": "WID-6.5.1",
+   "proposed_id": null,
+   "group": null,
+   "flags": [
+    "renumbered"
+   ],
+   "drafts": {
+    "en": {
+     "status": "pending"
+    },
+    "fr": {
+     "status": "pending"
+    }
+   }
+  },
+  {
+   "id": "item-08",
+   "seq": 8,
+   "kind": "reference",
+   "old_clauses": [
+    "6.5.2"
+   ],
+   "new_clauses": [
+    "6.6.2"
+   ],
+   "target_control": "WID-6.5.2",
+   "proposed_id": null,
+   "group": null,
+   "flags": [
+    "renumbered"
+   ],
+   "drafts": {
+    "en": {
+     "status": "pending"
+    },
+    "fr": {
+     "status": "pending"
+    }
+   }
+  },
+  {
+   "id": "item-09",
+   "seq": 9,
+   "kind": "reference",
+   "old_clauses": [
+    "6.5.3"
+   ],
+   "new_clauses": [
+    "6.6.3"
+   ],
+   "target_control": "WID-6.5.3",
+   "proposed_id": null,
+   "group": null,
+   "flags": [
+    "renumbered"
+   ],
+   "drafts": {
+    "en": {
+     "status": "pending"
+    },
+    "fr": {
+     "status": "pending"
+    }
+   }
+  },
+  {
+   "id": "item-10",
+   "seq": 10,
    "kind": "edit",
    "old_clauses": [
     "6.3.1"
@@ -443,8 +602,8 @@
    }
   },
   {
-   "id": "item-08",
-   "seq": 8,
+   "id": "item-11",
+   "seq": 11,
    "kind": "retire",
    "old_clauses": [
     "6.3.2"
@@ -466,8 +625,8 @@
    }
   },
   {
-   "id": "item-09",
-   "seq": 9,
+   "id": "item-12",
+   "seq": 12,
    "kind": "new",
    "old_clauses": [],
    "new_clauses": [
@@ -489,8 +648,8 @@
    }
   },
   {
-   "id": "item-10",
-   "seq": 10,
+   "id": "item-13",
+   "seq": 13,
    "kind": "new",
    "old_clauses": [],
    "new_clauses": [
