@@ -95,7 +95,9 @@ assert checks["DADM-6.3.2-B"]["mapping_status"] == "proposed-unverified"
 sweep, second = load("sweep.json")["sweep"], load("sweep-again.json")["sweep"]
 created = sum(r.get("findings_created", 0) for r in sweep["reports"])
 assert created > 0 and sweep["breaches"] > 0, sweep
-assert second["reports"] == [] and second["already_open"] == sweep["breaches"], second
+created_again = sum(r.get("findings_created", 0) for r in second["reports"])
+# Breaches of systems outside a check's profile make no finding (and come back each time).
+assert created_again == 0 and second["already_open"] > 0, second
 queue = load("queue.json")["findings"]
 breach = [f for f in queue if any(r.get("code") == "monitoring-breach" for r in f["reasons"])]
 assert breach and all(f["verdict"] in ("not-met", "unable-to-determine") for f in breach)
@@ -103,7 +105,8 @@ assert any(f["verdict"] == "not-met" and f["confidence"] == 1.0 for f in breach)
 print(f"MLflow: {recorded} results recorded from {len(sync['models'])} models; "
       f"a second pull skipped {dupes} duplicates")
 print(f"Sweep as of 2026-12-01: {sweep['breaches']} breaches -> {created} findings "
-      f"({len(breach)} in the queue); a second sweep created none")
+      f"({len(breach)} in the queue); a second sweep created none "
+      f"({second['already_open']} already open)")
 for f in sorted(breach, key=lambda f: (f["system_id"], f["control_id"])):
     print(f"  {f['system_id']} {f['control_id']}: {f['verdict']}")
 PY
