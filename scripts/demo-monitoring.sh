@@ -7,8 +7,8 @@
 #
 #   scripts/demo-monitoring.sh [OUT_DIR]
 #
-# Compose by default (the sweep runs in the housekeeping container, with control-centre's
-# service key); with GOVHUB_KEYS_DIR set (e.g. kind with port-forwards) it runs locally.
+# Compose by default (the sweep runs in control-centre's container with the dev service
+# key); with GOVHUB_KEYS_DIR set (e.g. kind with port-forwards) it runs locally.
 set -euo pipefail
 
 ENGINE="${ENGINE:-http://127.0.0.1:8005}"
@@ -55,33 +55,33 @@ call GET "$ENGINE/systems/SYS-002/monitoring?as_of=$AS_OF" > "$OUT/sys002.json"
 call GET "$ENGINE/systems/SYS-003/monitoring?as_of=$AS_OF" > "$OUT/sys003.json"
 
 echo "== 5. The monitoring sweep: breaches -> impact report -> ServiceNow tasks -> findings"
-if [ -n "${GOVHUB_KEYS_DIR:-}" ]; then
-  GOVHUB_SIGNING_KEY_FILE="$GOVHUB_KEYS_DIR/control-centre-service.pem" \
-  GOVHUB_SIGNING_KID_FILE="$GOVHUB_KEYS_DIR/control-centre-service.kid" \
-  RULEBOOK_URL="$RULEBOOK" REVIEW_DESK_URL="$DESK" CONNECTOR_HUB_URL="$CONNECTOR" \
-  ASSESSMENT_ENGINE_URL="$ENGINE" \
-    uv run --quiet control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$OUT/sweep.json"
-else
-  docker compose --profile jobs run --rm -T housekeeping \
-    control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$OUT/sweep.json"
-fi
-# A breach that lasts stays one finding: a second sweep creates nothing.
-if [ -n "${GOVHUB_KEYS_DIR:-}" ]; then
-  GOVHUB_SIGNING_KEY_FILE="$GOVHUB_KEYS_DIR/control-centre-service.pem" \
-  GOVHUB_SIGNING_KID_FILE="$GOVHUB_KEYS_DIR/control-centre-service.kid" \
-  RULEBOOK_URL="$RULEBOOK" REVIEW_DESK_URL="$DESK" CONNECTOR_HUB_URL="$CONNECTOR" \
-  ASSESSMENT_ENGINE_URL="$ENGINE" \
-    uv run --quiet control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$OUT/sweep-again.json"
-else
-  docker compose --profile jobs run --rm -T housekeeping \
-    control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$OUT/sweep-again.json"
-fi
+sweep() {  # sweep OUT_FILE: as control-centre's service identity, on the fixed demo date
+  if [ -n "${GOVHUB_KEYS_DIR:-}" ]; then
+    GOVHUB_SIGNING_KEY_FILE="$GOVHUB_KEYS_DIR/control-centre-service.pem" \
+    GOVHUB_SIGNING_KID_FILE="$GOVHUB_KEYS_DIR/control-centre-service.kid" \
+    RULEBOOK_URL="$RULEBOOK" REVIEW_DESK_URL="$DESK" CONNECTOR_HUB_URL="$CONNECTOR" \
+    ASSESSMENT_ENGINE_URL="$ENGINE" \
+      uv run --quiet control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$1"
+  else  # Compose: inside control-centre's container, which mounts the dev keys volume
+    docker compose exec -T \
+      -e GOVHUB_SIGNING_KEY_FILE=/keys/control-centre-service.pem \
+      -e GOVHUB_SIGNING_KID_FILE=/keys/control-centre-service.kid \
+      control-centre control-centre monitoring-sweep --as-of "$AS_OF" --no-mlflow > "$1"
+  fi
+}
+sweep "$OUT/sweep.json"
+sweep "$OUT/sweep-again.json"  # a breach that lasts stays one finding: nothing new
 call GET "$DESK/queue?limit=1000" > "$OUT/queue.json"
 
 python3 - "$OUT" <<'PY'
 import json, sys
 out = sys.argv[1]
-load = lambda name: json.load(open(f"{out}/{name}"))
+def load(name):
+    text = open(f"{out}/{name}", encoding="utf-8").read()
+    try:  # tolerate anything printed before the JSON (a container runtime's notices)
+        return json.loads(text[text.index("{"):])
+    except ValueError:
+        sys.exit(f"{name} is not JSON: {text[:500]!r}")
 sync, again = load("mlflow-sync.json"), load("mlflow-sync-again.json")
 recorded = sum(m.get("recorded", 0) for m in sync["models"])
 dupes = sum(m.get("duplicates", 0) for m in again["models"])
