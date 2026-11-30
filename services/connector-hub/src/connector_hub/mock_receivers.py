@@ -103,7 +103,8 @@ async def _smtp_session(store: Store, reader: asyncio.StreamReader,
             await say("354 End data with <CR><LF>.<CR><LF>")
             lines = []
             while (line := await reader.readline()) not in (b".\r\n", b".\n", b""):
-                lines.append(line[1:] if line.startswith(b"..") else line)
+                line = line[1:] if line.startswith(b"..") else line
+                lines.append(line.replace(b"\r\n", b"\n"))  # SMTP's CRLF -> LF
             message = email.message_from_bytes(b"".join(lines), policy=email.policy.default)
             body = message.get_body(preferencelist=("plain",))
             store.add({"kind": "email", "from": sender, "to": rcpts,

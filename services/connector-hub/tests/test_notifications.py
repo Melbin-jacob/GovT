@@ -262,6 +262,7 @@ def test_the_mock_relay_and_webhook_receive_real_traffic() -> None:
     (mail,) = store.all()
     assert mail["to"] == ["lead@example.invalid"] and "Test notification" in mail["subject"]
     assert "SYNTHETIC" in mail["body"] and "Notification d'essai" in mail["body"]
+    assert "\n---\n" in mail["body"] and " / " in mail["subject"]
     receivers = TestClient(create_app(store, SECRET))
     body = b'{"event": "test"}'
     signed = {"X-GovHub-Signature": notify.sign(SECRET, body, int(time.time())),

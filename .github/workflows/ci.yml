@@ -268,7 +268,7 @@ jobs:
           set -euo pipefail
           # ~/.local/bin is first on PATH (setup-uv); the runner's own copies are root-owned.
           mkdir -p "$HOME/.local/bin"
-          curl -sSfLo "$HOME/.local/bin/kind" https://kind.sigs.k8s.io/dl/v0.26.0/kind-linux-amd64
+          curl -sSfLo "$HOME/.local/bin/kind" https://github.com/kubernetes-sigs/kind/releases/download/v0.26.0/kind-linux-amd64
           curl -sSfLo "$HOME/.local/bin/kubectl" https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl
           chmod +x "$HOME/.local/bin/kind" "$HOME/.local/bin/kubectl"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
