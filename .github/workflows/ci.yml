@@ -36,7 +36,16 @@ jobs:
       - run: make setup
       - run: make lint
       - run: make typecheck
-      - run: make test
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kubeconform (pinned)
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C /usr/local/bin kubeconform
+      - run: make test   # includes deploy/tests (rendered Helm charts)
+      - name: Helm charts lint and validate against the Kubernetes 1.31 schemas
+        run: make chart-check
       - name: Committed catalogs match the golden-set CSVs
         run: |
           uv run rulebook import-golden data/golden/dadm-section6.csv --check

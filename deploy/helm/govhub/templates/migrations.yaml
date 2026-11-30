@@ -1,0 +1,55 @@
+{{- /* Migrations as Jobs, run as the database owner before the services start or are
+upgraded (Helm pre-install/pre-upgrade hooks). Each service's migrate command holds an
+advisory lock, so a re-run is safe. The services themselves run as the app role. */ -}}
+{{- range $name, $c := .Values.components }}
+{{- if and $c.database (ne (toString $c.enabled) "false") }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-{{ $name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: migrate-{{ $name }}
+    app.kubernetes.io/component: migration
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        {{- include "govhub.labels" $ | nindent 8 }}
+        app.kubernetes.io/name: migrate-{{ $name }}
+        app.kubernetes.io/component: migration
+        govhub.io/database-client: "true"
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "govhub.podSecurity" $ | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "govhub.image" (dict "root" $ "image" $name) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: [{{ $name | quote }}, "migrate"]
+          securityContext:
+            {{- include "govhub.containerSecurity" $ | nindent 12 }}
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            {{- include "govhub.dbPasswordEnv" $ | nindent 12 }}
+            - name: {{ $c.envPrefix }}MIGRATION_DATABASE_URL
+              value: {{ include "govhub.dbUrl" (dict "root" $ "user" $.Values.database.ownerUser "passwordVar" "GOVHUB_DB_OWNER_PASSWORD" "name" $c.database) | quote }}
+            - name: {{ $c.envPrefix }}DATABASE_URL
+              value: {{ include "govhub.dbUrl" (dict "root" $ "user" $.Values.database.ownerUser "passwordVar" "GOVHUB_DB_OWNER_PASSWORD" "name" $c.database) | quote }}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        {{- include "govhub.tmpVolume" $ | nindent 8 }}
+{{- end }}
+{{- end }}

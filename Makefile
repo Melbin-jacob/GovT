@@ -54,6 +54,14 @@ demo-ui:  ## Click through the web UI (EN/FR) in Chromium with axe scans; after 
 	CONTROL_CENTRE_URL=$${CONTROL_CENTRE_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
 		uv run pytest services/control-centre/e2e -p no:cacheprovider
 
+chart-check:  ## Lint the Helm charts and validate the rendered manifests (needs helm, kubeconform)
+	helm lint deploy/helm/govhub -f deploy/helm/govhub/values-demo.yaml
+	helm lint deploy/helm/govhub-postgres
+	for v in values-demo.yaml; do \
+		helm template t deploy/helm/govhub -f deploy/helm/govhub/$$v | kubeconform -strict -summary -kubernetes-version 1.31.0 - || exit 1; \
+	done
+	helm template t deploy/helm/govhub-postgres | kubeconform -strict -summary -kubernetes-version 1.31.0 -
+
 demo-oidc:  ## Sign in through the pinned Keycloak (EN/FR) in Chromium; stack started with AUTH_MODE=oidc
 	CONTROL_CENTRE_OIDC_URL=$${CONTROL_CENTRE_OIDC_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
 		uv run pytest services/control-centre/e2e_oidc -p no:cacheprovider

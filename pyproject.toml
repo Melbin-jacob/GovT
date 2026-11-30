@@ -79,6 +79,7 @@ testpaths = [
     "services/review-desk/tests",
     "services/control-centre/tests",
     "services/assessment-engine/tests",
+    "deploy/tests",
 ]
 pythonpath = [
     "services/rulebook/tests",

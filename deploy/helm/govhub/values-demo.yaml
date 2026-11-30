@@ -1,0 +1,20 @@
+# Demo: synthetic data, fictional users ("Acting as" in the header), mock ServiceNow and a
+# scripted fake model, all inside the cluster. Never for real data: demo mode refuses to
+# start unless the deployment is internal and every tenant is synthetic.
+authMode: demo
+internalOnly: true
+secureCookies: false   # plain HTTP through a port-forward; production uses TLS
+
+servicenow:
+  instanceUrl: http://mock-servicenow:8000
+  allowedHosts: mock-servicenow
+  allowInsecureHttp: true   # the mock speaks plain HTTP; never for a real instance
+
+model:
+  url: http://fake-model:8000
+  name: scripted-fake-v1
+  allowedHosts: fake-model
+
+components:
+  control-centre:
+    args: ["--seed-tenants", "data/demo/tenants.toml"]

@@ -1,0 +1,118 @@
+# Canadian AI Governance Hub (prototype). Defaults are neutral; use values-demo.yaml
+# (synthetic data, fictional users) or values-production.yaml (OIDC, external Postgres).
+# The chart references Secrets it does not create (database passwords, keys, credentials):
+# see docs/deployment.md and deploy/scripts/demo-secrets.sh. One release per namespace:
+# Service names are fixed (rulebook, review-desk, ...), as the services address each other.
+
+image:
+  # Images are built locally or in CI (not published): <repository>/<component>:<tag>.
+  repository: govhub
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# OpenShift assigns a random UID (restricted-v2 SCC): leave these empty there. On plain
+# Kubernetes they may be set (CI sets a random high UID to behave like OpenShift).
+podSecurity:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null
+
+database:
+  host: postgres
+  port: 5432
+  sslmode: disable          # production: require or verify-full
+  ownerUser: govhub         # migrations (owns the tables)
+  appUser: govhub_app       # the services (no ownership, no BYPASSRLS)
+  secretName: govhub-db     # keys: owner-password, app-password (URL-safe characters)
+
+keys:
+  # One Secret per issuer with only its own private key (key.pem, key.kid), and one
+  # ConfigMap with every public key (trust.json). deploy/scripts/demo-secrets.sh makes them
+  # for development; docs/deployment.md has the rotation procedure.
+  secretPrefix: govhub-key-
+  trustConfigMap: govhub-trust
+
+authMode: oidc              # oidc in any real deployment; demo refuses unless internal + synthetic
+internalOnly: false         # GOVHUB_INTERNAL_ONLY: only for demo mode on an internal cluster
+secureCookies: true
+
+oidc:
+  issuer: ""
+  discoveryUrl: ""
+  clientId: control-centre
+  clientSecretName: govhub-oidc   # key: client-secret
+  redirectUrl: ""
+  allowedHosts: ""
+  allowInsecureHttp: false
+
+servicenow:
+  instanceUrl: ""
+  allowedHosts: ""
+  allowInsecureHttp: false
+  credentialsSecretName: govhub-servicenow   # keys: username, password
+
+model:
+  url: ""
+  name: ""
+  allowedHosts: ""
+
+evidence:
+  keySecretName: govhub-evidence   # key: key (base64 of 32 bytes; empty = no file encryption)
+  storage: 5Gi
+
+storageClassName: ""   # empty: the cluster default
+
+components:
+  rulebook:
+    database: rulebook
+    envPrefix: RULEBOOK_
+    port: 8000
+    ready: /ready
+    volumes:
+      checkpoints: {mountPath: /checkpoints, size: 1Gi}
+    env:
+      RULEBOOK_APPROVAL_CHECKPOINT_FILE: /checkpoints/approval-log.jsonl
+  review-desk:
+    database: review_desk
+    envPrefix: REVIEW_DESK_
+    port: 8000
+    ready: /ready
+    volumes:
+      checkpoints: {mountPath: /checkpoints, size: 1Gi}
+    env:
+      ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
+      CONNECTOR_HUB_URL: http://connector-hub:8000
+      REVIEW_DESK_CHECKPOINT_FILE: /checkpoints/decision-log.jsonl
+      REVIEW_DESK_CHECKPOINT_EVERY: "1"
+  assessment-engine:
+    database: assessment_engine
+    envPrefix: ASSESSMENT_
+    port: 8000
+    ready: /ready
+    volumes:
+      evidence: {mountPath: /evidence, size: 5Gi}
+    env:
+      ASSESSMENT_EVIDENCE_DIR: /evidence
+      RULEBOOK_URL: http://rulebook:8000
+      REVIEW_DESK_URL: http://review-desk:8000
+  connector-hub:
+    port: 8000
+    ready: /health
+    env:
+      RULEBOOK_URL: http://rulebook:8000
+  control-centre:
+    database: control_centre
+    envPrefix: CONTROL_CENTRE_
+    port: 8000
+    ready: /health
+    exposed: true
+    args: []           # e.g. ["--seed-tenants", "data/demo/tenants.toml"] in the demo
+    env:
+      RULEBOOK_URL: http://rulebook:8000
+      REVIEW_DESK_URL: http://review-desk:8000
+      CONNECTOR_HUB_URL: http://connector-hub:8000
+      ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
+
+resources:
+  requests: {cpu: 50m, memory: 192Mi}
+  limits: {memory: 768Mi}
