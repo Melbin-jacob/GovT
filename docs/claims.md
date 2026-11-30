@@ -11,6 +11,7 @@ and that every evidence path exists.
 - **Pending external review**: built; showing it needs someone outside the project
   (security assessment, an OpenShift cluster, French reviewers, annotators).
 - **Not built**: not in the code (verified by searching it).
+- **Cut**: the project owner decided not to build it; to be removed from the proposal.
 
 Kubernetes/OpenShift: tested on kind with restricted pod security and random UIDs;
 not yet tested on a real OpenShift cluster.
@@ -20,7 +21,8 @@ not yet tested on a real OpenShift cluster.
 | Proven | 33 |
 | Pending real data | 8 |
 | Pending external review | 8 |
-| Not built | 21 |
+| Not built | 19 |
+| Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
 ID prefixes: ES executive summary, DEMO demo, SD solution design, INT integrations,
@@ -42,8 +44,8 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | DEMO-5 | Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity | Not built | `services/review-desk/src/review_desk/forecast.py`<br>`services/review-desk/tests/test_forecast.py` | The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed). |
 | DEMO-6 | Incomplete inventory: missing fields become Can't tell findings and data-gap tasks, not errors | Proven | `services/connector-hub/tests`<br>`services/control-centre/tests/test_log_and_inventory.py`<br>`data/rules/dadm-section6.rules.toml` | One inventory with complete and incomplete records rather than two runs. |
 | SD-1 | Five services on Kubernetes, compatible with OpenShift | Pending external review | `deploy/helm/govhub`<br>`deploy/scripts/kind-e2e.sh`<br>`deploy/tests/test_chart.py` | Tested on kind with restricted pod security and random UIDs; not yet tested on a real OpenShift cluster. |
-| SD-2 | Open-source stack with S3-compatible evidence storage | Not built | `services/assessment-engine/src/assessment_engine/storage.py` | Evidence is stored on a file volume (encrypted with AES-256-GCM), not S3-compatible storage. |
-| SD-3 | A message queue between services | Not built | `services/review-desk/src/review_desk/tasks.py` | Services call each other over HTTP; there is no message queue. |
+| SD-2 | Open-source stack with S3-compatible evidence storage | Cut (to be removed from the proposal) | `services/assessment-engine/src/assessment_engine/storage.py` | Cut by the project owner (Milestone 9 plan): evidence stays on an encrypted file volume (AES-256-GCM); remove the S3 claim from the proposal. |
+| SD-3 | A message queue between services | Cut (to be removed from the proposal) | `services/review-desk/src/review_desk/tasks.py` | Cut by the project owner (Milestone 9 plan): services call each other over HTTP; remove the message-queue claim from the proposal. |
 | SD-4 | A model gateway; inference inside the deployment by default; a Canadian-region cloud model only if an administrator enables it | Proven | `shared/src/govhub_shared/model_gateway.py`<br>`shared/tests/test_model_gateway.py`<br>`deploy/tests/test_network_policy.py` | Any other model host is an allow-list setting of the deployment (MODEL_GATEWAY_ALLOWED_HOSTS and the network policy). |
 | SD-5 | No policy text, evidence or findings are sent to an external AI service | Proven | `deploy/tests/test_network_policy.py`<br>`deploy/scripts/kind-e2e.sh`<br>`CLAUDE.md` |  |
 | SD-6 | Connectors pull system details, evidence and metrics into one standard AI-system record and push tasks back; configured, not coded | Pending real data | `services/connector-hub/tests`<br>`data/config` | ServiceNow inventory and tasks only (mock); evidence and metrics connectors are not built (see INT-2). |
@@ -97,14 +99,12 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | TR-14 | Review rate measured from the department's own timed reviews | Proven | `services/review-desk/tests/test_forecast.py` |  |
 | TR-15 | Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead | Not built | `services/review-desk/src/review_desk/forecast.py` | Neither staged rollout nor escalation is built. |
 | TR-16 | Missing inventory fields never block: Can't tell plus a data-gap task; non-standard ServiceNow fields mapped in configuration | Proven | `services/connector-hub/tests`<br>`data/config` |  |
-| HW-1 | When a fix is submitted, the hub re-checks automatically and closes the item if it passes | Not built | `services/review-desk/src/review_desk/poam.py` | Re-checks are requested by a person; nothing closes a POA&M item automatically. |
+| HW-1 | When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms | Not built | `services/review-desk/src/review_desk/poam.py` | Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will. |
 
 ## Not built (for decision)
 
 - **ES-6** Loaded with the five Canadian frameworks the challenge names. Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded.
 - **DEMO-5** Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity. The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed).
-- **SD-2** Open-source stack with S3-compatible evidence storage. Evidence is stored on a file volume (encrypted with AES-256-GCM), not S3-compatible storage.
-- **SD-3** A message queue between services. Services call each other over HTTP; there is no message queue.
 - **SD-8** Data, model and output measures tracked against thresholds each team sets. Only rule-based facts and judgment checks; no measures or thresholds per system.
 - **INT-2** MLflow connector: model versions, performance and fairness metrics, output samples. No MLflow code.
 - **INT-4** Webhooks: any system pushes records in or receives alerts. No webhook endpoints or outbound alerts.
@@ -121,4 +121,9 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 - **TR-9** Model metrics and output samples (MLflow and an upload endpoint) checked against team-set thresholds. No MLflow connector (INT-2) and no metrics upload endpoint.
 - **TR-13** Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need. Impact and forecast are computed after publishing, not before.
 - **TR-15** Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead. Neither staged rollout nor escalation is built.
-- **HW-1** When a fix is submitted, the hub re-checks automatically and closes the item if it passes. Re-checks are requested by a person; nothing closes a POA&M item automatically.
+- **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
+
+## Cut (to be removed from the proposal)
+
+- **SD-2** Open-source stack with S3-compatible evidence storage. Cut by the project owner (Milestone 9 plan): evidence stays on an encrypted file volume (AES-256-GCM); remove the S3 claim from the proposal.
+- **SD-3** A message queue between services. Cut by the project owner (Milestone 9 plan): services call each other over HTTP; remove the message-queue claim from the proposal.

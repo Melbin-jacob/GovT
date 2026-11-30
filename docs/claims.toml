@@ -7,6 +7,7 @@
 #   pending-external-review  built; the claim needs someone outside the project (security
 #                            assessment, OpenShift cluster, French reviewers, annotators)
 #   not-built                not in the code (verified by searching it)
+#   cut                      decided not to build; to be removed from the proposal
 # ID prefixes: ES executive summary, DEMO demo, SD solution design, INT integrations,
 # RT requirement traceability, TR trustworthiness table, HW how it works.
 
@@ -106,16 +107,16 @@ note = "Tested on kind with restricted pod security and random UIDs; not yet tes
 [[claim]]
 id = "SD-2"
 claim = "Open-source stack with S3-compatible evidence storage"
-status = "not-built"
+status = "cut"
 evidence = ["services/assessment-engine/src/assessment_engine/storage.py"]
-note = "Evidence is stored on a file volume (encrypted with AES-256-GCM), not S3-compatible storage."
+note = "Cut by the project owner (Milestone 9 plan): evidence stays on an encrypted file volume (AES-256-GCM); remove the S3 claim from the proposal."
 
 [[claim]]
 id = "SD-3"
 claim = "A message queue between services"
-status = "not-built"
+status = "cut"
 evidence = ["services/review-desk/src/review_desk/tasks.py"]
-note = "Services call each other over HTTP; there is no message queue."
+note = "Cut by the project owner (Milestone 9 plan): services call each other over HTTP; remove the message-queue claim from the proposal."
 
 [[claim]]
 id = "SD-4"
@@ -472,7 +473,7 @@ evidence = ["services/connector-hub/tests", "data/config"]
 
 [[claim]]
 id = "HW-1"
-claim = "When a fix is submitted, the hub re-checks automatically and closes the item if it passes"
+claim = "When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms"
 status = "not-built"
 evidence = ["services/review-desk/src/review_desk/poam.py"]
-note = "Re-checks are requested by a person; nothing closes a POA&M item automatically."
+note = "Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will."

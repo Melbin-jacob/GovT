@@ -24,6 +24,7 @@ STATUSES = {
     "pending-real-data": "Pending real data",
     "pending-external-review": "Pending external review",
     "not-built": "Not built",
+    "cut": "Cut (to be removed from the proposal)",
 }
 PREFIXES = ("ES-", "DEMO-", "SD-", "INT-", "RT-", "TR-", "HW-")
 MAX_CLAIM = 160
@@ -79,6 +80,7 @@ def markdown() -> str:
         "- **Pending external review**: built; showing it needs someone outside the project",
         "  (security assessment, an OpenShift cluster, French reviewers, annotators).",
         "- **Not built**: not in the code (verified by searching it).",
+        "- **Cut**: the project owner decided not to build it; to be removed from the proposal.",
         "",
         "Kubernetes/OpenShift: tested on kind with restricted pod security and random UIDs;",
         "not yet tested on a real OpenShift cluster.",
@@ -101,6 +103,9 @@ def markdown() -> str:
     not_built = [c for c in data["claim"] if c["status"] == "not-built"]
     lines += ["", "## Not built (for decision)", ""]
     lines += [f"- **{c['id']}** {c['claim']}. {c.get('note', '')}".rstrip() for c in not_built]
+    cut = [c for c in data["claim"] if c["status"] == "cut"]
+    lines += ["", "## Cut (to be removed from the proposal)", ""]
+    lines += [f"- **{c['id']}** {c['claim']}. {c.get('note', '')}".rstrip() for c in cut]
     return "\n".join(lines) + "\n"
 
 
