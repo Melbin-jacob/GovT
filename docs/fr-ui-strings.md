@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-778 strings: 3 provided by the project owner, 775 unverified.
+781 strings: 3 provided by the project owner, 778 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -27,6 +27,9 @@ strings before any use outside the demo.
 | `access.action.evidence.upload` | A téléversé une preuve | Uploaded evidence | Unverified, written by Claude Code |
 | `access.action.facts.read` | A consulté les faits du système | Read system facts | Unverified, written by Claude Code |
 | `access.action.facts.write` | A consigné des faits du système | Recorded system facts | Unverified, written by Claude Code |
+| `access.action.monitoring.threshold` | Seuil de surveillance fixé | Set a monitoring threshold | Unverified, written by Claude Code |
+| `access.action.notifications.subscribe` | Destination de notification ajoutée | Added a notification destination | Unverified, written by Claude Code |
+| `access.action.notifications.unsubscribe` | Destination de notification retirée | Removed a notification destination | Unverified, written by Claude Code |
 | `access.action.profiles.assign` | A choisi les profils d'un système | Chose the profiles of a system | Unverified, written by Claude Code |
 | `access.action.provenance.read` | A vérifié qui a fourni les preuves (conflit d'intérêts) | Checked who supplied evidence (conflict of interest) | Unverified, written by Claude Code |
 | `access.action.retention.delete` | A supprimé une preuve (conservation) | Deleted evidence (retention) | Unverified, written by Claude Code |
