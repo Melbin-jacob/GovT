@@ -34,3 +34,4 @@ var/
 # Real labelled accuracy cases and their evidence stay local (may be Protected)
 data/accuracy/private/
 rotation-*/
+kind-output/

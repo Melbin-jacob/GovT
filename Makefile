@@ -65,6 +65,14 @@ chart-check:  ## Lint the Helm charts and validate the rendered manifests (needs
 	done
 	helm template t deploy/helm/govhub-postgres | kubeconform -strict -summary -kubernetes-version 1.31.0 -
 
+demo-k8s:  ## The demo on a local kind cluster (restricted pod security, random UID); needs docker, kind, kubectl, helm
+	deploy/scripts/kind-e2e.sh up
+	deploy/scripts/kind-e2e.sh forward
+	@echo "Control centre: http://127.0.0.1:8004 (port-forwards run in the background; 'make demo-k8s-down' to delete)"
+
+demo-k8s-down:  ## Delete the local kind cluster
+	deploy/scripts/kind-e2e.sh down
+
 demo-oidc:  ## Sign in through the pinned Keycloak (EN/FR) in Chromium; stack started with AUTH_MODE=oidc
 	CONTROL_CENTRE_OIDC_URL=$${CONTROL_CENTRE_OIDC_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
 		uv run pytest services/control-centre/e2e_oidc -p no:cacheprovider

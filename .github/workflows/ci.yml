@@ -243,3 +243,49 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose --profile oidc down -v
+
+  kind:
+    name: Kubernetes (kind) - restricted pod security, random UID, network rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kind and kubectl (pinned)
+        run: |
+          set -euo pipefail
+          curl -sSfLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.26.0/kind-linux-amd64
+          curl -sSfLo /usr/local/bin/kubectl https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl
+          chmod +x /usr/local/bin/kind /usr/local/bin/kubectl
+          kind version && kubectl version --client
+      - run: make setup
+      - name: Cluster, images, Secrets, both charts (demo values, random UID)
+        run: deploy/scripts/kind-e2e.sh up
+      - name: Checks (security, smoke test, demo, blocked egress with controls, key rotation)
+        run: deploy/scripts/kind-e2e.sh checks
+      - name: Results
+        if: always()
+        run: tee -a "$GITHUB_STEP_SUMMARY" < kind-output/results.md || true
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl --namespace govhub get pods,jobs,pvc,networkpolicy -o wide || true
+          kubectl --namespace govhub get events --sort-by=.lastTimestamp | tail -60 || true
+          for p in $(kubectl --namespace govhub get pods -o name); do
+            echo "== $p"; kubectl --namespace govhub logs "$p" --all-containers --tail=40 || true
+          done
+      - name: Keep the results and demo output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kind-output
+          path: |
+            kind-output/
+            !kind-output/keys/
+            !kind-output/rotation-*/
+          if-no-files-found: ignore
