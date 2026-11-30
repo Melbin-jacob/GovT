@@ -1,0 +1,21 @@
+# Demo only: one PostgreSQL 16 for the hub's five databases. Production uses an external,
+# managed PostgreSQL (see docs/deployment.md for the SQL the DBA runs instead of initJob).
+image:
+  # quay.io/sclorg/postgresql-16-c9s: built for OpenShift's arbitrary UIDs. Pinned by
+  # digest (resolved by the kind CI job on 2026-11-30; the tag is kept for reading only).
+  # To update: docker pull the tag, read its RepoDigests, change this, let the kind job run.
+  repository: quay.io/sclorg/postgresql-16-c9s
+  tag: latest
+  digest: "sha256:e8f74f91c4c4502c3311036ba9ab1efdf0739a0a707a6d8c63b1f0dbec3b4f1b"
+podSecurity:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null
+storage: 2Gi
+storageClassName: ""
+# The Secret with owner-password, app-password and admin-password (made by
+# deploy/scripts/demo-secrets.sh; shared with the govhub chart).
+secretName: govhub-db
+ownerUser: govhub
+appUser: govhub_app
+databases: [rulebook, review_desk, assessment_engine, control_centre]

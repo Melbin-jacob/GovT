@@ -1,0 +1,55 @@
+# Production-like: OIDC sign-in, an external PostgreSQL, the organization's ServiceNow and
+# self-hosted model server, no demo pieces. Every value marked CHANGE ME must be set; the
+# Secrets come from the organization's secret store (docs/deployment.md).
+authMode: oidc
+internalOnly: false
+secureCookies: true
+
+database:
+  host: postgres.example.internal          # CHANGE ME: the managed PostgreSQL
+  port: 5432
+  sslmode: verify-full
+
+oidc:
+  issuer: https://login.example.org/realms/govhub         # CHANGE ME (Entra ID: .../v2.0)
+  discoveryUrl: https://login.example.org/realms/govhub   # CHANGE ME
+  redirectUrl: https://hub.example.org/auth/callback      # CHANGE ME
+  allowedHosts: login.example.org                         # CHANGE ME
+
+servicenow:
+  instanceUrl: https://example.service-now.com            # CHANGE ME
+  allowedHosts: example.service-now.com                   # CHANGE ME
+
+model:
+  url: http://model-server.models.svc:8000                # CHANGE ME: self-hosted, inside
+  name: CHANGE-ME                                         # the deployment
+  allowedHosts: model-server.models.svc
+
+expose:
+  type: route                  # OpenShift; "ingress" elsewhere
+  host: hub.example.org        # CHANGE ME
+
+networkPolicy:
+  # IP ranges of each external destination (CHANGE ME). ServiceNow and cloud sign-in
+  # providers publish ranges that change: review them, or add the EgressFirewall below.
+  servicenow: {cidrs: ["203.0.113.0/24"], ports: [443]}   # documentation range: CHANGE ME
+  signIn: {cidrs: ["198.51.100.0/24"], ports: [443]}      # documentation range: CHANGE ME
+  model: {cidrs: ["10.20.0.0/16"], ports: [8000]}         # CHANGE ME
+  postgres: {cidrs: ["10.30.0.0/24"]}                     # CHANGE ME
+  usersFrom:                   # the OpenShift router only
+    - namespaceSelector:
+        matchLabels: {policy-group.network.openshift.io/ingress: ""}
+  dns:
+    namespaceLabels: {kubernetes.io/metadata.name: openshift-dns}
+    podLabels: {dns.operator.openshift.io/daemonset-dns: default}
+    ports: [5353]
+
+egressFirewall:
+  enabled: true
+  allowDNSNames: [example.service-now.com, login.example.org]   # CHANGE ME
+  allowCIDRs: ["10.20.0.0/16", "10.30.0.0/24"]                  # CHANGE ME
+
+demo:
+  mockServicenow: false
+  fakeModel: false
+  keycloak: {enabled: false}

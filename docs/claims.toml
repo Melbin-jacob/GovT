@@ -1,0 +1,478 @@
+# Status of the proposal's claims. Generated into docs/claims.md by scripts/claims.py
+# (checked in CI). Claims are paraphrased and referenced by short ID; the proposal itself
+# is not in this repository. Strict statuses:
+#   proven                   built and shown by a test or CI job on synthetic data
+#   pending-real-data        built; the claim needs real data, a real instance or a real
+#                            model to be shown (synthetic or mock only so far)
+#   pending-external-review  built; the claim needs someone outside the project (security
+#                            assessment, OpenShift cluster, French reviewers, annotators)
+#   not-built                not in the code (verified by searching it)
+# ID prefixes: ES executive summary, DEMO demo, SD solution design, INT integrations,
+# RT requirement traceability, TR trustworthiness table, HW how it works.
+
+[[claim]]
+id = "ES-1"
+claim = "Rules become versioned, machine-readable OSCAL checks"
+status = "proven"
+evidence = ["services/rulebook/tests/test_api.py", "data/catalogs/dadm-section6.en.json", "shared/tests/test_oscal_schema.py"]
+
+[[claim]]
+id = "ES-2"
+claim = "An AI model drafts check changes from policy text; a governance officer approves them before they take effect"
+status = "proven"
+evidence = ["services/rulebook/tests/test_drafts_approval.py", "services/control-centre/e2e/test_drafts_demo.py"]
+note = "Shown with recorded model replies on synthetic text; drafting accuracy with a real model: see TR-1."
+
+[[claim]]
+id = "ES-3"
+claim = "A rule change triggers impact analysis: affected systems flagged, owners get ServiceNow tasks"
+status = "proven"
+evidence = ["services/rulebook/tests/test_impact.py", "scripts/demo-review.sh"]
+
+[[claim]]
+id = "ES-4"
+claim = "Every finding has one of five verdicts, a confidence score, the exact clause and the evidence used"
+status = "proven"
+evidence = ["services/assessment-engine/tests", "services/review-desk/tests/test_decisions.py"]
+
+[[claim]]
+id = "ES-5"
+claim = "Sovereign: runs on government infrastructure or a Canadian cloud, self-hosted model by default, data under government control"
+status = "pending-external-review"
+evidence = ["docs/deployment.md", "deploy/tests/test_network_policy.py", ".github/workflows/ci.yml"]
+note = "Plain containers, no cloud-specific service; tested on kind only. Hosting location is the deployer's."
+
+[[claim]]
+id = "ES-6"
+claim = "Loaded with the five Canadian frameworks the challenge names"
+status = "not-built"
+evidence = ["data/golden/dadm-section6.csv"]
+note = "Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded."
+
+[[claim]]
+id = "ES-7"
+claim = "Ships with published accuracy measurements in English and French"
+status = "pending-real-data"
+evidence = ["services/assessment-engine/tests", "data/accuracy/synthetic-demo", "Makefile"]
+note = "The harness reports EN and FR separately; only synthetic cases with recorded replies so far (make real-run for a real model)."
+
+[[claim]]
+id = "DEMO-1"
+claim = "Load a redacted Directive update"
+status = "proven"
+evidence = ["data/demo/sources", "docs/evaluator-walkthrough.md"]
+note = "With a synthetic directive standing in for the redacted Directive (official text is never shipped)."
+
+[[claim]]
+id = "DEMO-2"
+claim = "Clause changes side by side, every change in obligation words flagged"
+status = "proven"
+evidence = ["services/control-centre/e2e/test_demo.py", "services/rulebook/tests"]
+
+[[claim]]
+id = "DEMO-3"
+claim = "Affected systems ranked by impact level"
+status = "proven"
+evidence = ["services/rulebook/tests/test_impact.py"]
+
+[[claim]]
+id = "DEMO-4"
+claim = "ServiceNow tasks generated for each owner"
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests", "scripts/demo-review.sh"]
+note = "Against the mock ServiceNow only; no real instance tested."
+
+[[claim]]
+id = "DEMO-5"
+claim = "Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk/forecast.py", "services/review-desk/tests/test_forecast.py"]
+note = "The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed)."
+
+[[claim]]
+id = "DEMO-6"
+claim = "Incomplete inventory: missing fields become Can't tell findings and data-gap tasks, not errors"
+status = "proven"
+evidence = ["services/connector-hub/tests", "services/control-centre/tests/test_log_and_inventory.py", "data/rules/dadm-section6.rules.toml"]
+note = "One inventory with complete and incomplete records rather than two runs."
+
+[[claim]]
+id = "SD-1"
+claim = "Five services on Kubernetes, compatible with OpenShift"
+status = "pending-external-review"
+evidence = ["deploy/helm/govhub", "deploy/scripts/kind-e2e.sh", "deploy/tests/test_chart.py"]
+note = "Tested on kind with restricted pod security and random UIDs; not yet tested on a real OpenShift cluster."
+
+[[claim]]
+id = "SD-2"
+claim = "Open-source stack with S3-compatible evidence storage"
+status = "not-built"
+evidence = ["services/assessment-engine/src/assessment_engine/storage.py"]
+note = "Evidence is stored on a file volume (encrypted with AES-256-GCM), not S3-compatible storage."
+
+[[claim]]
+id = "SD-3"
+claim = "A message queue between services"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk/tasks.py"]
+note = "Services call each other over HTTP; there is no message queue."
+
+[[claim]]
+id = "SD-4"
+claim = "A model gateway; inference inside the deployment by default; a Canadian-region cloud model only if an administrator enables it"
+status = "proven"
+evidence = ["shared/src/govhub_shared/model_gateway.py", "shared/tests/test_model_gateway.py", "deploy/tests/test_network_policy.py"]
+note = "Any other model host is an allow-list setting of the deployment (MODEL_GATEWAY_ALLOWED_HOSTS and the network policy)."
+
+[[claim]]
+id = "SD-5"
+claim = "No policy text, evidence or findings are sent to an external AI service"
+status = "proven"
+evidence = ["deploy/tests/test_network_policy.py", "deploy/scripts/kind-e2e.sh", "CLAUDE.md"]
+
+[[claim]]
+id = "SD-6"
+claim = "Connectors pull system details, evidence and metrics into one standard AI-system record and push tasks back; configured, not coded"
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests", "data/config"]
+note = "ServiceNow inventory and tasks only (mock); evidence and metrics connectors are not built (see INT-2)."
+
+[[claim]]
+id = "SD-7"
+claim = "Departments tailor rules through their own profiles, never by editing the master"
+status = "proven"
+evidence = ["services/rulebook/tests/test_access.py", "services/rulebook/tests/test_tenant_isolation.py"]
+
+[[claim]]
+id = "SD-8"
+claim = "Data, model and output measures tracked against thresholds each team sets"
+status = "not-built"
+evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
+note = "Only rule-based facts and judgment checks; no measures or thresholds per system."
+
+[[claim]]
+id = "SD-9"
+claim = "Evidence, approvals and fixes linked and tagged with who submitted them and whether authorized"
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_access.py", "services/review-desk/tests/test_access.py"]
+
+[[claim]]
+id = "SD-10"
+claim = "OIDC sign-in compatible with Microsoft Entra ID"
+status = "pending-external-review"
+evidence = ["services/control-centre/e2e_oidc/test_keycloak_signin.py", "docs/identity.md"]
+note = "Tested end to end with Keycloak in CI; Entra ID documented, not tested."
+
+[[claim]]
+id = "SD-11"
+claim = "A bilingual dashboard"
+status = "pending-external-review"
+evidence = ["services/control-centre/tests/test_french_pages.py", "docs/fr-ui-strings.md"]
+note = "Every screen in EN and FR; French strings written by Claude Code, unverified."
+
+[[claim]]
+id = "INT-1"
+claim = "ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables"
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests", "docs/servicenow-setup.md"]
+note = "Mock instance only; tasks use a custom u_govhub_task table extending task."
+
+[[claim]]
+id = "INT-2"
+claim = "MLflow connector: model versions, performance and fairness metrics, output samples"
+status = "not-built"
+evidence = ["services/connector-hub/src/connector_hub"]
+note = "No MLflow code."
+
+[[claim]]
+id = "INT-3"
+claim = "Open API documented in OpenAPI"
+status = "proven"
+evidence = ["services/rulebook/src/rulebook/app.py", "docs/access-matrix.md"]
+note = "The four API services publish OpenAPI; the control-centre UI does not."
+
+[[claim]]
+id = "INT-4"
+claim = "Webhooks: any system pushes records in or receives alerts"
+status = "not-built"
+evidence = ["services/connector-hub/src/connector_hub"]
+note = "No webhook endpoints or outbound alerts."
+
+[[claim]]
+id = "INT-5"
+claim = "OSCAL import and export"
+status = "proven"
+evidence = ["services/rulebook/tests/test_api.py", "services/review-desk/tests/test_poam_and_tasks.py", "services/assessment-engine/tests"]
+note = "Catalogs in and out; assessment results and POA&M out."
+
+[[claim]]
+id = "INT-6"
+claim = "A department without ServiceNow keeps email or Teams notifications"
+status = "not-built"
+evidence = ["services/connector-hub/src/connector_hub"]
+note = "No email or Microsoft Teams notifications."
+
+[[claim]]
+id = "INT-7"
+claim = "Remediation goes to ServiceNow as a task, never an incident; field mappings in configuration"
+status = "proven"
+evidence = ["services/connector-hub/tests", "data/config"]
+
+[[claim]]
+id = "RT-01"
+claim = "Keep systems aligned with Canadian rules; flag affected systems and reassessment"
+status = "proven"
+evidence = ["services/rulebook/tests/test_impact.py"]
+
+[[claim]]
+id = "RT-02"
+claim = "Interoperate with enterprise systems and AI/ML platforms with minimal customization"
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests"]
+note = "ServiceNow (mock) only; no AI/ML platform connector (INT-2)."
+
+[[claim]]
+id = "RT-03"
+claim = "Exchange governance information through standards-based APIs"
+status = "proven"
+evidence = ["services/rulebook/tests/test_api.py", "shared/tests/test_oscal_schema.py"]
+
+[[claim]]
+id = "RT-04"
+claim = "Collect, aggregate and maintain information across systems"
+status = "pending-real-data"
+evidence = ["services/rulebook/tests", "services/connector-hub/tests"]
+note = "One AI-system record from ServiceNow (mock); no other source."
+
+[[claim]]
+id = "RT-05"
+claim = "Open standards and documented interfaces (OSCAL, OpenAPI, OIDC)"
+status = "proven"
+evidence = ["shared/tests/test_oscal_schema.py", "services/control-centre/e2e_oidc/test_keycloak_signin.py"]
+
+[[claim]]
+id = "RT-06"
+claim = "Restrict, monitor and control admin, support and data access; vendor access off by default; access logs"
+status = "proven"
+evidence = ["services/control-centre/tests/test_breakglass.py", "services/assessment-engine/tests/test_access_log.py", "docs/access-matrix.md"]
+
+[[claim]]
+id = "RT-07"
+claim = "Residency, retention, access and deletion managed without the vendor"
+status = "proven"
+evidence = ["services/control-centre/tests/test_tenant_data.py", "services/assessment-engine/tests/test_retention.py"]
+note = "Residency is a declared label per department (PLACEHOLDER labels), not enforced by the hub; where data lives is the deployment's."
+
+[[claim]]
+id = "RT-08"
+claim = "Assess and reassess; turn requirements into checks; find non-conformities"
+status = "pending-real-data"
+evidence = ["services/assessment-engine/tests", "data/accuracy/synthetic-demo"]
+note = "Works on synthetic evidence with recorded model replies; accuracy on real evidence not yet measured."
+
+[[claim]]
+id = "RT-09"
+claim = "Add, change, version, replace and retire rules; assign them by use or risk"
+status = "proven"
+evidence = ["services/rulebook/tests/test_api.py", "data/profiles"]
+
+[[claim]]
+id = "RT-10"
+claim = "The five Canadian frameworks"
+status = "not-built"
+evidence = ["data/golden/dadm-section6.csv"]
+note = "Same as ES-6: Directive section 6 only."
+
+[[claim]]
+id = "RT-11"
+claim = "Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo"
+status = "not-built"
+evidence = ["services/rulebook/tests/test_api.py"]
+note = "Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists."
+
+[[claim]]
+id = "RT-12"
+claim = "Findings give the requirement, evidence, result and confidence"
+status = "proven"
+evidence = ["services/assessment-engine/tests", "services/assessment-engine/src/assessment_engine/oscal_ar.py"]
+
+[[claim]]
+id = "RT-13"
+claim = "Link and keep assurance artifacts; record who provided each"
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_access.py"]
+
+[[claim]]
+id = "RT-14"
+claim = "Met / Partially met / Not met / Not applicable / Unable to determine"
+status = "proven"
+evidence = ["services/review-desk/tests/test_decisions.py"]
+
+[[claim]]
+id = "RT-15"
+claim = "Reviewers validate, reject, change or annotate; decisions logged"
+status = "proven"
+evidence = ["services/review-desk/tests/test_decisions.py", "services/review-desk/tests/test_checkpoints.py"]
+
+[[claim]]
+id = "RT-16"
+claim = "Risks from data, models and outputs feed into assessments"
+status = "not-built"
+evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
+note = "Same gap as SD-8 and INT-2."
+
+[[claim]]
+id = "RT-17"
+claim = "Data risks and quality with baselines and thresholds"
+status = "not-built"
+evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
+note = "No data-quality baselines or thresholds per system (same gap as SD-8)."
+
+[[claim]]
+id = "RT-18"
+claim = "Monitor outputs for accuracy, quality, fairness, consistency and safety"
+status = "not-built"
+evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
+note = "No output monitoring: no metrics source (INT-2) and no thresholds (SD-8)."
+
+[[claim]]
+id = "RT-19"
+claim = "On-premises, private cloud or Canadian cloud"
+status = "pending-external-review"
+evidence = ["deploy/helm/govhub", "docs/deployment.md"]
+note = "Same build everywhere; tested on kind only (SD-1)."
+
+[[claim]]
+id = "RT-20"
+claim = "Bilingual interface, documents, reports and workflows"
+status = "pending-external-review"
+evidence = ["services/control-centre/tests/test_french_pages.py", "docs/evaluator-walkthrough.md"]
+note = "UI, impact reports and walkthrough in both languages; French unverified; most technical docs English only."
+
+[[claim]]
+id = "RT-21"
+claim = "Multiple departments with independent governance"
+status = "proven"
+evidence = ["services/review-desk/tests/test_tenant_isolation.py", "services/control-centre/tests/test_tenant_data.py"]
+note = "Three fictional departments; row-level security on every tenant table."
+
+[[claim]]
+id = "RT-22"
+claim = "Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks)"
+status = "not-built"
+evidence = ["services/connector-hub/tests"]
+note = "ServiceNow tasks (mock) are built; email and webhooks are not."
+
+[[claim]]
+id = "TR-1"
+claim = "A hand-mapped golden set is a permanent test suite, re-run on every model, prompt or policy change; three accuracy numbers published each sprint"
+status = "pending-external-review"
+evidence = ["data/golden/dadm-section6.csv", ".github/workflows/ci.yml", "Makefile"]
+note = "Release gates run in CI on recordings; the golden set is a draft until annotators confirm it."
+
+[[claim]]
+id = "TR-2"
+claim = "A weekly blind human re-check of a sample of approved findings"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk"]
+note = "No sampling or blind re-check workflow in the review desk."
+
+[[claim]]
+id = "TR-3"
+claim = "Plain code, not AI, extracts obligation words; disagreeing drafts flagged; check IDs frozen"
+status = "proven"
+evidence = ["services/rulebook/src/rulebook/obligations.py", "services/rulebook/tests"]
+
+[[claim]]
+id = "TR-4"
+claim = "Low-confidence findings default to Can't tell, each with a named owner and a due date"
+status = "proven"
+evidence = ["services/assessment-engine/tests", "services/rulebook/tests/test_impact.py"]
+note = "Due dates are PLACEHOLDERS."
+
+[[claim]]
+id = "TR-5"
+claim = "A bilingual terminology list built from the official French texts"
+status = "not-built"
+evidence = ["data/golden"]
+note = "No terminology list; French catalog fields come only from the golden set's French columns."
+
+[[claim]]
+id = "TR-6"
+claim = "French accuracy reported separately; French findings below the threshold go to human review"
+status = "proven"
+evidence = ["services/assessment-engine/tests", "data/accuracy/synthetic-demo"]
+note = "Every finding goes to human review anyway."
+
+[[claim]]
+id = "TR-7"
+claim = "Queue ranked by impact, severity and uncertainty; reviewer-hours forecast; nothing closes without a human"
+status = "proven"
+evidence = ["services/review-desk/tests/test_queue.py", "services/review-desk/tests/test_forecast.py"]
+
+[[claim]]
+id = "TR-8"
+claim = "Batch-approve high-confidence, low-impact Met findings, one audit record per item"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk/app.py"]
+note = "Decisions are one at a time."
+
+[[claim]]
+id = "TR-9"
+claim = "Model metrics and output samples (MLflow and an upload endpoint) checked against team-set thresholds"
+status = "not-built"
+evidence = ["services/connector-hub/src/connector_hub"]
+note = "No MLflow connector (INT-2) and no metrics upload endpoint."
+
+[[claim]]
+id = "TR-10"
+claim = "Tenant ID on every record with row-level security; separate profiles, queues and reports; master rulebook read-only"
+status = "proven"
+evidence = ["services/rulebook/tests/test_tenant_isolation.py", "services/review-desk/tests/test_tenant_isolation.py", "services/assessment-engine/tests/test_tenant_isolation.py"]
+
+[[claim]]
+id = "TR-11"
+claim = "The golden set runs on two or three model sizes; speed, accuracy and hardware published for each"
+status = "pending-real-data"
+evidence = ["docs/model-setup.md", "Makefile"]
+note = "make real-run produces the report for one model at a time."
+
+[[claim]]
+id = "TR-12"
+claim = "Security design mapped to ITSG-33 for Protected B (encryption, customer-managed keys, no outbound calls, full access logging)"
+status = "pending-external-review"
+evidence = ["docs/itsg-33-draft.md", "deploy/tests/test_network_policy.py"]
+note = "A first draft, every row needing security review; encryption in transit and key custody are the platform's."
+
+[[claim]]
+id = "TR-13"
+claim = "Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need"
+status = "not-built"
+evidence = ["services/rulebook/src/rulebook/impact.py"]
+note = "Impact and forecast are computed after publishing, not before."
+
+[[claim]]
+id = "TR-14"
+claim = "Review rate measured from the department's own timed reviews"
+status = "proven"
+evidence = ["services/review-desk/tests/test_forecast.py"]
+
+[[claim]]
+id = "TR-15"
+claim = "Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk/forecast.py"]
+note = "Neither staged rollout nor escalation is built."
+
+[[claim]]
+id = "TR-16"
+claim = "Missing inventory fields never block: Can't tell plus a data-gap task; non-standard ServiceNow fields mapped in configuration"
+status = "proven"
+evidence = ["services/connector-hub/tests", "data/config"]
+
+[[claim]]
+id = "HW-1"
+claim = "When a fix is submitted, the hub re-checks automatically and closes the item if it passes"
+status = "not-built"
+evidence = ["services/review-desk/src/review_desk/poam.py"]
+note = "Re-checks are requested by a person; nothing closes a POA&M item automatically."

@@ -27,9 +27,16 @@ demo-review-output/
 e2e-output/
 demo-assessment-output/
 accuracy-output/
+real-run-output/
 
 # Local decision-log checkpoint files (review-desk default path)
 var/
 
 # Real labelled accuracy cases and their evidence stay local (may be Protected)
 data/accuracy/private/
+rotation-*/
+kind-output/
+demo-all-seconds.txt
+demo-output.log
+demo-review-output.log
+demo-assessment-output.log

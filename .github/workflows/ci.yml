@@ -36,7 +36,18 @@ jobs:
       - run: make setup
       - run: make lint
       - run: make typecheck
-      - run: make test
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kubeconform (pinned)
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C "$HOME/.local/bin" kubeconform
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: make test   # includes deploy/tests (rendered Helm charts)
+      - name: Helm charts lint and validate against the Kubernetes 1.31 schemas
+        run: make chart-check
       - name: Committed catalogs match the golden-set CSVs
         run: |
           uv run rulebook import-golden data/golden/dadm-section6.csv --check
@@ -59,10 +70,11 @@ jobs:
         run: |
           uv run control-centre check-strings
           python3 scripts/fr_strings.py --check
-      - name: Access matrix and ITSG-33 draft are current (every row marked for security review)
+      - name: Access matrix, ITSG-33 draft and status of claims are current
         run: |
           uv run python scripts/access_matrix.py --check
           python3 scripts/itsg33.py --check
+          python3 scripts/claims.py --check
       - name: Committed source metadata matches the synthetic source files
         run: uv run rulebook import-source --check data/demo/sources/*.txt data/demo/sources/*.html
 
@@ -234,3 +246,71 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose --profile oidc down -v
+
+  kind:
+    name: Kubernetes (kind) - restricted pod security, random UID, network rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kind and kubectl (pinned)
+        run: |
+          set -euo pipefail
+          # ~/.local/bin is first on PATH (setup-uv); the runner's own copies are root-owned.
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfLo "$HOME/.local/bin/kind" https://kind.sigs.k8s.io/dl/v0.26.0/kind-linux-amd64
+          curl -sSfLo "$HOME/.local/bin/kubectl" https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl
+          chmod +x "$HOME/.local/bin/kind" "$HOME/.local/bin/kubectl"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/kind" version && "$HOME/.local/bin/kubectl" version --client
+      - run: make setup
+      - name: Cluster, images, Secrets, both charts (demo values, random UID)
+        run: deploy/scripts/kind-e2e.sh up
+      - name: Checks (security, smoke test, demo, blocked egress with controls, key rotation)
+        run: deploy/scripts/kind-e2e.sh checks
+      - name: Results
+        if: always()
+        run: tee -a "$GITHUB_STEP_SUMMARY" < kind-output/results.md || true
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl --namespace govhub get pods,jobs,pvc,networkpolicy -o wide || true
+          kubectl --namespace govhub get events --sort-by=.lastTimestamp | tail -60 || true
+          for p in $(kubectl --namespace govhub get pods -o name); do
+            echo "== $p"; kubectl --namespace govhub logs "$p" --all-containers --tail=40 || true
+          done
+      - name: Keep the results and demo output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kind-output
+          path: |
+            kind-output/
+            !kind-output/keys/
+            !kind-output/rotation-*/
+          if-no-files-found: ignore
+
+  demo-pack:
+    name: Evaluator demo pack (make demo-all from a clean clone)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make demo-all (a fresh runner, no build cache)
+        run: make demo-all
+      - name: Time from a clean clone
+        if: always()
+        run: |
+          s=$(cat demo-all-seconds.txt 2>/dev/null || echo "?")
+          echo "## make demo-all from a clean clone: ${s} s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

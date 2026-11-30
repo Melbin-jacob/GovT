@@ -1,0 +1,138 @@
+{{- range $name, $c := .Values.components }}
+{{- if ne (toString $c.enabled) "false" }}
+{{- $issuer := $name }}
+{{- range $vol, $v := $c.volumes }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-{{ $vol }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with $.Values.storageClassName }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $v.size }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - {name: http, port: {{ $c.port }}, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/component: service
+spec:
+  replicas: 1
+  # One writer per volume (ReadWriteOnce checkpoint and evidence volumes).
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        {{- include "govhub.labels" $ | nindent 8 }}
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/component: service
+        govhub.io/database-client: {{ if $c.database }}"true"{{ else }}"false"{{ end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "govhub.podSecurity" $ | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "govhub.image" (dict "root" $ "image" $name) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: [{{ $name | quote }}, "serve", "--host", "0.0.0.0", "--port", {{ $c.port | quote }}{{ range $c.args }}, {{ . | quote }}{{ end }}]
+          securityContext:
+            {{- include "govhub.containerSecurity" $ | nindent 12 }}
+          ports:
+            - {name: http, containerPort: {{ $c.port }}}
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: TMPDIR, value: /tmp}
+            {{- include "govhub.keyEnv" $ | nindent 12 }}
+            {{- if $c.database }}
+            {{- include "govhub.dbPasswordEnv" $ | nindent 12 }}
+            - name: {{ $c.envPrefix }}DATABASE_URL
+              value: {{ include "govhub.dbUrl" (dict "root" $ "user" $.Values.database.appUser "passwordVar" "GOVHUB_DB_APP_PASSWORD" "name" $c.database) | quote }}
+            {{- end }}
+            {{- if eq $name "control-centre" }}
+            - {name: AUTH_MODE, value: {{ $.Values.authMode | quote }}}
+            - {name: GOVHUB_INTERNAL_ONLY, value: {{ ternary "1" "0" $.Values.internalOnly | quote }}}
+            - {name: GOVHUB_SECURE_COOKIES, value: {{ ternary "1" "0" $.Values.secureCookies | quote }}}
+            - {name: OIDC_ISSUER, value: {{ $.Values.oidc.issuer | quote }}}
+            - {name: OIDC_DISCOVERY_URL, value: {{ $.Values.oidc.discoveryUrl | quote }}}
+            - {name: OIDC_CLIENT_ID, value: {{ $.Values.oidc.clientId | quote }}}
+            - {name: OIDC_REDIRECT_URL, value: {{ $.Values.oidc.redirectUrl | quote }}}
+            - {name: OIDC_ALLOWED_HOSTS, value: {{ $.Values.oidc.allowedHosts | quote }}}
+            - {name: OIDC_ALLOW_INSECURE_HTTP, value: {{ ternary "1" "0" $.Values.oidc.allowInsecureHttp | quote }}}
+            - name: OIDC_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: {{ $.Values.oidc.clientSecretName }}, key: client-secret, optional: true}}
+            {{- end }}
+            {{- if eq $name "connector-hub" }}
+            - {name: SERVICENOW_INSTANCE_URL, value: {{ $.Values.servicenow.instanceUrl | quote }}}
+            - {name: CONNECTOR_ALLOWED_HOSTS, value: {{ $.Values.servicenow.allowedHosts | quote }}}
+            - {name: CONNECTOR_ALLOW_INSECURE_HTTP, value: {{ ternary "1" "0" $.Values.servicenow.allowInsecureHttp | quote }}}
+            - name: SERVICENOW_USERNAME
+              valueFrom: {secretKeyRef: {name: {{ $.Values.servicenow.credentialsSecretName }}, key: username}}
+            - name: SERVICENOW_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $.Values.servicenow.credentialsSecretName }}, key: password}}
+            {{- end }}
+            {{- if eq $name "assessment-engine" }}
+            - {name: MODEL_GATEWAY_URL, value: {{ $.Values.model.url | quote }}}
+            - {name: MODEL_GATEWAY_MODEL, value: {{ $.Values.model.name | quote }}}
+            - {name: MODEL_GATEWAY_ALLOWED_HOSTS, value: {{ $.Values.model.allowedHosts | quote }}}
+            - name: ASSESSMENT_EVIDENCE_KEY
+              valueFrom: {secretKeyRef: {name: {{ $.Values.evidence.keySecretName }}, key: key, optional: true}}
+            {{- end }}
+            {{- range $k, $v := $c.env }}
+            - {name: {{ $k }}, value: {{ $v | quote }}}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: {{ $c.ready }}, port: http}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- include "govhub.keyMounts" $ | nindent 12 }}
+            {{- range $vol, $v := $c.volumes }}
+            - {name: {{ $vol }}, mountPath: {{ $v.mountPath }}}
+            {{- end }}
+      volumes:
+        {{- include "govhub.tmpVolume" $ | nindent 8 }}
+        {{- include "govhub.keyVolumes" (dict "root" $ "issuer" $issuer) | nindent 8 }}
+        {{- range $vol, $v := $c.volumes }}
+        - name: {{ $vol }}
+          persistentVolumeClaim: {claimName: {{ $name }}-{{ $vol }}}
+        {{- end }}
+{{- end }}
+{{- end }}

@@ -24,10 +24,11 @@ data/config/                 due-date policy (PLACEHOLDER values)
 data/demo/                   SYNTHETIC demo: Directive on Example Widgets, its catalogs and profiles
 data/catalogs/               generated OSCAL catalogs (EN and FR)
 schemas/                     vendored NIST OSCAL 1.1.3 JSON schemas
+deploy/                      Milestone 8: Helm charts (hub + demo PostgreSQL), demo Secrets, key rotation, kind test
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 7
+## Status: Milestones 1 to 8
 
 | Done | Item |
 |---|---|
@@ -41,6 +42,7 @@ docs/                        design notes
 | ✅ | **M5** assessment-engine: evidence upload (encrypted), rule-based checks in code, judgment checks drafted by a self-hosted model with prompt-injection defences, OSCAL assessment-results; accuracy harness (Appendix B) and release gate, EN and FR; CI uses a scripted fake model only |
 | ✅ | **M6** rulebook drafts: a policy change is planned into control changes by plain code, drafted per language by the self-hosted model with safeguards, edited/approved/rejected by people in the bilingual "Rulebook drafts" screen (governance officers approve; two-person rule), published as a new catalog version with provenance and a hash-chained approval log; drafting accuracy harness and release gate |
 | ✅ | **M7** access control: OIDC sign-in (Keycloak tested in CI), internal tokens per service, roles per tenant enforced in every service (access matrix checked against the code), PostgreSQL row-level security on every tenant table, per-tenant decision chains, access logs, tenant data settings, break-glass grants, retention job; first-draft ITSG-33 matrix |
+| ✅ | **M8** Helm charts for Kubernetes/OpenShift (restricted pod security, any UID, migrations as Jobs, housekeeping CronJob, keys as Secrets with rotation, NetworkPolicies with default-deny egress), tested in CI on kind (not yet on a real OpenShift cluster); evaluator demo pack (`make demo-all`, walkthrough EN/FR, status of claims); `make real-run` for a local model |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -454,3 +456,21 @@ docker compose --profile jobs run --rm housekeeping   # expire grants, apply ret
 Screens 7 to 9 (data settings, break-glass access, access log) are for tenant-admins,
 auditors and platform-admins. Values marked PLACEHOLDER (residency labels, 2-year
 retention, 4-hour grants, session timeouts) are not policy.
+
+## Milestone 8: Kubernetes/OpenShift and the evaluator demo pack
+
+```bash
+make demo-all        # from a clean clone: builds, starts, loads every demo; prints URLs and fictional users
+make demo-k8s        # the same charts in a throwaway kind cluster (restricted pod security, random UID)
+make demo-k8s-down
+make chart-check     # helm lint + Kubernetes schema validation, demo and production values
+make real-run        # with a local model server: both accuracy harnesses on synthetic cases -> real-run-output/report.md
+```
+
+- Installing on a cluster, Secrets, network rules, key rotation, OpenShift notes:
+  `docs/deployment.md`. Tested on kind with restricted pod security and random UIDs; not
+  yet tested on a real OpenShift cluster.
+- 5-minute walkthrough, English and French: `docs/evaluator-walkthrough.md`.
+- Every claim of the proposal with its evidence and status (proven, pending real data,
+  pending external review, not built): `docs/claims.md`.
+- `make real-run` setup: `docs/model-setup.md`.

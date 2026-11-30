@@ -1,4 +1,4 @@
-.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-ui accuracy servicenow-check
+.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-ui accuracy real-run servicenow-check
 
 setup:  ## Install all workspace packages and dev tools
 	uv sync --all-packages --frozen
@@ -50,9 +50,34 @@ accuracy:  ## Accuracy harness on the synthetic cases (recorded replies, no mode
 	uv run assessment-engine accuracy gate --run accuracy-output/latest-drafting.json \
 		--baseline data/accuracy/synthetic-demo/drafting/baseline.json --scores synthetic-demo
 
+real-run:  ## Both accuracy harnesses on the synthetic cases with a real local model server; writes real-run-output/report.md (no evidence text)
+	uv run python scripts/real_run.py
+
 demo-ui:  ## Click through the web UI (EN/FR) in Chromium with axe scans; after `make demo-review`
 	CONTROL_CENTRE_URL=$${CONTROL_CENTRE_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
 		uv run pytest services/control-centre/e2e -p no:cacheprovider
+
+chart-check:  ## Lint the Helm charts and validate the rendered manifests (needs helm, kubeconform)
+	helm lint deploy/helm/govhub -f deploy/helm/govhub/values-demo.yaml
+	helm lint deploy/helm/govhub-postgres
+	helm lint deploy/helm/govhub -f deploy/helm/govhub/values-production.yaml
+	# Route and EgressFirewall (OpenShift) have no standard schema: skipped, rendered in tests.
+	for v in values-demo.yaml values-production.yaml; do \
+		helm template t deploy/helm/govhub -f deploy/helm/govhub/$$v \
+			| kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.31.0 - || exit 1; \
+	done
+	helm template t deploy/helm/govhub-postgres | kubeconform -strict -summary -kubernetes-version 1.31.0 -
+
+demo-all:  ## The whole evaluator demo from a clean clone: build, start, load, print URLs and sign-ins (Docker)
+	scripts/demo-all.sh
+
+demo-k8s:  ## The demo on a local kind cluster (restricted pod security, random UID); needs docker, kind, kubectl, helm
+	deploy/scripts/kind-e2e.sh up
+	deploy/scripts/kind-e2e.sh forward
+	@echo "Control centre: http://127.0.0.1:8004 (port-forwards run in the background; 'make demo-k8s-down' to delete)"
+
+demo-k8s-down:  ## Delete the local kind cluster
+	deploy/scripts/kind-e2e.sh down
 
 demo-oidc:  ## Sign in through the pinned Keycloak (EN/FR) in Chromium; stack started with AUTH_MODE=oidc
 	CONTROL_CENTRE_OIDC_URL=$${CONTROL_CENTRE_OIDC_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
