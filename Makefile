@@ -65,6 +65,9 @@ chart-check:  ## Lint the Helm charts and validate the rendered manifests (needs
 	done
 	helm template t deploy/helm/govhub-postgres | kubeconform -strict -summary -kubernetes-version 1.31.0 -
 
+demo-all:  ## The whole evaluator demo from a clean clone: build, start, load, print URLs and sign-ins (Docker)
+	scripts/demo-all.sh
+
 demo-k8s:  ## The demo on a local kind cluster (restricted pod security, random UID); needs docker, kind, kubectl, helm
 	deploy/scripts/kind-e2e.sh up
 	deploy/scripts/kind-e2e.sh forward

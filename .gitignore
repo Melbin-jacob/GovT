@@ -35,3 +35,7 @@ var/
 data/accuracy/private/
 rotation-*/
 kind-output/
+demo-all-seconds.txt
+demo-output.log
+demo-review-output.log
+demo-assessment-output.log
