@@ -28,9 +28,11 @@ up() {
     docker build -q -f "services/$s/Dockerfile" -t "govhub/$s:$TAG" . >/dev/null
     kind load docker-image --name "$CLUSTER" "govhub/$s:$TAG"
   done
+  # Resolve the PostgreSQL image's digest (the chart pins it); the node pulls it by digest
+  # (kind cannot load this multi-platform image from the local store).
   docker pull -q "$PG_IMAGE_REF" >/dev/null
   docker image inspect "$PG_IMAGE_REF" --format '{{index .RepoDigests 0}}' > "$OUT/postgres-digest.txt"
-  kind load docker-image --name "$CLUSTER" "$PG_IMAGE_REF"
+  echo "PostgreSQL image resolved to: $(cat "$OUT/postgres-digest.txt")"
   kubectl get namespace "$NS" >/dev/null 2>&1 || kubectl create namespace "$NS"
   kubectl label --overwrite namespace "$NS" pod-security.kubernetes.io/enforce=restricted \
     pod-security.kubernetes.io/enforce-version=latest pod-security.kubernetes.io/warn=restricted

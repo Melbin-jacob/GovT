@@ -70,10 +70,11 @@ jobs:
         run: |
           uv run control-centre check-strings
           python3 scripts/fr_strings.py --check
-      - name: Access matrix and ITSG-33 draft are current (every row marked for security review)
+      - name: Access matrix, ITSG-33 draft and status of claims are current
         run: |
           uv run python scripts/access_matrix.py --check
           python3 scripts/itsg33.py --check
+          python3 scripts/claims.py --check
       - name: Committed source metadata matches the synthetic source files
         run: uv run rulebook import-source --check data/demo/sources/*.txt data/demo/sources/*.html
 
