@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-723 strings: 3 provided by the project owner, 720 unverified.
+778 strings: 3 provided by the project owner, 775 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -357,6 +357,7 @@ strings before any use outside the demo.
 | `home.intro` | Suivez un changement de règle, du texte de la politique jusqu'à une décision humaine consignée, en six écrans. | Follow one rule change from the policy text to a recorded human decision, in six screens. | Unverified, written by Claude Code |
 | `home.inventory` | voir les systèmes d'IA et les lacunes dans leurs dossiers | see the AI systems and the gaps in their records | Unverified, written by Claude Code |
 | `home.log` | vérifier que le registre des décisions n'a pas été modifié | check that the decision log has not been altered | Unverified, written by Claude Code |
+| `home.monitoring` | voir l'exactitude, l'équité, la constance, la sécurité et la qualité des données mesurées de chaque système par rapport à ses seuils, et les contrôles qu'elles déterminent | see each system's measured accuracy, fairness, consistency, safety and data quality against its thresholds, and the checks they decide | Unverified, written by Claude Code |
 | `home.policy` | comparer deux versions d'une directive, disposition par disposition | compare two versions of a directive clause by clause | Unverified, written by Claude Code |
 | `home.review` | examiner les constatations classées et consigner une décision | review the ranked findings and record a decision | Unverified, written by Claude Code |
 | `home.settings` | fixer l'étiquette de résidence des données de chaque groupe responsable et la durée de conservation de ses preuves (administrateurs du locataire; les vérificateurs consultent) | set each responsible group's data residency label and how long its evidence is kept (tenant administrators; auditors read) | Unverified, written by Claude Code |
@@ -475,17 +476,68 @@ strings before any use outside the demo.
 | `log.verify` | Vérifier le registre | Verify the log | Unverified, written by Claude Code |
 | `log.verify_heading` | Vérifier le registre | Check the log | Unverified, written by Claude Code |
 | `log.when` | Date | When | Unverified, written by Claude Code |
+| `monitoring.as_of` | En date du | As of | Unverified, written by Claude Code |
+| `monitoring.baseline` | Référence (facultatif) | Baseline (optional) | Unverified, written by Claude Code |
+| `monitoring.baseline_hint` | Seulement pour une baisse par rapport à une référence; vide conserve la référence actuelle. | Only for a drop from a baseline; empty keeps the current baseline. | Unverified, written by Claude Code |
+| `monitoring.checks` | Contrôles déterminés par la surveillance | Checks decided by monitoring | Unverified, written by Claude Code |
+| `monitoring.checks_caption` | Contrôles de surveillance de {system} en date du {date} | Monitoring checks for {system} as of {date} | Unverified, written by Claude Code |
+| `monitoring.checks_hint` | Chaque contrôle utilise le dernier résultat de chacune de ses mesures dans les {days} jours précédant la date de référence. | Each check uses the latest result of each of its measures from the {days} days before the as-of date. | Unverified, written by Claude Code |
+| `monitoring.col.check` | Contrôle | Check | Unverified, written by Claude Code |
+| `monitoring.col.kind` | Type | Kind | Unverified, written by Claude Code |
+| `monitoring.col.mapping` | Association | Mapping | Unverified, written by Claude Code |
 | `monitoring.col.measure` | Mesure | Measure | Unverified, written by Claude Code |
 | `monitoring.col.observed` | Observé le | Observed | Unverified, written by Claude Code |
 | `monitoring.col.outcome` | Résultat | Outcome | Unverified, written by Claude Code |
+| `monitoring.col.recorded_by` | Consigné par | Recorded by | Unverified, written by Claude Code |
+| `monitoring.col.source` | Source | Source | Unverified, written by Claude Code |
 | `monitoring.col.threshold` | Seuil | Threshold | Unverified, written by Claude Code |
 | `monitoring.col.value` | Valeur | Value | Unverified, written by Claude Code |
+| `monitoring.col.verdict` | Verdict | Verdict | Unverified, written by Claude Code |
+| `monitoring.col.why` | Motif | Why | Unverified, written by Claude Code |
+| `monitoring.direction.max` | au plus {value} | at most {value} | Unverified, written by Claude Code |
+| `monitoring.direction.max-drop` | pas plus de {value} sous la référence {baseline} | no more than {value} below the baseline {baseline} | Unverified, written by Claude Code |
+| `monitoring.direction.min` | au moins {value} | at least {value} | Unverified, written by Claude Code |
+| `monitoring.history` | Historique | History | Unverified, written by Claude Code |
+| `monitoring.history_caption` | Les 20 derniers résultats de {system}, chacun avec le seuil utilisé pour le juger | The latest 20 results for {system}, each with the threshold it was judged against | Unverified, written by Claude Code |
+| `monitoring.intro` | Les équipes fournissent les valeurs mesurées (MLflow ou téléversement CSV); le carrefour compare chacune au seuil fixé pour le système ou son groupe et juge les contrôles qu'elles appuient avec du code simple. Un dépassement devient une constatation dans la file d'examen lors de la tâche de nuit; des données manquantes ne sont jamais considérées comme respectées. | Teams supply measured values (MLflow or a CSV upload); the hub compares each with the threshold set for the system or its group, and judges the checks they support with plain code. A breach becomes a finding in the review queue in the nightly job; missing data is never treated as met. | Unverified, written by Claude Code |
+| `monitoring.kind.accuracy` | Exactitude | Accuracy | Unverified, written by Claude Code |
+| `monitoring.kind.consistency` | Constance | Consistency | Unverified, written by Claude Code |
+| `monitoring.kind.data-quality` | Qualité des données | Data quality | Unverified, written by Claude Code |
+| `monitoring.kind.fairness` | Équité | Fairness | Unverified, written by Claude Code |
+| `monitoring.kind.safety` | Sécurité | Safety | Unverified, written by Claude Code |
 | `monitoring.mapping.confirmed` | Association confirmée | Mapping confirmed | Unverified, written by Claude Code |
 | `monitoring.mapping.proposed-unverified` | Association proposée, pas encore confirmée | Mapping proposed, not yet confirmed | Unverified, written by Claude Code |
 | `monitoring.mapping.synthetic` | Association de démonstration synthétique | Synthetic demo mapping | Unverified, written by Claude Code |
+| `monitoring.measures` | Mesures | Measures | Unverified, written by Claude Code |
+| `monitoring.measures_caption` | Seuils en vigueur et derniers résultats de {system} | Thresholds in force and latest results for {system} | Unverified, written by Claude Code |
+| `monitoring.model_version` | version du modèle {version} | model version {version} | Unverified, written by Claude Code |
+| `monitoring.no_history` | Aucun résultat consigné pour l'instant. | No results recorded yet. | Unverified, written by Claude Code |
+| `monitoring.no_systems` | Aucun système de vos groupes ne figure dans l'inventaire. | No system of your groups is in the inventory. | Unverified, written by Claude Code |
+| `monitoring.note` | Note (facultatif) | Note (optional) | Unverified, written by Claude Code |
+| `monitoring.notice.sync-failed` | MLflow est inaccessible, ou n'est pas configuré. | MLflow could not be reached, or it is not configured. | Unverified, written by Claude Code |
+| `monitoring.notice.synced` | Les résultats de MLflow sont extraits et consignés. | MLflow results are pulled and recorded. | Unverified, written by Claude Code |
+| `monitoring.notice.threshold-failed` | Le seuil n'a pas été enregistré (vérifiez le nombre, et que vous êtes l'administrateur de ce groupe). | The threshold was not saved (check the number, and that you are this group's tenant administrator). | Unverified, written by Claude Code |
+| `monitoring.notice.threshold-saved` | La nouvelle version du seuil est enregistrée et consignée dans le journal des accès. | The new threshold version is saved and recorded in the access log. | Unverified, written by Claude Code |
+| `monitoring.notice.upload-failed` | Le fichier n'a pas été consigné (vérifiez ses colonnes et ses valeurs). | The file was not recorded (check its columns and values). | Unverified, written by Claude Code |
+| `monitoring.notice.uploaded` | Les résultats sont consignés et jugés par rapport aux seuils en vigueur. | The results are recorded and judged against the thresholds in force. | Unverified, written by Claude Code |
 | `monitoring.outcome.breach` | Seuil dépassé | Threshold breached | Unverified, written by Claude Code |
 | `monitoring.outcome.no-recent-result` | Aucun résultat récent | No recent result | Unverified, written by Claude Code |
 | `monitoring.outcome.within` | Dans le seuil | Within threshold | Unverified, written by Claude Code |
+| `monitoring.save` | Enregistrer comme nouvelle version | Save as a new version | Unverified, written by Claude Code |
+| `monitoring.scope.default` | par défaut (version {version}) | default (version {version}) | Unverified, written by Claude Code |
+| `monitoring.scope.system` | fixé pour ce système (version {version}) | set for this system (version {version}) | Unverified, written by Claude Code |
+| `monitoring.scope.tenant` | fixé pour le groupe (version {version}) | set for the group (version {version}) | Unverified, written by Claude Code |
+| `monitoring.set` | Fixer un seuil pour ce système | Set a threshold for this system | Unverified, written by Claude Code |
+| `monitoring.show` | Afficher | Show | Unverified, written by Claude Code |
+| `monitoring.sync` | Extraire maintenant les résultats de MLflow | Pull results from MLflow now | Unverified, written by Claude Code |
+| `monitoring.sync_hint` | Agents de gouvernance; la tâche de nuit le fait aussi. | Governance officers; the nightly job does it too. | Unverified, written by Claude Code |
+| `monitoring.system` | Système | System | Unverified, written by Claude Code |
+| `monitoring.title` | Surveillance des données, des modèles et des résultats | Monitoring of data, models and outputs | Unverified, written by Claude Code |
+| `monitoring.unavailable` | La surveillance de ce système ne vous est pas accessible (il faut un rôle dans le groupe du système). | Monitoring for this system is not available to you (it needs a role in the system's group). | Unverified, written by Claude Code |
+| `monitoring.upload` | Téléverser des résultats | Upload results | Unverified, written by Claude Code |
+| `monitoring.upload_button` | Téléverser | Upload | Unverified, written by Claude Code |
+| `monitoring.upload_file` | Fichier de résultats (CSV) | Results file (CSV) | Unverified, written by Claude Code |
+| `monitoring.upload_hint` | Colonnes : measure, value, observed_at (date), model_version (facultatif). 1 Mo au plus. | Columns: measure, value, observed_at (date), model_version (optional). At most 1 MB. | Unverified, written by Claude Code |
 | `nav.access-log` | Journal des accès | Access log | Unverified, written by Claude Code |
 | `nav.break-glass` | Accès d'urgence | Break-glass access | Unverified, written by Claude Code |
 | `nav.drafts` | Ébauches du recueil de règles | Rulebook drafts | Unverified, written by Claude Code |
@@ -493,13 +545,16 @@ strings before any use outside the demo.
 | `nav.inventory` | Inventaire des systèmes | System inventory | Unverified, written by Claude Code |
 | `nav.label` | Écrans de la démo | Demo screens | Unverified, written by Claude Code |
 | `nav.log` | Registre des décisions | Decision log | Unverified, written by Claude Code |
+| `nav.monitoring` | Surveillance | Monitoring | Unverified, written by Claude Code |
 | `nav.policy` | Changement de politique | Policy change | Unverified, written by Claude Code |
 | `nav.review` | File d'examen | Review queue | Unverified, written by Claude Code |
 | `nav.settings` | Paramètres des données | Data settings | Unverified, written by Claude Code |
 | `nav.skip` | Passer au contenu principal | Skip to main content | Unverified, written by Claude Code |
 | `note.fictional` | Systèmes et responsables fictifs | Fictional systems and owners | Provided by the project owner |
 | `note.label` | Remarque : | Note: | Unverified, written by Claude Code |
+| `note.monitoring-mapping` | L'association des mesures aux contrôles de la DPAD est proposée et n'est pas encore confirmée par les annotateurs. | Which measures support which DADM checks is proposed and not yet confirmed by the annotators. | Unverified, written by Claude Code |
 | `note.placeholder-break-glass` | La durée de 4 heures de l'accès d'urgence est une valeur PROVISOIRE, pas une politique. | The 4-hour length of break-glass access is a PLACEHOLDER value, not policy. | Unverified, written by Claude Code |
+| `note.placeholder-monitoring` | Les seuils et références par défaut sont des valeurs PROVISOIRES choisies pour la démonstration, pas une politique; chaque groupe fixe les siens. | Default thresholds and baselines are PLACEHOLDER values chosen for the demo, not policy; each group sets its own. | Unverified, written by Claude Code |
 | `note.placeholder-settings` | Les étiquettes de résidence, la valeur par défaut de 2 ans et la plage permise sont des valeurs PROVISOIRES, pas une politique. | Residency labels, the default of 2 years and the allowed range are PLACEHOLDER values, not policy. | Unverified, written by Claude Code |
 | `note.synthetic` | Données d'essai synthétiques, pas une politique réelle | Synthetic test data, not real policy | Provided by the project owner |
 | `notice.assess-failed` | Le moteur d'évaluation n'a pas pu évaluer cette constatation. | The assessment engine could not assess this finding. | Unverified, written by Claude Code |

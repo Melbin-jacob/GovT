@@ -26,6 +26,7 @@ from control_centre.screens import (
     impact,
     inventory,
     log,
+    monitoring,
     policy,
     review,
     settings,
@@ -50,7 +51,7 @@ app.mount(
 
 # Every screen needs a signed-in user (OIDC) or a demo-mode fictional user.
 for screen_router in (
-    policy, impact, review, log, inventory, drafts, settings, breakglass, accesslog,
+    policy, impact, review, log, inventory, drafts, settings, breakglass, accesslog, monitoring,
 ):  # fmt: skip
     app.include_router(screen_router.router, dependencies=[Depends(signed_in)])
 app.include_router(signin.router)

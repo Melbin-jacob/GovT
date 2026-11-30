@@ -41,3 +41,5 @@ demo-all-seconds.txt
 demo-output.log
 demo-review-output.log
 demo-assessment-output.log
+demo-monitoring-output/
+demo-monitoring-output.log

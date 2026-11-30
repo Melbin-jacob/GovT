@@ -93,11 +93,11 @@ check_security() {
   fi
   local running; running="$(k get pods --field-selector=status.phase=Running -o name | wc -l)"
   local bad=0
-  for s in "${SERVICES[@]}" mock-servicenow fake-model; do
+  for s in "${SERVICES[@]}" mock-servicenow mock-mlflow fake-model; do
     [ "$(k exec "deploy/$s" -- id -u 2>/dev/null)" = "$uid" ] || bad=$((bad + 1))
   done
   [ "$(k exec statefulset/postgres -- id -u 2>/dev/null)" = "$uid" ] || bad=$((bad + 1))
-  [ "$bad" = 0 ] && record "Every pod runs under the random UID" PASS "uid $uid in all ${#SERVICES[@]} services, 2 demo pieces and Postgres ($running pods running)" \
+  [ "$bad" = 0 ] && record "Every pod runs under the random UID" PASS "uid $uid in all ${#SERVICES[@]} services, 3 demo pieces and Postgres ($running pods running)" \
     || record "Every pod runs under the random UID" FAIL "$bad pod(s) not under uid $uid"
   local ro; ro="$(k exec deploy/rulebook -- sh -c 'touch /app/x 2>&1 || echo read-only')"
   case "$ro" in *read-only*|*Read-only*) record "Read-only root file system" PASS "rulebook cannot write /app" ;;
@@ -137,6 +137,13 @@ check_demo() {
     record "End-to-end demo (policy diff -> impact -> tasks -> decisions -> log -> POA&M)" FAIL \
       "$(tail -3 "$OUT/demo-review.log" "$OUT/demo-impact.log" | tr '\n' ' ' | cut -c1-200)"
   fi
+  if scripts/demo-monitoring.sh "$OUT/demo-monitoring-output" >"$OUT/demo-monitoring.log" 2>&1; then
+    record "Monitoring demo (mock MLflow -> results -> breaches -> findings)" PASS \
+      "$(grep -m1 '^Sweep' "$OUT/demo-monitoring.log" | cut -c1-160)"
+  else
+    record "Monitoring demo (mock MLflow -> results -> breaches -> findings)" FAIL \
+      "$(tail -3 "$OUT/demo-monitoring.log" | tr '\n' ' ' | cut -c1-200)"
+  fi
 }
 
 expect() {  # expect allowed|blocked FROM HOST PORT LABEL
@@ -151,6 +158,10 @@ check_egress() {
   expect blocked rulebook fake-model 8000 "Blocked: rulebook -> model server (fake)"
   expect allowed assessment-engine fake-model 8000 "Control: assessment-engine -> model server (fake)"
   expect blocked review-desk fake-model 8000 "Blocked: review-desk -> model server (fake)"
+  expect blocked rulebook mock-mlflow 8000 "Blocked: rulebook -> MLflow (mock)"
+  expect blocked assessment-engine mock-mlflow 8000 "Blocked: assessment-engine -> MLflow (mock)"
+  expect allowed connector-hub mock-mlflow 8000 "Control: connector-hub -> MLflow (mock)"
+  expect allowed connector-hub assessment-engine 8000 "Control: connector-hub -> assessment-engine (MLflow results)"
   expect blocked rulebook review-desk 8000 "Blocked: rulebook -> review-desk (no such call)"
   expect allowed control-centre review-desk 8000 "Control: control-centre -> review-desk"
   expect blocked connector-hub postgres 5432 "Blocked: connector-hub -> Postgres (no database)"

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block notes %}
+{{ m.note('placeholder-monitoring', t) }}
+{{ m.note('monitoring-mapping', t) }}
+{% endblock %}
+{% block content %}
+<p class="lead">{{ t('monitoring.intro') }}</p>
+
+{% if notice %}
+<div class="alert {{ 'alert-error' if notice.endswith('failed') else 'alert-ok' }}" role="status" id="notice" data-notice="{{ notice }}">
+  <p>{{ t('monitoring.notice.' ~ notice) }}</p>
+</div>
+{% endif %}
+
+<form method="get" action="/{{ lang }}/monitoring" class="inline-form">
+  <div class="field">
+    <label for="system">{{ t('monitoring.system') }}</label>
+    <select id="system" name="system">
+      {% for s in systems %}<option value="{{ s.system_id }}"{% if s.system_id == system %} selected{% endif %}>{{ s.system_id }} · {{ s.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="as_of">{{ t('monitoring.as_of') }}</label>
+    <input id="as_of" name="as_of" type="date" value="{{ as_of }}">
+  </div>
+  <button type="submit">{{ t('monitoring.show') }}</button>
+</form>
+
+{% if can_sync %}
+<form method="post" action="/{{ lang }}/monitoring/mlflow-sync" class="inline-form">
+  <input type="hidden" name="system" value="{{ system or '' }}">
+  <button type="submit" class="secondary">{{ t('monitoring.sync') }}</button>
+  <span class="hint">{{ t('monitoring.sync_hint') }}</span>
+</form>
+{% endif %}
+
+{% if not systems %}
+<p>{{ t('monitoring.no_systems') }}</p>
+{% elif unavailable %}
+<p class="alert alert-warn">{{ t('monitoring.unavailable') }}</p>
+{% elif data %}
+{% set names = config.measures %}
+<h2 id="checks">{{ t('monitoring.checks') }}</h2>
+<p class="muted">{{ t('monitoring.checks_hint', days=data.window_days) }}</p>
+<table data-table="monitoring-checks">
+  <caption>{{ t('monitoring.checks_caption', system=system, date=data.as_of) }}</caption>
+  <thead><tr><th scope="col">{{ t('monitoring.col.check') }}</th><th scope="col">{{ t('monitoring.col.mapping') }}</th><th scope="col">{{ t('monitoring.col.verdict') }}</th><th scope="col">{{ t('monitoring.col.why') }}</th></tr></thead>
+  <tbody>
+  {% for c in data.checks %}
+  <tr data-check="{{ c.control_id }}" data-verdict="{{ c.verdict }}">
+    <th scope="row"><code>{{ c.control_id }}</code><br><span class="muted">{{ c.catalog }}</span></th>
+    <td>{% if c.mapping_status %}<span class="badge badge-mapping-{{ c.mapping_status }}">{{ t('monitoring.mapping.' ~ c.mapping_status) }}</span>{% endif %}</td>
+    <td>{{ t('verdict.' ~ c.verdict) }}</td>
+    <td>{{ c.rationale[lang] }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 id="measures">{{ t('monitoring.measures') }}</h2>
+<table data-table="monitoring-measures">
+  <caption>{{ t('monitoring.measures_caption', system=system) }}</caption>
+  <thead><tr><th scope="col">{{ t('monitoring.col.measure') }}</th><th scope="col">{{ t('monitoring.col.kind') }}</th><th scope="col">{{ t('monitoring.col.threshold') }}</th><th scope="col">{{ t('monitoring.col.value') }}</th><th scope="col">{{ t('monitoring.col.observed') }}</th><th scope="col">{{ t('monitoring.col.outcome') }}</th><th scope="col">{{ t('monitoring.col.source') }}</th></tr></thead>
+  <tbody>
+  {% for row in data.measures %}
+  {% set th = row.threshold %}
+  <tr data-measure="{{ row.measure }}" data-outcome="{{ row.latest.outcome if row.latest else 'no-recent-result' }}">
+    <th scope="row">{{ names[row.measure][lang] }}<br><code class="muted">{{ row.measure }}</code></th>
+    <td>{{ t('monitoring.kind.' ~ names[row.measure].kind) }}</td>
+    <td>{{ t('monitoring.direction.' ~ th.direction, value=th.threshold, baseline=th.baseline if th.baseline is not none else '') }}
+      <br><span class="muted">{{ t('monitoring.scope.' ~ th.scope, version=th.version) }}</span>{% if th.status == 'PLACEHOLDER' %} {{ m.placeholder(t) }}{% endif %}</td>
+    <td>{{ row.latest.value if row.latest else t('policy.none') }}</td>
+    <td>{{ row.latest.observed_at[:10] if row.latest else t('policy.none') }}</td>
+    <td>{{ t('monitoring.outcome.' ~ (row.latest.outcome if row.latest else 'no-recent-result')) }}</td>
+    <td>{% if row.latest %}<code>{{ row.latest.source }}</code>{% if row.latest.model_version %}<br>{{ t('monitoring.model_version', version=row.latest.model_version) }}{% endif %}{% else %}{{ t('policy.none') }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if can_set %}
+<h2 id="set-threshold">{{ t('monitoring.set') }}</h2>
+<form method="post" action="/{{ lang }}/monitoring/{{ system }}/threshold">
+  <div class="field">
+    <label for="measure">{{ t('monitoring.col.measure') }}</label>
+    <select id="measure" name="measure">
+      {% for code, mdef in names.items() %}<option value="{{ code }}">{{ mdef[lang] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="threshold">{{ t('monitoring.col.threshold') }}</label>
+    <input id="threshold" name="threshold" type="number" step="any" required>
+  </div>
+  <div class="field">
+    <label for="baseline">{{ t('monitoring.baseline') }}</label>
+    <span id="baseline-hint" class="hint">{{ t('monitoring.baseline_hint') }}</span>
+    <input id="baseline" name="baseline" type="number" step="any" aria-describedby="baseline-hint">
+  </div>
+  <div class="field">
+    <label for="note">{{ t('monitoring.note') }}</label>
+    <input id="note" name="note" type="text" maxlength="500">
+  </div>
+  <button type="submit">{{ t('monitoring.save') }}</button>
+</form>
+{% endif %}
+
+{% if can_upload %}
+<h2 id="upload">{{ t('monitoring.upload') }}</h2>
+<form method="post" action="/{{ lang }}/monitoring/{{ system }}/upload" enctype="multipart/form-data" class="inline-form">
+  <div class="field">
+    <label for="results-file">{{ t('monitoring.upload_file') }}</label>
+    <span id="upload-hint" class="hint">{{ t('monitoring.upload_hint') }}</span>
+    <input id="results-file" name="file" type="file" accept=".csv,text/csv" aria-describedby="upload-hint" required>
+  </div>
+  <button type="submit">{{ t('monitoring.upload_button') }}</button>
+</form>
+{% endif %}
+
+<h2 id="history">{{ t('monitoring.history') }}</h2>
+{% if history %}
+<table data-table="monitoring-history">
+  <caption>{{ t('monitoring.history_caption', system=system) }}</caption>
+  <thead><tr><th scope="col">{{ t('monitoring.col.observed') }}</th><th scope="col">{{ t('monitoring.col.measure') }}</th><th scope="col">{{ t('monitoring.col.value') }}</th><th scope="col">{{ t('monitoring.col.threshold') }}</th><th scope="col">{{ t('monitoring.col.outcome') }}</th><th scope="col">{{ t('monitoring.col.recorded_by') }}</th></tr></thead>
+  <tbody>
+  {% for r in history %}
+  <tr data-result="{{ r.id }}">
+    <td>{{ r.observed_at[:10] }}</td>
+    <td><code>{{ r.measure }}</code></td>
+    <td>{{ r.value }}</td>
+    <td>{{ r.threshold.threshold }} <span class="muted">({{ t('monitoring.scope.' ~ r.threshold.scope, version=r.threshold.version) }})</span></td>
+    <td>{{ t('monitoring.outcome.' ~ r.outcome) }}</td>
+    <td><code>{{ r.recorded_by }}</code></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{{ t('monitoring.no_history') }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

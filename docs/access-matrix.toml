@@ -1021,6 +1021,42 @@ note = "each tenant's data settings; row-level security shows only the person's 
 
 [[route]]
 service = "control-centre"
+method = "GET"
+path = "/{lang}/monitoring"
+gate = "session"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer"]
+scope = "tenant"
+note = "systems of the caller's tenants; the engine checks each system again"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/{system}/threshold"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "the engine checks the role in the system's tenant and logs the change"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/{system}/upload"
+gate = "session"
+roles = ["system-owner"]
+scope = "tenant"
+note = "CSV results, forwarded to the engine (which checks the role)"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/mlflow-sync"
+gate = "session"
+roles = ["governance-officer"]
+scope = "platform"
+note = "connector-hub checks the role"
+
+[[route]]
+service = "control-centre"
 method = "POST"
 path = "/{lang}/settings/{tenant}"
 gate = "session"

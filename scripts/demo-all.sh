@@ -4,7 +4,8 @@
 # Needs Docker (with Compose v2), curl and Python 3. Builds the images, starts the stack in
 # demo mode (fictional users, synthetic data, a scripted fake model, a mock ServiceNow),
 # loads every synthetic demo (policy change -> impact -> tasks -> decisions -> log -> POA&M;
-# assessment-engine drafts), then prints where to go and who to be.
+# assessment-engine drafts; monitoring breaches -> findings), then prints where to go and
+# who to be.
 #
 # It starts from empty volumes each time (stored versions are immutable, so the demo data
 # can only be loaded once into a stack): your previous demo stack's data is removed.
@@ -18,15 +19,17 @@ docker compose version >/dev/null || { echo "demo-all needs Docker Compose v2" >
 export AUTH_MODE=demo
 
 step() { printf '\n== %s (%ss)\n' "$1" "$(( $(date +%s) - start ))"; }
-step "1/4 Building and starting the stack (demo mode)"
+step "1/5 Building and starting the stack (demo mode)"
 docker compose down -v --remove-orphans >/dev/null 2>&1 || true
 docker compose up -d --build --wait
-step "2/4 Policy change -> impact report (synthetic Directive on Example Widgets)"
+step "2/5 Policy change -> impact report (synthetic Directive on Example Widgets)"
 scripts/demo-impact.sh http://localhost:8000 demo-output > demo-output.log 2>&1 || { tail -20 demo-output.log; exit 1; }
-step "3/4 Tasks -> human decisions -> verified log -> POA&M (mock ServiceNow)"
+step "3/5 Tasks -> human decisions -> verified log -> POA&M (mock ServiceNow)"
 scripts/demo-review.sh demo-review-output > demo-review-output.log 2>&1 || { tail -20 demo-review-output.log; exit 1; }
-step "4/4 Assessment-engine drafts (scripted fake model, synthetic evidence)"
+step "4/5 Assessment-engine drafts (scripted fake model, synthetic evidence)"
 scripts/demo-assessment.sh demo-assessment-output > demo-assessment-output.log 2>&1 || { tail -20 demo-assessment-output.log; exit 1; }
+step "5/5 Monitoring: MLflow (mock) and CSV results -> breaches -> findings"
+scripts/demo-monitoring.sh demo-monitoring-output > demo-monitoring-output.log 2>&1 || { tail -20 demo-monitoring-output.log; exit 1; }
 elapsed=$(( $(date +%s) - start ))
 echo "$elapsed" > demo-all-seconds.txt
 
@@ -50,7 +53,8 @@ for u in users:
     print(f"   {'':<24} {'; '.join(held)}")
 print("""
  APIs (internal tokens required): rulebook :8000, connector-hub :8001, review-desk :8002,
- assessment-engine :8005; mock ServiceNow :8003 (/__mock/tables/u_govhub_task).
+ assessment-engine :8005; mock ServiceNow :8003 (/__mock/tables/u_govhub_task);
+ mock MLflow :8006.
  Stop: docker compose down    (add -v to delete the demo data)
 ==============================================================================""")
 PY

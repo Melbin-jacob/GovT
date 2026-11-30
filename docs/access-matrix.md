@@ -155,6 +155,10 @@ the services behind them check the user's token again), `public`.
 | GET | `/` | public | - | - | public | language choice |
 | GET | `/{lang}/` | session | - | - | tenant | signed-in user; the services check the user's token again |
 | GET | `/{lang}/settings` | session | AU, TA | - | tenant | each tenant's data settings; row-level security shows only the person's tenants |
+| GET | `/{lang}/monitoring` | session | SO, RV, TA, AU, GO | - | tenant | systems of the caller's tenants; the engine checks each system again |
+| POST | `/{lang}/monitoring/{system}/threshold` | session | TA | - | tenant | the engine checks the role in the system's tenant and logs the change |
+| POST | `/{lang}/monitoring/{system}/upload` | session | SO | - | tenant | CSV results, forwarded to the engine (which checks the role) |
+| POST | `/{lang}/monitoring/mlflow-sync` | session | GO | - | platform | connector-hub checks the role |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
 | POST | `/{lang}/review/{finding_id}/evidence/{document_id}/delete` | session | TA | - | tenant | the engine checks the tenant-admin role again; recorded in the access log |
 | GET | `/{lang}/break-glass` | session | AU, PA, TA | - | tenant | the tenant's grants (tenant-admins, auditors); a platform-admin sees only their own requests |

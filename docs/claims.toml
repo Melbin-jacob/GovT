@@ -147,9 +147,9 @@ evidence = ["services/rulebook/tests/test_access.py", "services/rulebook/tests/t
 [[claim]]
 id = "SD-8"
 claim = "Data, model and output measures tracked against thresholds each team sets"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "Only rule-based facts and judgment checks; no measures or thresholds per system."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "data/config/monitoring.toml", "services/assessment-engine/src/assessment_engine/monitoring.py"]
+note = "Eight measures in five kinds; thresholds per group and per system, versioned and access-logged; default values are PLACEHOLDER."
 
 [[claim]]
 id = "SD-9"
@@ -181,9 +181,9 @@ note = "Mock instance only; tasks use a custom u_govhub_task table extending tas
 [[claim]]
 id = "INT-2"
 claim = "MLflow connector: model versions, performance and fairness metrics, output samples"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No MLflow code."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_mlflow.py", "services/connector-hub/src/connector_hub/mlflow_connector/client.py", "data/config/mlflow-mapping.toml"]
+note = "Model versions, run metrics and artifact metadata from MLflow's REST API, tested against a mock MLflow only. Output samples are never downloaded (metadata only; uploaded samples would be evidence)."
 
 [[claim]]
 id = "INT-3"
@@ -318,23 +318,23 @@ evidence = ["services/review-desk/tests/test_decisions.py", "services/review-des
 [[claim]]
 id = "RT-16"
 claim = "Risks from data, models and outputs feed into assessments"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "Same gap as SD-8 and INT-2."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "services/rulebook/tests/test_monitoring_report.py", "services/control-centre/tests/test_monitoring_sweep.py", "scripts/demo-monitoring.sh"]
+note = "A breach becomes a finding through the normal impact-report path (tasks, queue, POA&M), judged by plain code. The DADM measure mappings are proposed and unverified."
 
 [[claim]]
 id = "RT-17"
 claim = "Data risks and quality with baselines and thresholds"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "No data-quality baselines or thresholds per system (same gap as SD-8)."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "data/config/monitoring.toml"]
+note = "Training and input completeness and input drift, with baselines and thresholds; teams supply the numbers (the hub does not compute them from raw data)."
 
 [[claim]]
 id = "RT-18"
 claim = "Monitor outputs for accuracy, quality, fairness, consistency and safety"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "No output monitoring: no metrics source (INT-2) and no thresholds (SD-8)."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "scripts/demo-monitoring.sh"]
+note = "Accuracy, fairness gap, consistency and harmful-output rate per system against thresholds, on synthetic results; teams supply the numbers."
 
 [[claim]]
 id = "RT-19"
@@ -421,9 +421,9 @@ note = "Decisions are one at a time."
 [[claim]]
 id = "TR-9"
 claim = "Model metrics and output samples (MLflow and an upload endpoint) checked against team-set thresholds"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No MLflow connector (INT-2) and no metrics upload endpoint."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_mlflow.py", "services/assessment-engine/tests/test_monitoring.py"]
+note = "Upload (JSON or CSV) and MLflow both record results judged against group thresholds; MLflow tested against a mock only."
 
 [[claim]]
 id = "TR-10"

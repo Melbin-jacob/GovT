@@ -44,10 +44,11 @@ def _housekeeping() -> dict[str, object]:
     return {"expired_grants": expired, "retention": runs, "monitoring": _monitoring_sweep()}
 
 
-def _monitoring_sweep() -> dict[str, object]:
+def _monitoring_sweep(as_of: str | None = None, mlflow: bool = True) -> dict[str, object]:
     """Breaches become findings (monitoring_sweep.py), as control-centre's service. A
-    failure is reported in the job's output, never stops the other housekeeping."""
-    from datetime import UTC, datetime
+    failure is reported in the job's output, never stops the other housekeeping.
+    ``as_of``: the date checks are judged on (default today; the demo uses a fixed date)."""
+    from datetime import UTC, date, datetime
 
     import httpx
 
@@ -58,7 +59,7 @@ def _monitoring_sweep() -> dict[str, object]:
     from govhub_shared.auth.client import signing_key
 
     settings = get_settings()
-    if not settings.monitoring_sweep:
+    if not settings.monitoring_sweep and as_of is None:
         return {"skipped": "MONITORING_SWEEP is off"}
     key = signing_key("control-centre-service")
     if key is None:
@@ -67,13 +68,14 @@ def _monitoring_sweep() -> dict[str, object]:
     hub = Backends.for_user(settings, identity)
     out: dict[str, object] = {}
     try:  # fresh MLflow results first (503: MLflow not configured; teams upload instead)
-        out["mlflow"] = hub.connector.post("/mlflow/sync", {})
+        out["mlflow"] = hub.connector.post("/mlflow/sync", {}) if mlflow else "skipped"
     except BackendError as exc:
         out["mlflow"] = {"not_synced": exc.status}
     except httpx.HTTPError as exc:
         out["mlflow"] = {"failed": exc.__class__.__name__}
+    day = date.fromisoformat(as_of) if as_of else datetime.now(UTC).date()
     try:
-        out["sweep"] = monitoring_sweep.sweep(hub, datetime.now(UTC).date())
+        out["sweep"] = monitoring_sweep.sweep(hub, day)
     except (BackendError, httpx.HTTPError, KeyError) as exc:
         out["sweep"] = {"failed": exc.__class__.__name__}
     return out
@@ -91,8 +93,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("migrate", help="Apply database migrations (advisory lock)")
     seed_cmd = sub.add_parser("seed-tenants", help="Create the tenants of a TOML file (if missing)")
     seed_cmd.add_argument("file", help="e.g. data/demo/tenants.toml")
-    sub.add_parser("housekeeping", help="Scheduled job: expire grants, apply retention")
+    sub.add_parser(
+        "housekeeping",
+        help="Scheduled job: expire grants, apply retention, pull MLflow, monitoring sweep",
+    )
+    sweep_cmd = sub.add_parser(
+        "monitoring-sweep", help="Pull MLflow results and turn breaches into findings now"
+    )
+    sweep_cmd.add_argument("--as-of", help="Judge checks on this date (default: today)")
+    sweep_cmd.add_argument("--no-mlflow", action="store_true", help="Skip the MLflow pull")
     args = parser.parse_args(argv)
+    if args.command == "monitoring-sweep":
+        import json
+
+        out = _monitoring_sweep(args.as_of, mlflow=not args.no_mlflow)
+        print(json.dumps(out, indent=2))
+        sweep = out.get("sweep")
+        return 1 if not isinstance(sweep, dict) or "failed" in sweep else 0
     if args.command == "housekeeping":
         import json
 

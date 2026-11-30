@@ -154,6 +154,8 @@ jobs:
         run: scripts/demo-review.sh demo-review-output
       - name: Demo - assessment engine drafts (scripted fake model over HTTP, synthetic data)
         run: scripts/demo-assessment.sh demo-assessment-output
+      - name: Demo - monitoring (mock MLflow, CSV upload, thresholds, breaches -> findings)
+        run: scripts/demo-monitoring.sh demo-monitoring-output
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.11.32"
@@ -187,6 +189,7 @@ jobs:
             demo-output/
             demo-review-output/
             demo-assessment-output/
+            demo-monitoring-output/
           if-no-files-found: ignore
       - name: Logs on failure
         if: failure()
