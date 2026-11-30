@@ -448,9 +448,9 @@ note = "A first draft, every row needing security review; encryption in transit 
 [[claim]]
 id = "TR-13"
 claim = "Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need"
-status = "not-built"
-evidence = ["services/rulebook/src/rulebook/impact.py"]
-note = "Impact and forecast are computed after publishing, not before."
+status = "proven"
+evidence = ["services/rulebook/tests/test_drafts_approval.py", "services/control-centre/tests/test_drafts_screen.py", "services/rulebook/src/rulebook/approval.py"]
+note = "The drafts screen shows the would-be findings by impact level and the reviewer hours against each group's capacity; publishing needs the ID of a current preview."
 
 [[claim]]
 id = "TR-14"

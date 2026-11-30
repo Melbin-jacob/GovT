@@ -225,6 +225,16 @@ path = "/drafts/batches/{batch_id}/publish"
 gate = "require"
 roles = ["governance-officer"]
 scope = "shared"
+note = "only with the ID of a current preview (shown first)"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/drafts/batches/{batch_id}/preview"
+gate = "require"
+roles = ["governance-officer"]
+scope = "platform"
+note = "the impact report of the version publishing would store (every tenant's systems)"
 
 [[route]]
 service = "rulebook"
@@ -1288,3 +1298,10 @@ functions = ["connector_hub/notify_api.py:deliver_due"]
 reads = "pending notification deliveries of every tenant"
 returns = "counts only (attempted, sent)"
 why = "The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows."
+
+[[exception]]
+service = "rulebook"
+functions = ["rulebook/approval.py:preview"]
+reads = "the inventory of every tenant (systems, impact levels, profiles)"
+returns = "the would-be impact report: affected systems by impact level and their tasks"
+why = "A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings."

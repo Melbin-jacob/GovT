@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-781 strings: 3 provided by the project owner, 778 unverified.
+785 strings: 3 provided by the project owner, 782 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -201,6 +201,7 @@ strings before any use outside the demo.
 | `drafts.error.not-new` | Seuls les nouveaux contrôles reçoivent un identifiant proposé. | Only new controls get a proposed ID. | Unverified, written by Claude Code |
 | `drafts.error.not-read` | Ouvrez cette ébauche dans les deux langues (cette page et la page de l'autre langue) avant de l'approuver; une ébauche modifiée depuis son ouverture doit être ouverte de nouveau. | Open this draft in both languages (this page and the other language's page) before approving; a draft changed since you opened it must be opened again. | Unverified, written by Claude Code |
 | `drafts.error.not-ready` | L'élément n'est pas prêt : les deux langues doivent avoir une ébauche. | The item is not ready: both languages need a draft. | Unverified, written by Claude Code |
+| `drafts.error.preview` | L'aperçu n'est plus à jour (l'inventaire ou les ébauches ont changé) : consultez-le de nouveau, puis publiez. | The preview is out of date (the inventory or the drafts changed): look at it again, then publish. | Unverified, written by Claude Code |
 | `drafts.error.reason` | Un rejet doit être motivé. | A rejection needs a reason. | Unverified, written by Claude Code |
 | `drafts.error.refused` | Le recueil de règles a refusé la demande. | The rulebook refused the request. | Unverified, written by Claude Code |
 | `drafts.error.role` | Votre rôle ne le permet pas : seul un agent de gouvernance approuve ou rejette, et seuls les réviseurs et les agents de gouvernance modifient. | Your role cannot do this: only a governance officer approves or rejects, and only reviewers and governance officers edit. | Unverified, written by Claude Code |
@@ -238,6 +239,9 @@ strings before any use outside the demo.
 | `drafts.old_clause` | Disposition {n}, version {v} | Clause {n}, version {v} | Unverified, written by Claude Code |
 | `drafts.other_language` | Ébauche en {language} : | {language} draft: | Unverified, written by Claude Code |
 | `drafts.pending` | Pas encore d'ébauche. | No draft yet. | Unverified, written by Claude Code |
+| `drafts.preview` | Avant la publication : ce que la version {version} va créer | Before publishing: what version {version} will create | Unverified, written by Claude Code |
+| `drafts.preview_intro` | La publication de cette version crée {findings} constatation(s) à examiner pour {systems} système(s), à partir de {controls} contrôle(s) modifié(s) ou nouveau(x). Les heures d'examen ci-dessous reposent sur le rythme d'examen mesuré ou provisoire. | Publishing this version creates {findings} finding(s) to review for {systems} system(s), from {controls} changed or new check(s). The reviewer hours below are based on the measured or placeholder review rate. | Unverified, written by Claude Code |
+| `drafts.preview_levels` | Constatations par niveau d'incidence | Findings by impact level | Unverified, written by Claude Code |
 | `drafts.proposed_id` | Identifiant du contrôle | Control ID | Unverified, written by Claude Code |
 | `drafts.proposed_id_hint` | Un identifiant séquentiel neutre (préfixe-C et trois chiffres). Un identifiant déjà utilisé ne peut jamais être réutilisé. | A neutral sequential ID (prefix-C and three digits). An ID that has ever been used cannot be used again. | Unverified, written by Claude Code |
 | `drafts.provenance` | Rédigée par | Drafted by | Unverified, written by Claude Code |

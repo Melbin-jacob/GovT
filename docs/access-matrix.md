@@ -39,7 +39,8 @@ the services behind them check the user's token again), `public`.
 | POST | `/drafts/items/{item_id}/approve` | require | GO | - | shared |  |
 | POST | `/drafts/items/{item_id}/reject` | require | GO | - | shared |  |
 | GET | `/drafts/batches/{batch_id}/publish-defaults` | require | AU, GO, RV | assessment-engine | shared |  |
-| POST | `/drafts/batches/{batch_id}/publish` | require | GO | - | shared |  |
+| POST | `/drafts/batches/{batch_id}/publish` | require | GO | - | shared | only with the ID of a current preview (shown first) |
+| GET | `/drafts/batches/{batch_id}/preview` | require | GO | - | platform | the impact report of the version publishing would store (every tenant's systems) |
 | GET | `/drafts/batches/{batch_id}/change-set` | require | AU, GO | - | shared |  |
 | GET | `/drafts/log/export` | require | AU, GO | - | shared |  |
 | GET | `/health` | public | - | - | public | probe |
@@ -199,3 +200,4 @@ fails if any other function widens the scope.
 | 8 | control-centre | `control_centre/cli.py:_housekeeping` | break-glass grants of every tenant (and, with retention, each tenant's settings) | the IDs of the grants it expired, to the job's log | The scheduled job acts on every tenant: it records each expiry in that tenant's access log. |
 | 9 | assessment-engine | `assessment_engine/monitoring_api.py:get_breaches` | monitoring results of every tenant (governance officer, or the hub's monitoring job) | system IDs, check IDs and breached measure codes only; no values | Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only. |
 | 10 | connector-hub | `connector_hub/notify_api.py:deliver_due` | pending notification deliveries of every tenant | counts only (attempted, sent) | The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows. |
+| 11 | rulebook | `rulebook/approval.py:preview` | the inventory of every tenant (systems, impact levels, profiles) | the would-be impact report: affected systems by impact level and their tasks | A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings. |

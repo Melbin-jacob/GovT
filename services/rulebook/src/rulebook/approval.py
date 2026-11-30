@@ -26,7 +26,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from rulebook import approval_log, catalog_rows, drafts, reading, store
+from govhub_shared import tenancy
+from rulebook import approval_log, catalog_rows, drafts, impact, reading, store
 from rulebook.golden import LANGS
 from rulebook.identity import APPROVER_ROLE, EDITOR_ROLES, Actor
 from rulebook.models import DraftBatch, DraftItem
@@ -304,16 +305,11 @@ def _section(session: Session, batch: DraftBatch, group_id: str) -> str:
     raise ApprovalError(409, f"unknown group {group_id}", "group")
 
 
-def publish(
-    session: Session, batch: DraftBatch, actor: Actor, source_date: str, checkpoint_file: str
-) -> dict[str, Any]:
-    if actor.role != APPROVER_ROLE:
-        raise ApprovalError(403, "only a governance officer publishes a version", "role")
-    _open(batch)
-    items = drafts.items_of(session, batch.id)
-    undecided = [i.seq for i in items if i.status not in ("approved", "rejected")]
-    if undecided:
-        raise ApprovalError(409, f"items {undecided} are not approved or rejected yet", "undecided")
+def build_candidate(
+    session: Session, batch: DraftBatch, source_date: str
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """The change set and the new version's documents (both languages), built in memory
+    from the decided items: what publishing would store. Nothing is written."""
     chosen = check_source_date(session, batch, source_date)
     last = approval_log.entries(session)[-1]
     head = f"seq {last.seq} {last.record_hash}"
@@ -350,6 +346,69 @@ def publish(
         )
     built = catalog_rows.build(rows, groups, settings, batch.catalog, source_name)
     require_parity(built["en"], built["fr"])
+    return changes, {str(k): v for k, v in built.items()}
+
+
+def _decided(session: Session, batch: DraftBatch) -> None:
+    _open(batch)
+    items = drafts.items_of(session, batch.id)
+    undecided = [i.seq for i in items if i.status not in ("approved", "rejected")]
+    if undecided:
+        raise ApprovalError(409, f"items {undecided} are not approved or rejected yet", "undecided")
+
+
+def preview(
+    session: Session, batch: DraftBatch, as_of: date, due_dates: impact.DueDatePolicy
+) -> dict[str, Any]:
+    """Before publishing: the impact report of the version publishing would store (every
+    tenant's systems: governance officers publish for all). Its ID must come back with
+    the publish request, so a version is published only after its preview was shown."""
+    _decided(session, batch)
+    source_date = source_date_bounds(session, batch)["default"]
+    changes, built = build_candidate(session, batch, source_date)
+    request = impact.ImpactRequest.model_validate({
+        "catalog": batch.catalog,
+        "catalog_change": {"from": batch.base_version, "to": changes["new_version"]},
+        "as_of": as_of.isoformat(),
+        "lang": "en",
+    })  # fmt: skip
+    candidate = impact.Candidate(changes["new_version"], built)
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        report = impact.build_report(session, request, due_dates, candidate=candidate)
+    return {
+        "catalog": batch.catalog,
+        "from": batch.base_version,
+        "to": changes["new_version"],
+        "as_of": as_of.isoformat(),
+        "preview_id": report["report_id"],
+        "report": report,
+    }
+
+
+def publish(
+    session: Session,
+    batch: DraftBatch,
+    actor: Actor,
+    source_date: str,
+    checkpoint_file: str,
+    *,
+    preview_id: str,
+    as_of: date,
+    due_dates: impact.DueDatePolicy,
+) -> dict[str, Any]:
+    if actor.role != APPROVER_ROLE:
+        raise ApprovalError(403, "only a governance officer publishes a version", "role")
+    _decided(session, batch)
+    shown = preview(session, batch, as_of, due_dates)
+    if preview_id != shown["preview_id"]:
+        raise ApprovalError(
+            409,
+            "the preview of this version is out of date or was not shown: open the preview "
+            "again before publishing",
+            "preview",
+        )
+    changes, built = build_candidate(session, batch, source_date)
+    head = str(changes["approval_log_head"])
     stored = {
         lang: store.store_catalog(
             session, built[lang], created_by=actor.id, derived_from=f"draft batch {batch.id}"
@@ -368,6 +427,7 @@ def publish(
         source_date=changes["source_date"],
         content_hashes={lang: stored[lang].content_hash for lang in LANGS},
         approval_log_head=head,
+        preview=preview_id,
     )
     checkpoint = approval_log.write_checkpoint(checkpoint_file, record)
     return {

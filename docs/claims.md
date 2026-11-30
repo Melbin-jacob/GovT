@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 38 |
+| Proven | 39 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 10 |
+| Not built | 9 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -95,7 +95,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | TR-10 | Tenant ID on every record with row-level security; separate profiles, queues and reports; master rulebook read-only | Proven | `services/rulebook/tests/test_tenant_isolation.py`<br>`services/review-desk/tests/test_tenant_isolation.py`<br>`services/assessment-engine/tests/test_tenant_isolation.py` |  |
 | TR-11 | The golden set runs on two or three model sizes; speed, accuracy and hardware published for each | Pending real data | `docs/model-setup.md`<br>`Makefile` | make real-run produces the report for one model at a time. |
 | TR-12 | Security design mapped to ITSG-33 for Protected B (encryption, customer-managed keys, no outbound calls, full access logging) | Pending external review | `docs/itsg-33-draft.md`<br>`deploy/tests/test_network_policy.py` | A first draft, every row needing security review; encryption in transit and key custody are the platform's. |
-| TR-13 | Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need | Not built | `services/rulebook/src/rulebook/impact.py` | Impact and forecast are computed after publishing, not before. |
+| TR-13 | Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need | Proven | `services/rulebook/tests/test_drafts_approval.py`<br>`services/control-centre/tests/test_drafts_screen.py`<br>`services/rulebook/src/rulebook/approval.py` | The drafts screen shows the would-be findings by impact level and the reviewer hours against each group's capacity; publishing needs the ID of a current preview. |
 | TR-14 | Review rate measured from the department's own timed reviews | Proven | `services/review-desk/tests/test_forecast.py` |  |
 | TR-15 | Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead | Not built | `services/review-desk/src/review_desk/forecast.py` | Neither staged rollout nor escalation is built. |
 | TR-16 | Missing inventory fields never block: Can't tell plus a data-gap task; non-standard ServiceNow fields mapped in configuration | Proven | `services/connector-hub/tests`<br>`data/config` |  |
@@ -110,7 +110,6 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 - **TR-2** A weekly blind human re-check of a sample of approved findings. No sampling or blind re-check workflow in the review desk.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
 - **TR-8** Batch-approve high-confidence, low-impact Met findings, one audit record per item. Decisions are one at a time.
-- **TR-13** Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need. Impact and forecast are computed after publishing, not before.
 - **TR-15** Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead. Neither staged rollout nor escalation is built.
 - **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
 

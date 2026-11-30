@@ -50,7 +50,7 @@ from govhub_shared.oscal import (
 from govhub_shared.text import normalize_for_match
 from rulebook import explain, store
 from rulebook import inventory as inv
-from rulebook.diff import FieldChange
+from rulebook.diff import FieldChange, diff_catalogs
 from rulebook.sources import store as source_store
 from rulebook.sources.diff import (
     METHOD,
@@ -385,7 +385,7 @@ def is_substantive(change: FieldChange) -> bool:
 
 
 def _catalog_findings(
-    session: Session, request: ImpactRequest, findings: Findings
+    session: Session, request: ImpactRequest, findings: Findings, candidate: Candidate | None
 ) -> dict[str, Any]:
     assert request.catalog_change is not None  # noqa: S101 - caller checks
     change = request.catalog_change
@@ -393,8 +393,13 @@ def _catalog_findings(
     for lang in ("en", "fr"):  # a change in either language counts
         try:
             results.append(
-                store.diff_versions(
-                    session, request.catalog, change.from_version, change.to_version, lang
+                diff_catalogs(
+                    _document(session, request.catalog, change.from_version, lang, candidate),
+                    _document(session, request.catalog, change.to_version, lang, candidate),
+                    catalog=request.catalog,
+                    lang=lang,
+                    from_version=change.from_version,
+                    to_version=change.to_version,
                 )
             )
         except store.NotFoundError:
@@ -512,17 +517,36 @@ def _monitoring_findings(
     }
 
 
+@dataclass(frozen=True)
+class Candidate:
+    """A version not stored yet (a pre-publish preview): its documents per language."""
+
+    version: str
+    documents: Mapping[str, Mapping[str, Any]]
+
+
+def _document(
+    session: Session, name: str, version: str, lang: str, candidate: Candidate | None
+) -> Mapping[str, Any]:
+    if candidate is not None and version == candidate.version:
+        return candidate.documents[lang]
+    doc: Mapping[str, Any] = store.get_version(session, name, version, lang).document
+    return doc
+
+
 def build_report(
     session: Session,
     request: ImpactRequest,
     due_dates: DueDatePolicy,
     visible: frozenset[str] | None = None,
+    candidate: Candidate | None = None,
 ) -> dict[str, Any]:
-    """``visible``: the caller's tenants (None: all); other tenants' systems are left out."""
+    """``visible``: the caller's tenants (None: all); other tenants' systems are left out.
+    ``candidate``: a version built in memory (preview), used in place of a stored one."""
     assert request.catalog_version is not None  # noqa: S101 - validated
-    catalog_doc = store.get_version(
-        session, request.catalog, request.catalog_version, request.lang
-    ).document
+    catalog_doc = _document(
+        session, request.catalog, request.catalog_version, request.lang, candidate
+    )
     controls = [c for c in iter_controls(catalog_doc) if c.prop("status") != "withdrawn"]
     by_id = {c.id: c for c in controls}
     findings = Findings()
@@ -530,7 +554,7 @@ def build_report(
     if request.source is not None:
         triggers["source"] = _source_findings(session, request, catalog_doc, controls, findings)
     if request.catalog_change is not None:
-        triggers["catalog"] = _catalog_findings(session, request, findings)
+        triggers["catalog"] = _catalog_findings(session, request, findings, candidate)
     if request.monitoring is not None:
         triggers["monitoring"] = _monitoring_findings(request, by_id, findings)
 
@@ -555,9 +579,13 @@ def build_report(
 
     snapshot, systems = inv.current_inventory(session)
     previous_doc = (
-        store.get_version(
-            session, request.catalog, request.catalog_change.from_version, request.lang
-        ).document
+        _document(
+            session,
+            request.catalog,
+            request.catalog_change.from_version,
+            request.lang,
+            candidate,
+        )
         if request.catalog_change is not None and findings.retired
         else None
     )

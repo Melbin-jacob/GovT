@@ -661,3 +661,7 @@
 "monitoring.notice.upload-failed" = "The file was not recorded (check its columns and values)."
 "monitoring.notice.synced" = "MLflow results are pulled and recorded."
 "monitoring.notice.sync-failed" = "MLflow could not be reached, or it is not configured."
+"drafts.preview" = "Before publishing: what version {version} will create"
+"drafts.preview_intro" = "Publishing this version creates {findings} finding(s) to review for {systems} system(s), from {controls} changed or new check(s). The reviewer hours below are based on the measured or placeholder review rate."
+"drafts.preview_levels" = "Findings by impact level"
+"drafts.error.preview" = "The preview is out of date (the inventory or the drafts changed): look at it again, then publish."

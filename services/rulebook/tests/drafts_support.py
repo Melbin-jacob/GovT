@@ -119,3 +119,16 @@ def approve(
     return client.post(
         f"/drafts/items/{item_id}/approve", json={"session_id": sid}, headers=headers
     )
+
+
+AS_OF = "2026-12-01"
+
+
+def publish(client: Any, batch_id: str, headers: Any = None, **body: Any) -> Any:
+    """Open the pre-publish preview, then publish with its ID (as the UI does)."""
+    who = headers if headers is not None else OFFICER
+    shown = client.get(f"/drafts/batches/{batch_id}/preview", params={"as_of": AS_OF},
+                       headers=who)  # fmt: skip
+    preview_id = shown.json().get("preview_id", "not-shown") if shown.status_code == 200 else "x"
+    return client.post(f"/drafts/batches/{batch_id}/publish",
+                       json={"preview_id": preview_id, "as_of": AS_OF, **body}, headers=who)  # fmt: skip

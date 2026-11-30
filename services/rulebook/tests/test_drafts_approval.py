@@ -17,6 +17,7 @@ from drafts_support import (
     create_batch,
     draft_everything,
     open_both,
+    publish,
 )
 from fastapi.testclient import TestClient
 from test_impact import seed
@@ -112,20 +113,16 @@ def test_source_date_default_and_guard(client: TestClient) -> None:
     # The later of the 2025-01-01 effective date and the previous SOURCE_DATE + 1 day.
     assert bounds["default"] == "2026-12-01T00:00:00Z" and bounds["version"] == "1.1.0"
     approve_all(client, batch)
-    early = client.post(
-        f"/drafts/batches/{batch['id']}/publish",
-        json={"source_date": "2026-11-30T00:00:00Z"},
-        headers=OFFICER,
-    )
+    early = publish(client, batch["id"], source_date="2026-11-30T00:00:00Z")
     assert early.status_code == 422 and early.json()["detail"]["code"] == "source-date"
 
 
 def test_publish_builds_version_1_1_0(client: TestClient, checkpoint_file: Path) -> None:
     batch = drafted_batch(client)
-    undecided = client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER)
+    undecided = publish(client, batch["id"])
     assert undecided.json()["detail"]["code"] == "undecided"
     approve_all(client, batch)
-    resp = client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER)
+    resp = publish(client, batch["id"])
     assert resp.status_code == 200, resp.json()
     out = resp.json()
     assert (out["version"], out["source_date"], out["checkpoint"]) == (
@@ -163,7 +160,7 @@ def test_publish_builds_version_1_1_0(client: TestClient, checkpoint_file: Path)
     assert json.loads(lines[-1])["seq"] == log["head_seq"]
     change_set = client.get(f"/drafts/batches/{batch['id']}/change-set").json()
     assert change_set["new_version"] == "1.1.0" and len(change_set["changes"]) == 13
-    again = client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER)
+    again = publish(client, batch["id"])
     assert again.json()["detail"]["code"] == "batch-closed"
 
 
@@ -179,5 +176,36 @@ def test_rejecting_a_reference_update_leaves_a_stale_link(client: TestClient) ->
             )
         else:
             approve(client, batch["id"], item["id"])
-    resp = client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER)
+    resp = publish(client, batch["id"])
     assert resp.status_code == 409 and resp.json()["detail"]["code"] == "stale-links"
+
+
+def test_the_preview_shows_the_findings_and_must_be_current(client: TestClient) -> None:
+    batch = drafted_batch(client)
+    early = client.get(f"/drafts/batches/{batch['id']}/preview", params={"as_of": "2026-12-01"},
+                       headers=OFFICER)  # fmt: skip
+    assert early.status_code == 409 and early.json()["detail"]["code"] == "undecided"
+    approve_all(client, batch)
+    reviewer = client.get(f"/drafts/batches/{batch['id']}/preview",
+                          params={"as_of": "2026-12-01"}, headers=REVIEWER)  # fmt: skip
+    assert reviewer.status_code == 403  # governance officers publish, so they preview
+    shown = client.get(f"/drafts/batches/{batch['id']}/preview", params={"as_of": "2026-12-01"},
+                       headers=OFFICER).json()  # fmt: skip
+    assert (shown["from"], shown["to"]) == ("1.0.0", "1.1.0")
+    report = shown["report"]
+    assert report["report_id"] == shown["preview_id"]
+    assert report["summary"]["findings_to_review"] > 0  # every tenant's systems
+    assert set(report["summary"]["findings_by_impact_level"]) <= {"I", "II", "III", "IV"}
+    affected = {c["id"] for c in report["affected_controls"]}
+    assert {"WID-C001", "WID-C002", "WID-6.2.1"} <= affected
+    # Nothing was stored by the preview.
+    assert client.get("/catalogs/example-widgets/versions/1.1.0").status_code == 404
+    stale = client.post(f"/drafts/batches/{batch['id']}/publish",
+                        json={"preview_id": "0" * 16, "as_of": "2026-12-01"}, headers=OFFICER)  # fmt: skip
+    assert stale.status_code == 409 and stale.json()["detail"]["code"] == "preview"
+    ok = publish(client, batch["id"])
+    assert ok.status_code == 200, ok.json()
+    entries = client.get("/drafts/log/export").text.splitlines()
+    published_record = json.loads(json.loads(entries[-1])["record"])
+    assert published_record["action"] == "published"
+    assert published_record["preview"] == shown["preview_id"]

@@ -265,12 +265,14 @@ def test_publish_sends_the_chosen_date(ui: TestClient, hub: FakeHub) -> None:
         "POST", f"/drafts/batches/{DRAFT_BATCH}/publish", fixture("drafts-published.json")
     )
     resp = ui.post(
-        f"/en/drafts/{DRAFT_BATCH}/publish", data={"source_date": "2026-12-03"},
+        f"/en/drafts/{DRAFT_BATCH}/publish",
+        data={"source_date": "2026-12-03", "preview_id": "p1", "as_of": "2026-12-01"},
         follow_redirects=False,
     )  # fmt: skip
     assert "notice=published" in resp.headers["location"]
     (sent,) = [r for r in hub.rulebook.requests if r.method == "POST"]
-    assert _json(sent) == {"source_date": "2026-12-03T00:00:00Z"}
+    assert _json(sent) == {"source_date": "2026-12-03T00:00:00Z", "preview_id": "p1",
+                           "as_of": "2026-12-01"}  # fmt: skip
     assert caller(sent).has("governance-officer")
 
 
@@ -441,3 +443,36 @@ def test_a_published_batch_records_no_views(ui: TestClient, hub: FakeHub) -> Non
     stub_drafts(hub, "published")
     ui.get(PAGE.format(lang="en"))
     assert not _posts(hub, "/drafts/sessions") and not _posts(hub, "/views")
+
+
+PREVIEW = {
+    "catalog": "example-widgets", "from": "1.0.0", "to": "1.1.0", "as_of": "2026-12-01",
+    "preview_id": "abc123preview000",
+    "report": {"report_id": "abc123preview000",
+               "summary": {"findings_to_review": 20, "affected_systems": 7, "affected_controls": 6,
+                           "findings_by_impact_level": {"IV": 5, "III": 7, "II": 5, "I": 3}}},
+}  # fmt: skip
+FORECAST = {
+    "findings": 20, "reviewer_hours": 6.7,
+    "rate": {"minutes_per_finding": 20, "source": "PLACEHOLDER", "samples": 0, "min_samples": 20},
+    "by_tenant": [{"tenant": "office-fictional-permits", "findings": 9, "reviewer_hours": 3.0,
+                   "capacity_hours_per_week": 2, "capacity_source": "PLACEHOLDER",
+                   "exceeds_weekly_capacity": True, "weeks_needed": 2}],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_the_preview_comes_before_publishing(ui: TestClient, hub: FakeHub, lang: str) -> None:
+    stub_drafts(hub, "decided")
+    hub.rulebook.on("GET", f"/drafts/batches/{DRAFT_BATCH}/preview", PREVIEW)
+    hub.desk.on("POST", "/forecast", FORECAST)
+    sign_in(ui, "demo-officer-01")
+    html = ui.get(PAGE.format(lang=lang)).text
+    assert 'data-preview="abc123preview000"' in html
+    assert 'name="preview_id" value="abc123preview000"' in html
+    assert 'data-level="IV"' in html and "badge-over-capacity" in html
+    (asked,) = [r for r in hub.rulebook.requests if r.url.path.endswith("/preview")]
+    assert asked.url.params["as_of"] == "2026-12-01"
+    # A reviewer sees no preview (governance officers publish).
+    sign_in(ui, "demo-reviewer-01")
+    assert "data-preview" not in ui.get(PAGE.format(lang=lang)).text

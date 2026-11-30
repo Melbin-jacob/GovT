@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from drafts_support import OFFICER
+from drafts_support import publish
 from fastapi.testclient import TestClient
 from test_drafts_approval import approve_all, checkpoint_file, drafted_batch  # noqa: F401
 
@@ -21,10 +21,7 @@ DEMO = REPO / "data" / "demo"
 def published(client: TestClient) -> dict:  # type: ignore[type-arg]
     batch = drafted_batch(client)
     approve_all(client, batch)
-    assert (
-        client.post(f"/drafts/batches/{batch['id']}/publish", json={}, headers=OFFICER).status_code
-        == 200
-    )
+    assert publish(client, batch["id"]).status_code == 200
     return client.get(f"/drafts/batches/{batch['id']}/change-set").json()  # type: ignore[no-any-return]
 
 
