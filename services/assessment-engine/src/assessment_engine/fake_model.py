@@ -30,6 +30,12 @@ def health() -> dict[str, str]:
     return {"status": "ok", "model": "scripted fake (no real model)"}
 
 
+@app.get("/v1/models")
+def models() -> dict[str, Any]:
+    """Like an OpenAI-compatible server's model list (``make real-run`` checks it)."""
+    return {"object": "list", "data": [{"id": "scripted-fake-v1", "object": "model"}]}
+
+
 @app.post("/v1/chat/completions")
 def chat(body: dict[str, Any]) -> dict[str, Any]:
     schema = (body.get("response_format") or {}).get("json_schema") or {}

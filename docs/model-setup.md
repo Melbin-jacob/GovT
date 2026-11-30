@@ -131,3 +131,26 @@ Pass it as `--hardware`; for the report, fill `docs/accuracy-footprint.md`:
 ps -o rss= -p "$(pgrep -f llama-server)" | awk '{printf "%.1f GB RAM\n", $1/1048576}'  # CPU
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv                      # GPU
 ```
+
+## One command: `make real-run`
+
+With a model server running (any section above), this checks the server, runs both
+harnesses (assessments and rulebook drafts) on the **synthetic** cases only, runs both
+release gates, and writes `real-run-output/report.md`:
+
+```bash
+MODEL_GATEWAY_URL=http://127.0.0.1:8080 MODEL_GATEWAY_MODEL=qwen3-8b \
+MODEL_GATEWAY_ALLOWED_HOSTS=127.0.0.1 REAL_RUN_HARDWARE="8 cores, 32 GB RAM, no GPU" \
+make real-run
+```
+
+- It refuses (exit 2) if the URL's host is not in `MODEL_GATEWAY_ALLOWED_HOSTS` or the
+  server does not answer `/v1/models`.
+- The report holds numbers, codes and case IDs only (model, hardware, timings, agreement,
+  calibration, injection resistance, gate outcomes), labelled DRAFT GOLDEN SET and
+  synthetic. Before writing it, the script scans it for any sentence of the synthetic
+  cases, evidence or drafting batches and refuses (exit 1) if one appears.
+- Send `report.md` only. The other files in `real-run-output/` are the harnesses' full
+  run files; they stay on your machine.
+- A failed gate is reported in the file, not an error: the point is to see how the model
+  does.

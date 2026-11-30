@@ -1,4 +1,4 @@
-.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-ui accuracy servicenow-check
+.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-ui accuracy real-run servicenow-check
 
 setup:  ## Install all workspace packages and dev tools
 	uv sync --all-packages --frozen
@@ -49,6 +49,9 @@ accuracy:  ## Accuracy harness on the synthetic cases (recorded replies, no mode
 		--out accuracy-output --hardware "recorded replies, no model" --write-latest accuracy-output/latest-drafting.json
 	uv run assessment-engine accuracy gate --run accuracy-output/latest-drafting.json \
 		--baseline data/accuracy/synthetic-demo/drafting/baseline.json --scores synthetic-demo
+
+real-run:  ## Both accuracy harnesses on the synthetic cases with a real local model server; writes real-run-output/report.md (no evidence text)
+	uv run python scripts/real_run.py
 
 demo-ui:  ## Click through the web UI (EN/FR) in Chromium with axe scans; after `make demo-review`
 	CONTROL_CENTRE_URL=$${CONTROL_CENTRE_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output \
