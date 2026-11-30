@@ -57,8 +57,11 @@ demo-ui:  ## Click through the web UI (EN/FR) in Chromium with axe scans; after 
 chart-check:  ## Lint the Helm charts and validate the rendered manifests (needs helm, kubeconform)
 	helm lint deploy/helm/govhub -f deploy/helm/govhub/values-demo.yaml
 	helm lint deploy/helm/govhub-postgres
-	for v in values-demo.yaml; do \
-		helm template t deploy/helm/govhub -f deploy/helm/govhub/$$v | kubeconform -strict -summary -kubernetes-version 1.31.0 - || exit 1; \
+	helm lint deploy/helm/govhub -f deploy/helm/govhub/values-production.yaml
+	# Route and EgressFirewall (OpenShift) have no standard schema: skipped, rendered in tests.
+	for v in values-demo.yaml values-production.yaml; do \
+		helm template t deploy/helm/govhub -f deploy/helm/govhub/$$v \
+			| kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.31.0 - || exit 1; \
 	done
 	helm template t deploy/helm/govhub-postgres | kubeconform -strict -summary -kubernetes-version 1.31.0 -
 

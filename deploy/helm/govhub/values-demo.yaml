@@ -18,3 +18,9 @@ model:
 components:
   control-centre:
     args: ["--seed-tenants", "data/demo/tenants.toml"]
+
+demo:
+  mockServicenow: true
+  fakeModel: true
+  keycloak:
+    enabled: false   # demo mode needs no sign-in provider; set true to try OIDC in-cluster

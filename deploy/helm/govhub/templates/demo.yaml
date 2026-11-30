@@ -1,0 +1,159 @@
+{{- /* Demo-only pieces: the mock ServiceNow, the scripted fake model and, optionally,
+Keycloak with the fictional realm. Off unless the values turn them on (values-demo.yaml).
+Production values never enable them. */ -}}
+{{- $pieces := list }}
+{{- if .Values.demo.mockServicenow }}
+{{- $pieces = append $pieces (dict "name" "mock-servicenow" "image" "connector-hub" "args" (list "connector-hub" "mock-servicenow" "--host" "0.0.0.0" "--port" "8000") "ready" "/__mock/health" "env" (dict)) }}
+{{- end }}
+{{- if .Values.demo.fakeModel }}
+{{- $pieces = append $pieces (dict "name" "fake-model" "image" "assessment-engine" "args" (list "assessment-engine" "fake-model" "--host" "0.0.0.0" "--port" "8000") "ready" "/health" "env" (dict "FAKE_MODEL_RECORDINGS" "/app/data/accuracy/synthetic-demo/recordings")) }}
+{{- end }}
+{{- range $pieces }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ .name }}
+    app.kubernetes.io/component: demo
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/name: {{ .name }}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ .name }}
+    app.kubernetes.io/component: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/name: {{ .name }}
+  template:
+    metadata:
+      labels:
+        {{- include "govhub.labels" $ | nindent 8 }}
+        app.kubernetes.io/name: {{ .name }}
+        app.kubernetes.io/component: demo
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "govhub.podSecurity" $ | nindent 8 }}
+      containers:
+        - name: {{ .name }}
+          image: {{ include "govhub.image" (dict "root" $ "image" .image) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: {{ toJson .args }}
+          securityContext:
+            {{- include "govhub.containerSecurity" $ | nindent 12 }}
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            {{- range $k, $v := .env }}
+            - {name: {{ $k }}, value: {{ $v | quote }}}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: {{ .ready }}, port: http}
+            periodSeconds: 5
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        {{- include "govhub.tmpVolume" $ | nindent 8 }}
+{{- end }}
+{{- if .Values.demo.keycloak.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realm
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+    app.kubernetes.io/name: keycloak
+data:
+  govhub-realm.json: |-
+    {{- .Files.Get "files/govhub-realm.json" | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: demo
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/name: keycloak
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/name: keycloak
+  template:
+    metadata:
+      labels:
+        {{- include "govhub.labels" . | nindent 8 }}
+        app.kubernetes.io/name: keycloak
+        app.kubernetes.io/component: demo
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "govhub.podSecurity" . | nindent 8 }}
+      containers:
+        - name: keycloak
+          image: {{ .Values.demo.keycloak.image }}
+          args: ["start-dev", "--import-realm"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            # Keycloak writes its development database and caches under /opt/keycloak/data.
+            readOnlyRootFilesystem: false
+            capabilities: {drop: ["ALL"]}
+          env:
+            - {name: KC_BOOTSTRAP_ADMIN_USERNAME, value: admin}
+            - {name: KC_BOOTSTRAP_ADMIN_PASSWORD, value: dev-only-admin}  # fictional demo realm only
+            - {name: KC_HOSTNAME, value: {{ .Values.demo.keycloak.hostname | quote }}}
+            - {name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true"}
+            - {name: KC_HEALTH_ENABLED, value: "true"}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: management, containerPort: 9000}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: management}
+            periodSeconds: 5
+            failureThreshold: 60
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          configMap: {name: keycloak-realm}
+{{- end }}

@@ -1,0 +1,25 @@
+{{- /* OpenShift (OVN-Kubernetes) only: allow outbound traffic to named hosts and deny the
+rest of the internet for the whole namespace. NetworkPolicies still decide WHICH pod may
+use each destination; this adds host names, which NetworkPolicies cannot express.
+ServiceNow's addresses can change, so a DNS name here stays correct when IP lists would
+not. Exactly one EgressFirewall per namespace, named "default". */ -}}
+{{- if .Values.egressFirewall.enabled }}
+apiVersion: k8s.ovn.org/v1
+kind: EgressFirewall
+metadata:
+  name: default
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  egress:
+    {{- range .Values.egressFirewall.allowDNSNames }}
+    - type: Allow
+      to: {dnsName: {{ . | quote }}}
+    {{- end }}
+    {{- range .Values.egressFirewall.allowCIDRs }}
+    - type: Allow
+      to: {cidrSelector: {{ . | quote }}}
+    {{- end }}
+    - type: Deny
+      to: {cidrSelector: 0.0.0.0/0}
+{{- end }}

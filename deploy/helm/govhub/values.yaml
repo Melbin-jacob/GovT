@@ -62,6 +62,51 @@ evidence:
 
 storageClassName: ""   # empty: the cluster default
 
+# The scheduled job (grants expiry, retention); control-centre's service identity.
+housekeeping:
+  enabled: true
+  schedule: "17 3 * * *"
+
+# How people reach control-centre: route (OpenShift), ingress, or none (port-forward).
+expose:
+  type: none
+  host: ""
+  ingressClassName: ""
+  tlsSecretName: ""
+
+# Network rules (templates/networkpolicy.yaml): deny by default, allow only what the code
+# calls. External destinations are IP ranges: standard NetworkPolicies cannot name hosts.
+# ServiceNow's and the sign-in provider's addresses can change: keep these lists current,
+# or use the OpenShift EgressFirewall (host names) in addition (egressFirewall below).
+networkPolicy:
+  enabled: true
+  dns:   # cluster DNS. OpenShift: {kubernetes.io/metadata.name: openshift-dns},
+         # {dns.operator.openshift.io/daemonset-dns: default}, ports [5353]
+    namespaceLabels: {kubernetes.io/metadata.name: kube-system}
+    podLabels: {k8s-app: kube-dns}
+    ports: [53]
+  usersFrom: []        # who may open control-centre (router/ingress namespace); empty: anyone
+  servicenow: {cidrs: [], ports: [443]}   # only connector-hub
+  signIn: {cidrs: [], ports: [443]}       # only control-centre
+  model: {cidrs: [], ports: [443]}        # only assessment-engine
+  postgres: {cidrs: []}                   # an external PostgreSQL (database clients only)
+
+# OpenShift only: an EgressFirewall naming the allowed hosts (one per namespace). It
+# applies to the whole namespace, so it complements, never replaces, the policies above.
+egressFirewall:
+  enabled: false
+  allowDNSNames: []    # e.g. [example.service-now.com, login.microsoftonline.com]
+  allowCIDRs: []
+
+# Demo-only pieces (values-demo.yaml turns them on; production never).
+demo:
+  mockServicenow: false
+  fakeModel: false
+  keycloak:
+    enabled: false
+    image: quay.io/keycloak/keycloak:26.0.7@sha256:4388e2379b7e870a447adbe7b80bd61f5fbf04e925832b19669fda4957f05a81
+    hostname: http://127.0.0.1:8080
+
 components:
   rulebook:
     database: rulebook

@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 USERS = ROOT / "data/demo/users.toml"
 TENANTS = ROOT / "data/demo/tenants.toml"
 OUT = ROOT / "docker/keycloak/govhub-realm.json"
+# The same realm for the Helm chart's optional demo Keycloak (Helm reads only chart files).
+OUTS = (OUT, ROOT / "deploy/helm/govhub/files/govhub-realm.json")
 TENANT_ROLES = ("system-owner", "reviewer", "tenant-admin", "auditor")
 PLATFORM_ROLES = ("governance-officer", "platform-admin")
 DEV_PASSWORD = "dev-only-fictional"  # noqa: S105 - fictional demo users, local and CI only
@@ -99,12 +101,14 @@ def realm() -> dict[str, object]:
 def main(argv: list[str]) -> int:
     text = json.dumps(realm(), indent=1, ensure_ascii=False) + "\n"
     if "--check" in argv:
-        if OUT.read_text("utf-8") != text:
-            print("docker/keycloak/govhub-realm.json is stale: run scripts/make_keycloak_realm.py")
-            return 1
-        return 0
-    OUT.write_text(text, "utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}")
+        stale = [o for o in OUTS if not o.is_file() or o.read_text("utf-8") != text]
+        for o in stale:
+            print(f"{o.relative_to(ROOT)} is stale: run scripts/make_keycloak_realm.py")
+        return 1 if stale else 0
+    for o in OUTS:
+        o.parent.mkdir(parents=True, exist_ok=True)
+        o.write_text(text, "utf-8")
+        print(f"wrote {o.relative_to(ROOT)}")
     return 0
 
 

@@ -1,0 +1,196 @@
+{{- /* Network rules of CLAUDE.md, enforced by the cluster: every hub pod denies all
+traffic in and out, then gets exactly the connections the code makes.
+  - Only connector-hub reaches ServiceNow; only control-centre reaches the sign-in
+    provider; only assessment-engine reaches the model server.
+  - Calls between services: only the pairs below (who calls whom), on port 8000.
+  - Every pod may use cluster DNS; database clients may reach Postgres.
+External destinations are IP ranges (standard NetworkPolicies cannot name hosts; on
+OpenShift, templates/egressfirewall.yaml can) or, in the demo, the in-cluster stand-in. */ -}}
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $calls := dict
+  "control-centre" (list "rulebook" "review-desk" "connector-hub" "assessment-engine")
+  "review-desk" (list "assessment-engine" "connector-hub")
+  "assessment-engine" (list "rulebook" "review-desk")
+  "connector-hub" (list "rulebook")
+  "rulebook" (list)
+  "housekeeping" (list "assessment-engine") }}
+{{- $external := dict
+  "connector-hub" (dict "spec" $np.servicenow "demoPod" (ternary "mock-servicenow" "" .Values.demo.mockServicenow))
+  "control-centre" (dict "spec" $np.signIn "demoPod" (ternary "keycloak" "" .Values.demo.keycloak.enabled))
+  "assessment-engine" (dict "spec" $np.model "demoPod" (ternary "fake-model" "" .Values.demo.fakeModel)) }}
+{{- $selector := dict "app.kubernetes.io/part-of" "govhub" }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-default-deny
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{ toJson $selector }}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-dns
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{ toJson $selector }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {{ toJson $np.dns.namespaceLabels }}
+          podSelector:
+            matchLabels: {{ toJson $np.dns.podLabels }}
+      ports:
+        {{- range $np.dns.ports }}
+        - {protocol: UDP, port: {{ . }}}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+{{- range $name, $callees := $calls }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-{{ $name }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: {{ $name }}}
+  policyTypes: [Ingress, Egress]
+  {{- $callers := list }}
+  {{- range $caller, $targets := $calls }}{{ if has $name $targets }}{{ $callers = append $callers $caller }}{{ end }}{{ end }}
+  {{- if not (or $callers (eq $name "control-centre")) }}
+  ingress: []
+  {{- else }}
+  ingress:
+    {{- if $callers }}
+    - from:
+        {{- range $callers }}
+        - podSelector: {matchLabels: {app.kubernetes.io/name: {{ . }}}}
+        {{- end }}
+      ports: [{protocol: TCP, port: 8000}]
+    {{- end }}
+    {{- if eq $name "control-centre" }}
+    # People: through the router or ingress controller (or a port-forward).
+    - {{- with $np.usersFrom }}
+      from: {{ toJson . }}
+      {{- end }}
+      ports: [{protocol: TCP, port: 8000}]
+    {{- end }}
+  {{- end }}
+  {{- $ext := get $external $name }}
+  {{- if not (or $callees (and $ext (or $ext.spec.cidrs $ext.demoPod))) }}
+  egress: []
+  {{- else }}
+  egress:
+    {{- if $callees }}
+    - to:
+        {{- range $callees }}
+        - podSelector: {matchLabels: {app.kubernetes.io/name: {{ . }}}}
+        {{- end }}
+      ports: [{protocol: TCP, port: 8000}]
+    {{- end }}
+    {{- with get $external $name }}
+    {{- if or .spec.cidrs .demoPod }}
+    - to:
+        {{- range .spec.cidrs }}
+        - ipBlock: {cidr: {{ . }}}
+        {{- end }}
+        {{- with .demoPod }}
+        - podSelector: {matchLabels: {app.kubernetes.io/name: {{ . }}}}
+        {{- end }}
+      ports:
+        {{- range .spec.ports }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+        {{- if .demoPod }}
+        - {protocol: TCP, port: {{ ternary 8080 8000 (eq .demoPod "keycloak") }}}
+        {{- end }}
+    {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+---
+# Database clients (services, migration Jobs, the housekeeping job) reach Postgres only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-database-clients
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {govhub.io/database-client: "true"}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app.kubernetes.io/name: postgres}}
+        {{- range $np.postgres.cidrs }}
+        - ipBlock: {cidr: {{ . }}}
+        {{- end }}
+      ports: [{protocol: TCP, port: {{ $.Values.database.port }}}]
+---
+# The in-cluster (demo) Postgres: reached by database clients and its own init Job only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-postgres
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {govhub.io/database-client: "true"}}
+        - podSelector: {matchLabels: {app.kubernetes.io/name: postgres-init}}
+      ports: [{protocol: TCP, port: 5432}]
+  egress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-postgres-init
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: postgres-init}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app.kubernetes.io/name: postgres}}
+      ports: [{protocol: TCP, port: 5432}]
+{{- range $demo, $caller := dict "mock-servicenow" "connector-hub" "fake-model" "assessment-engine" "keycloak" "control-centre" }}
+---
+# Demo stand-in {{ $demo }}: reached only by {{ $caller }}{{ if eq $demo "keycloak" }} and people's browsers{{ end }}; it calls nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: govhub-{{ $demo }}
+  labels:
+    {{- include "govhub.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: {{ $demo }}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app.kubernetes.io/name: {{ $caller }}}}
+    {{- if eq $demo "keycloak" }}
+    - {{- with $np.usersFrom }}
+      from: {{ toJson . }}
+      {{- end }}
+      ports: [{protocol: TCP, port: 8080}]
+    {{- end }}
+  egress: []
+{{- end }}
+{{- end }}

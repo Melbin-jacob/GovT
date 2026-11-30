@@ -57,9 +57,6 @@ spec:
         app.kubernetes.io/name: {{ $name }}
         app.kubernetes.io/component: service
         govhub.io/database-client: {{ if $c.database }}"true"{{ else }}"false"{{ end }}
-      annotations:
-        # Roll the pods when the trust file changes (key rotation, docs/deployment.md).
-        govhub.io/trust-revision: {{ $.Values.keys.trustRevision | default "1" | quote }}
     spec:
       automountServiceAccountToken: false
       securityContext:

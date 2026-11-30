@@ -1,0 +1,56 @@
+{{- /* The scheduled job: expires break-glass grants and applies each tenant's retention
+period (docs/identity.md). It runs as control-centre's SERVICE identity (all tenants) with
+its own key Secret, and as the app role in the database. */ -}}
+{{- if .Values.housekeeping.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: housekeeping
+  labels:
+    {{- include "govhub.labels" . | nindent 4 }}
+    app.kubernetes.io/name: housekeeping
+    app.kubernetes.io/component: job
+spec:
+  schedule: {{ .Values.housekeeping.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            {{- include "govhub.labels" . | nindent 12 }}
+            app.kubernetes.io/name: housekeeping
+            app.kubernetes.io/component: job
+            govhub.io/database-client: "true"
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            {{- include "govhub.podSecurity" . | nindent 12 }}
+          containers:
+            - name: housekeeping
+              image: {{ include "govhub.image" (dict "root" . "image" "control-centre") }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              args: ["control-centre", "housekeeping"]
+              securityContext:
+                {{- include "govhub.containerSecurity" . | nindent 16 }}
+              env:
+                - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+                {{- include "govhub.keyEnv" . | nindent 16 }}
+                {{- include "govhub.dbPasswordEnv" . | nindent 16 }}
+                - name: CONTROL_CENTRE_DATABASE_URL
+                  value: {{ include "govhub.dbUrl" (dict "root" . "user" .Values.database.appUser "passwordVar" "GOVHUB_DB_APP_PASSWORD" "name" "control_centre") | quote }}
+                - {name: ASSESSMENT_ENGINE_URL, value: "http://assessment-engine:8000"}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+                {{- include "govhub.keyMounts" . | nindent 16 }}
+          volumes:
+            {{- include "govhub.tmpVolume" . | nindent 12 }}
+            {{- include "govhub.keyVolumes" (dict "root" . "issuer" "control-centre-service") | nindent 12 }}
+{{- end }}

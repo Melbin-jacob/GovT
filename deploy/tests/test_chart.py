@@ -8,34 +8,16 @@ installs it. The charts' behaviour on a cluster is tested by CI's kind job.
 
 from __future__ import annotations
 
-import os
-import shutil
-import subprocess
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+from chart_support import CHART, HELM, PG_CHART, ROOT, render
 
-ROOT = Path(__file__).resolve().parents[2]
-CHART = ROOT / "deploy/helm/govhub"
-PG_CHART = ROOT / "deploy/helm/govhub-postgres"
-HELM = os.environ.get("HELM") or shutil.which("helm")
 SERVICES = ("rulebook", "review-desk", "assessment-engine", "connector-hub", "control-centre")
 WITH_DATABASE = ("rulebook", "review-desk", "assessment-engine", "control-centre")
 
 pytestmark = pytest.mark.skipif(HELM is None, reason="helm not installed (set HELM or PATH)")
-
-
-def render(chart: Path = CHART, *values: str, sets: tuple[str, ...] = ()) -> list[dict[str, Any]]:
-    args = [str(HELM), "template", "t", str(chart)]
-    for v in values:
-        args += ["-f", str(chart / v)]
-    for s in sets:
-        args += ["--set", s]
-    out = subprocess.run(args, check=True, capture_output=True, text=True).stdout
-    return [d for d in yaml.safe_load_all(out) if d]
 
 
 def pod_specs(docs: list[dict[str, Any]]) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -140,3 +122,52 @@ def test_one_deployment_per_service_and_only_control_centre_is_meant_for_users()
     docs = render(CHART, "values-demo.yaml")
     names = {d["metadata"]["name"] for d in docs if d["kind"] == "Deployment"}
     assert set(SERVICES) <= names
+
+
+def _names(docs: list[dict[str, Any]], kind: str) -> set[str]:
+    return {d["metadata"]["name"] for d in docs if d["kind"] == kind}
+
+
+def test_demo_pieces_only_when_turned_on() -> None:
+    demo = _names(render(CHART, "values-demo.yaml"), "Deployment")
+    assert {"mock-servicenow", "fake-model"} <= demo and "keycloak" not in demo
+    neutral = _names(render(CHART), "Deployment")
+    assert not neutral & {"mock-servicenow", "fake-model", "keycloak"}
+    with_kc = render(CHART, "values-demo.yaml", sets=("demo.keycloak.enabled=true",))
+    assert "keycloak" in _names(with_kc, "Deployment")
+    (realm,) = [
+        d for d in with_kc if d["kind"] == "ConfigMap" and d["metadata"]["name"] == "keycloak-realm"
+    ]
+    assert (ROOT / "docker/keycloak/govhub-realm.json").read_text("utf-8").strip() == \
+        realm["data"]["govhub-realm.json"].strip()  # fmt: skip
+    (kc,) = [
+        d for d in with_kc if d["kind"] == "Deployment" and d["metadata"]["name"] == "keycloak"
+    ]
+    assert "@sha256:" in kc["spec"]["template"]["spec"]["containers"][0]["image"]  # pinned
+
+
+def test_housekeeping_runs_as_control_centres_service_identity() -> None:
+    docs = render(CHART, "values-demo.yaml")
+    (job,) = [d for d in docs if d["kind"] == "CronJob"]
+    spec = job["spec"]["jobTemplate"]["spec"]["template"]["spec"]
+    assert spec["containers"][0]["args"] == ["control-centre", "housekeeping"]
+    secrets = [v["secret"]["secretName"] for v in spec["volumes"] if "secret" in v]
+    assert secrets == ["govhub-key-control-centre-service"]
+    url = _env(spec["containers"][0])["CONTROL_CENTRE_DATABASE_URL"]
+    assert url.startswith("postgresql+psycopg://govhub_app:")
+
+
+def test_control_centre_is_exposed_by_route_or_ingress_only() -> None:
+    assert not [d for d in render(CHART, "values-demo.yaml") if d["kind"] in ("Route", "Ingress")]
+    (route,) = [d for d in render(CHART, sets=("expose.type=route", "expose.host=hub.example.org"))
+                if d["kind"] == "Route"]  # fmt: skip
+    assert (
+        route["spec"]["to"]["name"] == "control-centre"
+        and route["spec"]["tls"]["termination"] == "edge"
+    )
+    (ing,) = [d for d in render(CHART, sets=("expose.type=ingress", "expose.host=hub.example.org"))
+              if d["kind"] == "Ingress"]  # fmt: skip
+    backends = [
+        p["backend"]["service"]["name"] for r in ing["spec"]["rules"] for p in r["http"]["paths"]
+    ]
+    assert backends == ["control-centre"]

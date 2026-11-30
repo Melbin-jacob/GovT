@@ -88,6 +88,7 @@ pythonpath = [
     "services/control-centre/tests",
     "services/control-centre/e2e",
     "services/assessment-engine/tests",
+    "deploy/tests",
 ]
 addopts = "-ra --import-mode=importlib"
 filterwarnings = [
