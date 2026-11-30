@@ -66,6 +66,8 @@ storageClassName: ""   # empty: the cluster default
 housekeeping:
   enabled: true
   schedule: "17 3 * * *"
+  # Turn monitoring breaches into findings each night (MONITORING_SWEEP).
+  monitoringSweep: true
 
 # How people reach control-centre: route (OpenShift), ingress, or none (port-forward).
 expose:

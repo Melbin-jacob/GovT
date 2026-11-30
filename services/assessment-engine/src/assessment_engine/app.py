@@ -443,6 +443,9 @@ def is_monitoring_finding(finding: dict[str, Any]) -> bool:
 class SystemRunBody(BaseModel):
     as_of: date
     control_ids: list[str] | None = Field(default=None, description="Default: all open")
+    monitoring_only: bool = Field(
+        default=False, description="Only findings raised by a monitoring breach (plain code)"
+    )
 
 
 @app.post("/systems/{system_id}/assess-open-findings", tags=["assessments"])
@@ -465,7 +468,8 @@ def assess_open_findings(
     findings = [
         f
         for f in desk.open_findings(system_id)
-        if body.control_ids is None or f["control_id"] in body.control_ids
+        if (body.control_ids is None or f["control_id"] in body.control_ids)
+        and (not body.monitoring_only or is_monitoring_finding(f))
     ]
     groups: dict[tuple[str, str, bool], dict[str, str]] = {}
     for f in findings:

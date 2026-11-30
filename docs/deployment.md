@@ -85,8 +85,10 @@ command holds an advisory lock, so a re-run or a second replica is safe.
 ## Housekeeping
 
 The `housekeeping` CronJob (daily, 03:17 by default) runs `control-centre housekeeping` as
-control-centre's service identity: it records expired break-glass grants and applies each
-tenant's retention period (docs/identity.md).
+control-centre's service identity: it records expired break-glass grants, applies each
+tenant's retention period (docs/identity.md) and turns monitoring breaches into findings
+(the monitoring sweep: breaches -> monitoring impact report -> ServiceNow tasks -> review
+queue, `housekeeping.monitoringSweep`; a breach that lasts stays one finding).
 
 ## Network rules
 
@@ -98,7 +100,7 @@ tenant's retention period (docs/identity.md).
 | review-desk | assessment-engine, connector-hub | 8000 |
 | assessment-engine | rulebook, review-desk | 8000 |
 | connector-hub | rulebook | 8000 |
-| housekeeping | assessment-engine | 8000 |
+| housekeeping | assessment-engine, rulebook, review-desk, connector-hub (monitoring sweep) | 8000 |
 | **connector-hub only** | ServiceNow (`networkPolicy.servicenow.cidrs`; demo: mock-servicenow) | 443 |
 | **control-centre only** | the sign-in provider (`networkPolicy.signIn.cidrs`; demo: Keycloak) | 443 |
 | **assessment-engine only** | the model server (`networkPolicy.model.cidrs`; demo: fake-model) | as set |

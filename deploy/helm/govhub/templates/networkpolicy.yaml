@@ -14,7 +14,7 @@ OpenShift, templates/egressfirewall.yaml can) or, in the demo, the in-cluster st
   "assessment-engine" (list "rulebook" "review-desk")
   "connector-hub" (list "rulebook")
   "rulebook" (list)
-  "housekeeping" (list "assessment-engine") }}
+  "housekeeping" (list "assessment-engine" "rulebook" "review-desk" "connector-hub") }}
 {{- $external := dict
   "connector-hub" (dict "spec" $np.servicenow "demoPod" (ternary "mock-servicenow" "" .Values.demo.mockServicenow))
   "control-centre" (dict "spec" $np.signIn "demoPod" (ternary "keycloak" "" .Values.demo.keycloak.enabled))

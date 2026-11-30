@@ -296,6 +296,9 @@ services:
       GOVHUB_SIGNING_KID_FILE: /keys/control-centre-service.kid
       GOVHUB_TRUST_FILE: /keys/trust.json
       ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
+      RULEBOOK_URL: http://rulebook:8000
+      REVIEW_DESK_URL: http://review-desk:8000
+      CONNECTOR_HUB_URL: http://connector-hub:8000
     volumes:
       - keys:/keys:ro
     depends_on:

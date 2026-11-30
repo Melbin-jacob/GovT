@@ -79,6 +79,19 @@ class CatalogTrigger(BaseModel):
     to_version: str = Field(alias="to")
 
 
+class MonitoringBreach(BaseModel):
+    system_id: str
+    control_id: str
+    measures: list[str] = Field(min_length=1)
+
+
+class MonitoringTrigger(BaseModel):
+    """Breaches from the assessment engine's ``/monitoring/breaches``: a measured value
+    outside its threshold makes the mapped check of that one system need review."""
+
+    breaches: list[MonitoringBreach] = Field(min_length=1)
+
+
 class ImpactRequest(BaseModel):
     catalog: str = Field(description="Catalog name, e.g. dadm-section6")
     catalog_version: str | None = Field(
@@ -86,6 +99,7 @@ class ImpactRequest(BaseModel):
     )
     source: SourceTrigger | None = None
     catalog_change: CatalogTrigger | None = None
+    monitoring: MonitoringTrigger | None = None
     as_of: date = Field(
         description="Reference date for due dates (the report never reads the clock)"
     )
@@ -96,15 +110,17 @@ class ImpactRequest(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> ImpactRequest:
-        if self.source is None and self.catalog_change is None:
-            raise ValueError("give a source change, a catalog_change, or both")
+        if self.monitoring is not None and (self.source or self.catalog_change):
+            raise ValueError("a monitoring report has no source or catalog change")
+        if self.source is None and self.catalog_change is None and self.monitoring is None:
+            raise ValueError("give a source change, a catalog_change, or both (or monitoring)")
         if self.catalog_change is not None:
             if self.catalog_version is None:
                 self.catalog_version = self.catalog_change.to_version
             elif self.catalog_version != self.catalog_change.to_version:
                 raise ValueError("catalog_version must equal catalog_change.to")
         if self.catalog_version is None:
-            raise ValueError("catalog_version is required with a source change only")
+            raise ValueError("catalog_version is required without a catalog_change")
         return self
 
 
@@ -161,7 +177,7 @@ def load_due_dates(path: Path) -> DueDatePolicy:
 
 @dataclass
 class Reason:
-    trigger: Literal["source", "catalog"]
+    trigger: Literal["source", "catalog", "monitoring"]
     code: str  # explanations template "reason.<code>"
     params: dict[str, Any]
     flags: list[str] = field(default_factory=list)
@@ -188,6 +204,9 @@ class Findings:
     controls: dict[str, list[Reason]] = field(default_factory=lambda: defaultdict(list))
     maintenance: list[dict[str, Any]] = field(default_factory=list)
     retired: list[str] = field(default_factory=list)
+    # Monitoring: the affected controls of each system (a breach is one system's, not every
+    # system's in scope). None for policy changes.
+    per_system: dict[str, set[str]] | None = None
 
     def add(self, control_id: str, reason: Reason) -> None:
         self.controls[control_id].append(reason)
@@ -458,6 +477,41 @@ def _sha(value: Any) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _monitoring_findings(
+    request: ImpactRequest, by_id: Mapping[str, ControlView], findings: Findings
+) -> dict[str, Any]:
+    assert request.monitoring is not None  # noqa: S101 - caller checks
+    findings.per_system = defaultdict(set)
+    measures: dict[str, set[str]] = defaultdict(set)
+    unknown: set[str] = set()
+    for b in request.monitoring.breaches:
+        if b.control_id not in by_id:
+            unknown.add(b.control_id)
+            continue
+        findings.per_system[b.system_id].add(b.control_id)
+        measures[b.control_id] |= set(b.measures)
+    for cid in sorted(measures):
+        findings.add(cid, Reason("monitoring", "monitoring-breach",
+                                 {"measures": sorted(measures[cid])}))  # fmt: skip
+    for cid in sorted(unknown):
+        findings.maintenance.append(
+            maintenance_item("monitoring-unknown-control", {"control": cid})
+        )
+    return {
+        "breaches": sorted(
+            (
+                {
+                    "system_id": b.system_id,
+                    "control_id": b.control_id,
+                    "measures": sorted(set(b.measures)),
+                }
+                for b in request.monitoring.breaches
+            ),
+            key=lambda x: (x["system_id"], x["control_id"]),
+        )
+    }
+
+
 def build_report(
     session: Session,
     request: ImpactRequest,
@@ -477,6 +531,8 @@ def build_report(
         triggers["source"] = _source_findings(session, request, catalog_doc, controls, findings)
     if request.catalog_change is not None:
         triggers["catalog"] = _catalog_findings(session, request, findings)
+    if request.monitoring is not None:
+        triggers["monitoring"] = _monitoring_findings(request, by_id, findings)
 
     affected_controls: list[dict[str, Any]] = [
         {
@@ -542,6 +598,11 @@ def build_report(
             if cid in previous_scope:
                 retired_in_scope[cid].append(system.system_id)
         hits = sorted(in_scope & affected_ids)
+        if findings.per_system is not None:
+            hits = sorted(set(hits) & findings.per_system.get(system.system_id, set()))
+            if not hits:
+                exclude(system.system_id, "no-breach")
+                continue
         if not hits:
             exclude(system.system_id, "no-affected-control")
             continue
@@ -572,7 +633,9 @@ def build_report(
         if k == "source"
         else f"{request.catalog} {t['from']} → {t['to']}"
         for k, t in triggers.items()
+        if k != "monitoring"
     ]
+    intro_key = "task.intro.monitoring" if "monitoring" in triggers else "task.intro"
     inputs = {
         "catalog": request.catalog,
         "catalog_version": request.catalog_version,
@@ -631,7 +694,9 @@ def build_report(
             blocks.append(
                 "\n".join(
                     [
-                        explain.render("task.intro", lang, {"trigger": trigger}),
+                        explain.render(
+                            intro_key, lang, {"trigger": trigger, "catalog": request.catalog}
+                        ),
                         *(
                             f"- {c['id']}{marker if c['obligation_change'] else ''}: "
                             + "; ".join(r["text"][lang] for r in c["reasons"])

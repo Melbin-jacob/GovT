@@ -40,3 +40,7 @@
 "field.prop:hub:check-type" = "type de contrôle"
 "field.class" = "classe"
 "list.and" = "et"
+"reason.monitoring-breach" = "Dépassement de seuil en surveillance : {measures} hors du seuil fixé pour le système"
+"maintenance.monitoring-unknown-control" = "Dépassement de seuil pour {control}, qui ne figure pas dans cette version du catalogue : vérifiez l'association des mesures"
+"excluded.no-breach" = "Aucun dépassement de seuil en surveillance pour ce système"
+"task.intro.monitoring" = "Dépassement de seuil en surveillance ({catalog}) : une valeur mesurée est hors du seuil fixé pour ce système. Examinez les contrôles ci-dessous et planifiez une correction."

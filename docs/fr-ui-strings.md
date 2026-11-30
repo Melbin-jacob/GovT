@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-719 strings: 3 provided by the project owner, 716 unverified.
+723 strings: 3 provided by the project owner, 720 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -627,6 +627,7 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `due.unknown-level` | Niveau d'incidence inconnu, traité comme IV | Impact level unknown, treated as IV | Unverified, written by Claude Code |
 | `excluded.lifecycle-retired` | Système retiré | System retired | Unverified, written by Claude Code |
 | `excluded.no-affected-control` | Aucun contrôle touché ne fait partie de la portée de ce système | No affected control is in this system's scope | Unverified, written by Claude Code |
+| `excluded.no-breach` | Aucun dépassement de seuil en surveillance pour ce système | No monitoring breach for this system | Unverified, written by Claude Code |
 | `excluded.no-profile` | Aucun profil de ce système ne sélectionne de contrôles de {catalog} | No profile of this system selects controls from {catalog} | Unverified, written by Claude Code |
 | `field.class` | classe | class | Unverified, written by Claude Code |
 | `field.part:assessment-objective` | objectif d'évaluation | assessment objective | Unverified, written by Claude Code |
@@ -639,6 +640,7 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `list.and` | et | and | Unverified, written by Claude Code |
 | `maintenance.control-retired` | Contrôle retiré : fermer les constatations ouvertes qui s'y rapportent | Control retired: close the open findings for it | Unverified, written by Claude Code |
 | `maintenance.language-divergence` | Les versions anglaise et française diffèrent ({kind}) : anglais {en}, français {fr} | English and French versions differ ({kind}): English {en}, French {fr} | Unverified, written by Claude Code |
+| `maintenance.monitoring-unknown-control` | Dépassement de seuil pour {control}, qui ne figure pas dans cette version du catalogue : vérifiez l'association des mesures | Monitoring breach for {control}, which is not in this catalog version: check the measure mapping | Unverified, written by Claude Code |
 | `maintenance.removed-no-control` | Disposition {clause} supprimée dans la version {version}; aucun contrôle n'y était lié | Clause {clause} removed in version {version}; no control was linked to it | Unverified, written by Claude Code |
 | `maintenance.unmapped-added` | Disposition {clause} ajoutée dans la version {version}; aucun contrôle pour l'instant (en rédiger un) | Clause {clause} added in version {version}; no control yet (draft one) | Unverified, written by Claude Code |
 | `maintenance.unmapped-changed` | Disposition {old} modifiée et devenue {new} (similarité {score}), mais aucun contrôle n'y est lié | Clause {old} changed and became {new} (similarity {score}), but no control is linked to it | Unverified, written by Claude Code |
@@ -653,7 +655,9 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `reason.clause-split` | Disposition {old} scindée en {into} | Clause {old} split into {into} | Unverified, written by Claude Code |
 | `reason.control-added` | Contrôle nouveau dans la version {version} | Control new in version {version} | Unverified, written by Claude Code |
 | `reason.control-changed` | Contrôle modifié entre les versions {from} et {to} : {fields} | Control changed between versions {from} and {to}: {fields} | Unverified, written by Claude Code |
+| `reason.monitoring-breach` | Dépassement de seuil en surveillance : {measures} hors du seuil fixé pour le système | Monitoring breach: {measures} outside the threshold set for the system | Unverified, written by Claude Code |
 | `task.intro` | Changement de règle : {trigger}. Réévaluez les contrôles ci-dessous et joignez les preuves. | Rule change: {trigger}. Reassess the controls below and attach evidence. | Unverified, written by Claude Code |
+| `task.intro.monitoring` | Dépassement de seuil en surveillance ({catalog}) : une valeur mesurée est hors du seuil fixé pour ce système. Examinez les contrôles ci-dessous et planifiez une correction. | Monitoring breach ({catalog}): a measured value is outside the threshold set for this system. Review the checks below and plan a fix. | Unverified, written by Claude Code |
 | `task.obligation` | [OBLIGATION MODIFIÉE] | [OBLIGATION CHANGE] | Unverified, written by Claude Code |
 | `task.title` | Réévaluer {n} contrôle(s) pour {system} | Reassess {n} control(s) for {system} | Unverified, written by Claude Code |
 

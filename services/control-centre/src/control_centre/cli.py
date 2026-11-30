@@ -40,7 +40,35 @@ def _housekeeping() -> dict[str, object]:
         expired = breakglass.expire_due(session)
         url = get_settings().assessment_engine_url
         runs = retention.run_retention(session, retention.HttpEvidenceRetention(url)) if url else []
-        return {"expired_grants": expired, "retention": runs}
+        session.commit()
+    return {"expired_grants": expired, "retention": runs, "monitoring": _monitoring_sweep()}
+
+
+def _monitoring_sweep() -> dict[str, object]:
+    """Breaches become findings (monitoring_sweep.py), as control-centre's service. A
+    failure is reported in the job's output, never stops the other housekeeping."""
+    from datetime import UTC, datetime
+
+    import httpx
+
+    from control_centre import monitoring_sweep
+    from control_centre.backends import BackendError, Backends, identity_for
+    from control_centre.config import get_settings
+    from control_centre.retention import JOB
+    from govhub_shared.auth.client import signing_key
+
+    settings = get_settings()
+    if not settings.monitoring_sweep:
+        return {"skipped": "MONITORING_SWEEP is off"}
+    key = signing_key("control-centre-service")
+    if key is None:
+        return {"skipped": "no service key (GOVHUB_SIGNING_KEY_FILE)"}
+    identity = identity_for(JOB, key)
+    try:
+        hub = Backends.for_user(settings, identity)
+        return monitoring_sweep.sweep(hub, datetime.now(UTC).date())
+    except (BackendError, httpx.HTTPError, KeyError) as exc:
+        return {"failed": exc.__class__.__name__}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -21,6 +21,9 @@ CALLS = {  # what the code calls (CLAUDE.md, docs/identity.md)
     ("review-desk", "assessment-engine"), ("review-desk", "connector-hub"),
     ("assessment-engine", "rulebook"), ("assessment-engine", "review-desk"),
     ("connector-hub", "rulebook"), ("housekeeping", "assessment-engine"),
+    # The monitoring sweep (breaches -> report -> tasks -> findings), Milestone 9.
+    ("housekeeping", "rulebook"), ("housekeeping", "review-desk"),
+    ("housekeeping", "connector-hub"),
 }  # fmt: skip
 
 

@@ -42,3 +42,7 @@
 "field.prop:hub:check-type" = "check type"
 "field.class" = "class"
 "list.and" = "and"
+"reason.monitoring-breach" = "Monitoring breach: {measures} outside the threshold set for the system"
+"maintenance.monitoring-unknown-control" = "Monitoring breach for {control}, which is not in this catalog version: check the measure mapping"
+"excluded.no-breach" = "No monitoring breach for this system"
+"task.intro.monitoring" = "Monitoring breach ({catalog}): a measured value is outside the threshold set for this system. Review the checks below and plan a fix."
