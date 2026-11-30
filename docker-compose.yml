@@ -79,10 +79,28 @@ services:
       timeout: 3s
       retries: 20
 
+  # Mock notification receivers: webhooks, a Teams stand-in and an SMTP relay (demo, CI only).
+  mock-receivers:
+    build:
+      context: .
+      dockerfile: services/connector-hub/Dockerfile
+    command: ["connector-hub", "mock-receivers", "--host", "0.0.0.0", "--port", "8000",
+              "--smtp-port", "2525"]
+    environment:
+      MOCK_WEBHOOK_SECRET: demo-webhook-secret-not-a-secret  # fictional, the demo's only
+    ports:
+      - "127.0.0.1:8007:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   connector-hub:
     build:
       context: .
       dockerfile: services/connector-hub/Dockerfile
+    command: ["connector-hub", "serve", "--migrate", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       # Internal tokens: everyone's public keys, and this service's own signing key.
       GOVHUB_TRUST_FILE: /keys/trust.json
@@ -91,8 +109,20 @@ services:
       SERVICENOW_INSTANCE_URL: http://mock-servicenow:8000
       SERVICENOW_USERNAME: govhub.integration
       SERVICENOW_PASSWORD: mock-only-password  # mock instance only
-      CONNECTOR_ALLOWED_HOSTS: mock-servicenow,mock-mlflow
+      CONNECTOR_ALLOWED_HOSTS: mock-servicenow,mock-mlflow,mock-receivers
       CONNECTOR_ALLOW_INSECURE_HTTP: "1"  # the mocks speak plain HTTP; never for a real instance
+      # Notifications: outbox and log in connector-hub's own database (app role; migrations
+      # as the owner), the mock SMTP relay (plain SMTP: the mock only), a demo signing secret.
+      CONNECTOR_HUB_DATABASE_URL: postgresql+psycopg://govhub_app:govhub_app@postgres:5432/connector_hub
+      CONNECTOR_HUB_MIGRATION_DATABASE_URL: postgresql+psycopg://govhub:govhub@postgres:5432/connector_hub
+      HUB_PUBLIC_URL: http://127.0.0.1:8004
+      NOTIFY_DEMO: "1"
+      NOTIFY_EMAIL_DOMAINS: example.invalid
+      NOTIFY_SECRET_DEMO: demo-webhook-secret-not-a-secret
+      SMTP_HOST: mock-receivers
+      SMTP_PORT: "2525"
+      SMTP_STARTTLS: "0"
+      SMTP_FROM: govhub-demo@example.invalid
       RULEBOOK_URL: http://rulebook:8000
       ASSESSMENT_ENGINE_URL: http://assessment-engine:8000
       MLFLOW_TRACKING_URL: http://mock-mlflow:8000
@@ -108,10 +138,14 @@ services:
         condition: service_healthy
       mock-mlflow:
         condition: service_healthy
+      mock-receivers:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
       rulebook:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
       interval: 3s
       timeout: 3s
       retries: 20

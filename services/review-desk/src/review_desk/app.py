@@ -38,7 +38,14 @@ from review_desk.deps import (
 )
 from review_desk.identity import reviewer_in, visible_tenants
 from review_desk.models import Finding, PoamVersion, ReviewSession
-from review_desk.tasks import HttpTaskSink, NullTaskSink, TaskSink
+from review_desk.tasks import (
+    HttpNotifier,
+    HttpTaskSink,
+    Notifier,
+    NullNotifier,
+    NullTaskSink,
+    TaskSink,
+)
 
 RANKING = "impact level, verdict severity, uncertainty (lowest confidence first), due date"
 app = FastAPI(title="Canadian AI Governance Hub - Review desk", version="0.1.0")
@@ -64,11 +71,18 @@ def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
     return {"status": "ready"}
 
 
+def get_notifier() -> Notifier:
+    """connector-hub's notifications, or none (overridden in tests)."""
+    url = get_settings().connector_hub_url
+    return HttpNotifier(url) if url else NullNotifier()
+
+
 @app.post("/intake/impact-report", tags=["findings"])
 def intake(
     session: Tx,
     user: IntakeCaller,
     report: Annotated[dict[str, Any], Body(description="A rulebook impact report")],
+    notifier: Annotated[Notifier, Depends(get_notifier)],
     servicenow: Annotated[
         dict[str, str] | None,
         Body(description="impact task_id -> ServiceNow task number (from the task sync)"),
@@ -78,7 +92,14 @@ def intake(
     system x control. Idempotent per report. Intake is platform-wide (a governance
     officer or the hub's own services), so it reads and writes across tenants."""
     with tenancy.widened(session, tenancy.ALL_TENANTS):
-        return queue.intake_report(session, report, servicenow)
+        result = queue.intake_report(session, report, servicenow)
+    session.commit()
+    # Tell each tenant (connector-hub sends; best effort, after the findings are stored).
+    for tenant, entry in result.pop("by_tenant").items():
+        params = {"count": entry["count"], "report": result["report_id"][:16],
+                  "systems": entry["systems"][:50]}  # fmt: skip
+        notifier.event(tenant, "findings.created", params, "/")
+    return result
 
 
 @app.get("/queue", tags=["findings"])

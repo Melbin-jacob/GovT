@@ -19,7 +19,8 @@ OpenShift, templates/egressfirewall.yaml can) or, in the demo, the in-cluster st
 {{- $external := dict
   "connector-hub" (list
     (dict "spec" $np.servicenow "demoPod" (ternary "mock-servicenow" "" .Values.demo.mockServicenow))
-    (dict "spec" $np.mlflow "demoPod" (ternary "mock-mlflow" "" .Values.demo.mockMlflow)))
+    (dict "spec" $np.mlflow "demoPod" (ternary "mock-mlflow" "" .Values.demo.mockMlflow))
+    (dict "spec" $np.notify "demoPod" (ternary "mock-receivers" "" .Values.demo.mockReceivers)))
   "control-centre" (list (dict "spec" $np.signIn "demoPod" (ternary "keycloak" "" .Values.demo.keycloak.enabled)))
   "assessment-engine" (list (dict "spec" $np.model "demoPod" (ternary "fake-model" "" .Values.demo.fakeModel))) }}
 {{- $selector := dict "app.kubernetes.io/part-of" "govhub" }}
@@ -115,6 +116,9 @@ spec:
         {{- end }}
         {{- if .demoPod }}
         - {protocol: TCP, port: {{ ternary 8080 8000 (eq .demoPod "keycloak") }}}
+        {{- if eq .demoPod "mock-receivers" }}
+        - {protocol: TCP, port: 2525}
+        {{- end }}
         {{- end }}
     {{- end }}
   {{- end }}
@@ -171,7 +175,7 @@ spec:
     - to:
         - podSelector: {matchLabels: {app.kubernetes.io/name: postgres}}
       ports: [{protocol: TCP, port: 5432}]
-{{- range $demo, $caller := dict "mock-servicenow" "connector-hub" "mock-mlflow" "connector-hub" "fake-model" "assessment-engine" "keycloak" "control-centre" }}
+{{- range $demo, $caller := dict "mock-servicenow" "connector-hub" "mock-mlflow" "connector-hub" "mock-receivers" "connector-hub" "fake-model" "assessment-engine" "keycloak" "control-centre" }}
 ---
 # Demo stand-in {{ $demo }}: reached only by {{ $caller }}{{ if eq $demo "keycloak" }} and people's browsers{{ end }}; it calls nothing.
 apiVersion: networking.k8s.io/v1

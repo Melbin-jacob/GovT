@@ -41,6 +41,7 @@ def intake_report(
     inputs = report.get("inputs", {})
     by_system = {s["system_id"]: s for s in report.get("systems", [])}
     created, existing = 0, 0
+    by_tenant: dict[str, dict[str, Any]] = {}
     for task in report.get("tasks", []):
         system = by_system.get(task["system_id"], {})
         for control in task.get("controls", []):
@@ -75,8 +76,17 @@ def intake_report(
                 )
             )
             created += 1
+            entry = by_tenant.setdefault(task["assignment_group"], {"count": 0, "systems": set()})
+            entry["count"] += 1
+            entry["systems"].add(task["system_id"])
     session.flush()
-    return {"report_id": report_id, "created": created, "existing": existing}
+    return {
+        "report_id": report_id,
+        "created": created,
+        "existing": existing,
+        "by_tenant": {t: {"count": e["count"], "systems": sorted(e["systems"])}
+                      for t, e in sorted(by_tenant.items())},
+    }  # fmt: skip
 
 
 def rank_key(f: Finding) -> tuple[Any, ...]:

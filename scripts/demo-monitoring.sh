@@ -14,6 +14,7 @@ set -euo pipefail
 ENGINE="${ENGINE:-http://127.0.0.1:8005}"
 DESK="${DESK:-http://127.0.0.1:8002}"
 CONNECTOR="${CONNECTOR:-http://127.0.0.1:8001}"
+RECEIVERS="${RECEIVERS:-http://127.0.0.1:8007}"
 RULEBOOK="${RULEBOOK:-http://localhost:8000}"
 AS_OF="2026-12-01"
 OUT="${1:-$(mktemp -d)}"
@@ -30,6 +31,16 @@ call() {  # call METHOD URL [BODY_FILE]
     curl --fail-with-body -sS -X "$1" "$2" -H "$(hub_auth "$1" "$2")"
   fi
 }
+
+echo "== 0. Notifications for the Office of Fictional Permits: a signed webhook, Teams, email"
+curl -sS -X POST "$RECEIVERS/__mock/reset" > /dev/null
+for body in \
+  '{"channel": "webhook", "target": "http://mock-receivers:8000/hooks/permits", "events": ["*"], "secret_name": "demo"}' \
+  '{"channel": "teams", "target": "http://mock-receivers:8000/teams/permits", "events": ["monitoring.breach"]}' \
+  '{"channel": "email", "target": "governance.lead@example.invalid", "events": ["monitoring.breach", "findings.created"]}'; do
+  echo "${body%\}}, \"tenant\": \"office-fictional-permits\"}" > "$OUT/subscribe.json"
+  call POST "$CONNECTOR/notifications/subscriptions" "$OUT/subscribe.json" >> "$OUT/subscriptions.json"
+done
 
 echo "== 1. A group's own threshold: Office of Fictional Permits, fairness gap at most 0.03"
 echo '{"threshold": 0.03, "note": "set by the fictional tenant administrator"}' > "$OUT/threshold.json"
@@ -72,6 +83,8 @@ sweep() {  # sweep OUT_FILE: as control-centre's service identity, on the fixed 
 sweep "$OUT/sweep.json"
 sweep "$OUT/sweep-again.json"  # a breach that lasts stays one finding: nothing new
 call GET "$DESK/queue?limit=1000" > "$OUT/queue.json"
+curl -sS "$RECEIVERS/__mock/received" > "$OUT/received.json"
+call GET "$CONNECTOR/notifications?tenant=office-fictional-permits" > "$OUT/notifications.json"
 
 python3 - "$OUT" <<'PY'
 import json, sys
@@ -102,6 +115,22 @@ queue = load("queue.json")["findings"]
 breach = [f for f in queue if any(r.get("code") == "monitoring-breach" for r in f["reasons"])]
 assert breach and all(f["verdict"] in ("not-met", "unable-to-determine") for f in breach)
 assert any(f["verdict"] == "not-met" and f["confidence"] == 1.0 for f in breach)
+received = json.load(open(f"{out}/received.json", encoding="utf-8"))
+hooks = [r for r in received if r["kind"] == "webhook"]
+assert hooks and all(h["signature_valid"] for h in hooks), hooks
+assert {"monitoring.breach", "findings.created"} <= {h["event"] for h in hooks}
+cards = [r for r in received if r["kind"] == "teams"]
+assert cards and "AdaptiveCard" in json.dumps(cards[0]["body"])
+text = json.dumps(cards[0]["body"], ensure_ascii=False)
+assert "Monitoring breach" in text and "Dépassement de seuil" in text
+mails = [r for r in received if r["kind"] == "email"]
+assert mails and all(m["to"] == ["governance.lead@example.invalid"] for m in mails)
+assert all(" / " in m["subject"] and "\n---\n" in m["body"] for m in mails)
+log = load("notifications.json")["notifications"]
+results = [a["result"] for n in log for d in n["deliveries"] for a in d["attempts"]]
+assert results and set(results) == {"sent"}, results
+print(f"Notifications: {len(hooks)} signed webhooks (all valid), {len(cards)} Teams cards, "
+      f"{len(mails)} emails, every attempt logged ({len(results)})")
 print(f"MLflow: {recorded} results recorded from {len(sync['models'])} models; "
       f"a second pull skipped {dupes} duplicates")
 print(f"Sweep as of 2026-12-01: {sweep['breaches']} breaches -> {created} findings "

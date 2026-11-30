@@ -205,7 +205,7 @@ def _api_checks(batch_id: str, golden_before: dict[str, Any]) -> None:
                                 "WID-C001", "WID-C002"]  # fmt: skip
     assert affected["WID-6.2.1"]["obligation_change"] is True
     assert report["triggers"]["catalog"]["not_reassessed"] == [
-        "WID-6.1.1", "WID-6.2.2", "WID-6.2.3", "WID-6.4.1"
+        "WID-6.1.1", "WID-6.2.2", "WID-6.2.3", "WID-6.4.1", "WID-6.5.1", "WID-6.5.2", "WID-6.5.3"
     ]  # fmt: skip
     # The golden set stays the record: the change set re-imports to the stored 1.1.0.
     change_set = _get(f"/drafts/batches/{batch_id}/change-set")

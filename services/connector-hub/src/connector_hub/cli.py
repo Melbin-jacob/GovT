@@ -90,7 +90,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         store = Store()
         start_smtp(store, args.host, args.smtp_port)
-        secret = args.secret or os.environ.get("MOCK_WEBHOOK_SECRET", "")
+        secret = (args.secret or os.environ.get("MOCK_WEBHOOK_SECRET", "")
+                  or os.environ.get("NOTIFY_SECRET_DEMO", ""))  # fmt: skip
         uvicorn.run(create_receivers(store, secret), host=args.host, port=args.port)
         return 0
     if args.command == "mock-mlflow":

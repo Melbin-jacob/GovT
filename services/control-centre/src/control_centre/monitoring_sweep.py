@@ -20,7 +20,7 @@ from collections import defaultdict
 from datetime import date
 from typing import Any
 
-from control_centre.backends import Backends
+from control_centre.backends import BackendError, Backends
 
 
 def latest_versions(hub: Backends) -> dict[str, str]:
@@ -37,6 +37,30 @@ def already_open(hub: Backends) -> set[tuple[str, str]]:
         if any(isinstance(r, dict) and r.get("code") == "monitoring-breach"
                for r in f.get("reasons") or [])
     }  # fmt: skip
+
+
+def notify_breaches(hub: Backends, report: dict[str, Any], breaches: list[dict[str, Any]]) -> int:
+    """One "monitoring.breach" notification per affected system, to its tenant (sent by
+    connector-hub; IDs and codes only). Best effort: never stops the sweep."""
+    tenants = {s["system_id"]: s.get("tenant") for s in report["systems"]}
+    sent = 0
+    for system_id, tenant in sorted(tenants.items()):
+        mine = [b for b in breaches if b["system_id"] == system_id]
+        if not tenant or not mine:
+            continue
+        params = {
+            "system": system_id,
+            "measures": sorted({m for b in mine for m in b["measures"]}),
+            "checks": sorted({b["control_id"] for b in mine}),
+        }
+        body = {"tenant": tenant, "event": "monitoring.breach", "params": params,
+                "link_path": f"/en/monitoring?system={system_id}"}  # fmt: skip
+        try:
+            hub.connector.post("/notifications/events", body)
+            sent += 1
+        except BackendError:
+            continue
+    return sent
 
 
 def sweep(hub: Backends, as_of: date) -> dict[str, Any]:
@@ -88,6 +112,7 @@ def sweep(hub: Backends, as_of: date) -> dict[str, Any]:
                 )
                 assessed[system_id] = sum(len(r["assessments"]) for r in out["runs"])
             entry["assessed"] = assessed
+            entry["notified"] = notify_breaches(hub, report, breaches)
         reports.append(entry)
     return {
         "as_of": as_of.isoformat(),

@@ -32,6 +32,9 @@ The charts create no Secret: they reference these (development: `deploy/scripts/
 | Name | Keys | Used by |
 |---|---|---|
 | `govhub-db` | `owner-password`, `app-password` (URL-safe characters) | migrations (owner), services and housekeeping (app role) |
+| `govhub-mlflow` | `token` (optional) | connector-hub (MLflow) |
+| `govhub-notify` | one key per webhook signing secret (`DEMO` becomes `NOTIFY_SECRET_DEMO`) | connector-hub |
+| `govhub-smtp` | `username`, `password` (optional) | connector-hub (SMTP relay) |
 | `govhub-key-<issuer>` | `key.pem`, `key.kid` | one per issuer: `control-centre` (user tokens), `control-centre-service` (housekeeping), `rulebook`, `review-desk`, `assessment-engine`, `connector-hub`; each pod mounts only its own |
 | ConfigMap `govhub-trust` | `trust.json` | every service: the public keys of every issuer |
 | `govhub-servicenow` | `username`, `password` | connector-hub |
@@ -102,6 +105,8 @@ queue, `housekeeping.monitoringSweep`; a breach that lasts stays one finding).
 | connector-hub | rulebook | 8000 |
 | housekeeping | assessment-engine, rulebook, review-desk, connector-hub (monitoring sweep) | 8000 |
 | **connector-hub only** | ServiceNow (`networkPolicy.servicenow.cidrs`; demo: mock-servicenow) | 443 |
+| **connector-hub only** | MLflow (`networkPolicy.mlflow.cidrs`; demo: mock-mlflow) | 443 |
+| **connector-hub only** | webhooks, Teams and the SMTP relay (`networkPolicy.notify.cidrs`; demo: mock-receivers) | 443, 587 |
 | **control-centre only** | the sign-in provider (`networkPolicy.signIn.cidrs`; demo: Keycloak) | 443 |
 | **assessment-engine only** | the model server (`networkPolicy.model.cidrs`; demo: fake-model) | as set |
 | services, migration Jobs, housekeeping | PostgreSQL | 5432 |

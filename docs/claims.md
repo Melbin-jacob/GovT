@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 37 |
-| Pending real data | 10 |
+| Proven | 38 |
+| Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 13 |
+| Not built | 10 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -57,9 +57,9 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | INT-1 | ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables | Pending real data | `services/connector-hub/tests`<br>`docs/servicenow-setup.md` | Mock instance only; tasks use a custom u_govhub_task table extending task. |
 | INT-2 | MLflow connector: model versions, performance and fairness metrics, output samples | Pending real data | `services/connector-hub/tests/test_mlflow.py`<br>`services/connector-hub/src/connector_hub/mlflow_connector/client.py`<br>`data/config/mlflow-mapping.toml` | Model versions, run metrics and artifact metadata from MLflow's REST API, tested against a mock MLflow only. Output samples are never downloaded (metadata only; uploaded samples would be evidence). |
 | INT-3 | Open API documented in OpenAPI | Proven | `services/rulebook/src/rulebook/app.py`<br>`docs/access-matrix.md` | The four API services publish OpenAPI; the control-centre UI does not. |
-| INT-4 | Webhooks: any system pushes records in or receives alerts | Not built | `services/connector-hub/src/connector_hub` | No webhook endpoints or outbound alerts. |
+| INT-4 | Webhooks: any system pushes records in or receives alerts | Proven | `services/connector-hub/tests/test_notifications.py`<br>`docs/notifications.md`<br>`services/assessment-engine/tests/test_monitoring.py` | Outgoing: HMAC-signed webhooks for every hub event. Pushing records in: the documented APIs and the measurement upload (no generic inbound webhook). |
 | INT-5 | OSCAL import and export | Proven | `services/rulebook/tests/test_api.py`<br>`services/review-desk/tests/test_poam_and_tasks.py`<br>`services/assessment-engine/tests` | Catalogs in and out; assessment results and POA&M out. |
-| INT-6 | A department without ServiceNow keeps email or Teams notifications | Not built | `services/connector-hub/src/connector_hub` | No email or Microsoft Teams notifications. |
+| INT-6 | A department without ServiceNow keeps email or Teams notifications | Pending real data | `services/connector-hub/tests/test_notifications.py`<br>`scripts/demo-monitoring.sh`<br>`docs/notifications.md` | Email through an SMTP relay and Teams Workflows webhooks, both languages, tested against mock receivers only. |
 | INT-7 | Remediation goes to ServiceNow as a task, never an incident; field mappings in configuration | Proven | `services/connector-hub/tests`<br>`data/config` |  |
 | RT-01 | Keep systems aligned with Canadian rules; flag affected systems and reassessment | Proven | `services/rulebook/tests/test_impact.py` |  |
 | RT-02 | Interoperate with enterprise systems and AI/ML platforms with minimal customization | Pending real data | `services/connector-hub/tests` | ServiceNow (mock) only; no AI/ML platform connector (INT-2). |
@@ -82,7 +82,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | RT-19 | On-premises, private cloud or Canadian cloud | Pending external review | `deploy/helm/govhub`<br>`docs/deployment.md` | Same build everywhere; tested on kind only (SD-1). |
 | RT-20 | Bilingual interface, documents, reports and workflows | Pending external review | `services/control-centre/tests/test_french_pages.py`<br>`docs/evaluator-walkthrough.md` | UI, impact reports and walkthrough in both languages; French unverified; most technical docs English only. |
 | RT-21 | Multiple departments with independent governance | Proven | `services/review-desk/tests/test_tenant_isolation.py`<br>`services/control-centre/tests/test_tenant_data.py` | Three fictional departments; row-level security on every tenant table. |
-| RT-22 | Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks) | Not built | `services/connector-hub/tests` | ServiceNow tasks (mock) are built; email and webhooks are not. |
+| RT-22 | Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks) | Pending real data | `services/connector-hub/tests/test_notifications.py`<br>`services/connector-hub/tests/test_task_sync.py`<br>`docs/notifications.md` | ServiceNow tasks, webhooks, email and Teams are built; tested against mocks only (no real ServiceNow, relay or Teams). |
 | TR-1 | A hand-mapped golden set is a permanent test suite, re-run on every model, prompt or policy change; three accuracy numbers published each sprint | Pending external review | `data/golden/dadm-section6.csv`<br>`.github/workflows/ci.yml`<br>`Makefile` | Release gates run in CI on recordings; the golden set is a draft until annotators confirm it. |
 | TR-2 | A weekly blind human re-check of a sample of approved findings | Not built | `services/review-desk/src/review_desk` | No sampling or blind re-check workflow in the review desk. |
 | TR-3 | Plain code, not AI, extracts obligation words; disagreeing drafts flagged; check IDs frozen | Proven | `services/rulebook/src/rulebook/obligations.py`<br>`services/rulebook/tests` |  |
@@ -105,11 +105,8 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 
 - **ES-6** Loaded with the five Canadian frameworks the challenge names. Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded.
 - **DEMO-5** Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity. The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed).
-- **INT-4** Webhooks: any system pushes records in or receives alerts. No webhook endpoints or outbound alerts.
-- **INT-6** A department without ServiceNow keeps email or Teams notifications. No email or Microsoft Teams notifications.
 - **RT-10** The five Canadian frameworks. Same as ES-6: Directive section 6 only.
 - **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
-- **RT-22** Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks). ServiceNow tasks (mock) are built; email and webhooks are not.
 - **TR-2** A weekly blind human re-check of a sample of approved findings. No sampling or blind re-check workflow in the review desk.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
 - **TR-8** Batch-approve high-confidence, low-impact Met findings, one audit record per item. Decisions are one at a time.

@@ -44,8 +44,9 @@ hub_tokens() {
 # review-desk: intake as the governance officer, the decision log as the auditor of all
 # three tenants, everything else as the reviewer; assessment engine: evidence and facts
 # and measured results as the system owner, thresholds as the tenant-admin, assessments as
-# the reviewer; connector-hub: the inventory sync as the tenant-admin, impact-report tasks
-# and the MLflow sync as the governance officer, notes as the reviewer.
+# the reviewer; connector-hub: the inventory sync and notification subscriptions as the
+# tenant-admin, impact-report tasks and the MLflow sync as the governance officer, notes as
+# the reviewer.
 hub_auth() {
   local method="$1" url="$2" token="none"
   case "$url" in
@@ -69,7 +70,7 @@ hub_auth() {
       esac ;;
     "$CONNECTOR"*)
       case "${url#"$CONNECTOR"}" in
-        "/inventory/"*) token="$CH_ADMIN" ;;
+        "/inventory/"*|"/notifications"*) token="$CH_ADMIN" ;;
         "/tasks/sync-impact-report"*|"/mlflow/"*) token="$CH_OFFICER" ;;
         *) token="$CH_REVIEWER" ;;
       esac ;;

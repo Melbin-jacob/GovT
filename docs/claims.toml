@@ -195,9 +195,9 @@ note = "The four API services publish OpenAPI; the control-centre UI does not."
 [[claim]]
 id = "INT-4"
 claim = "Webhooks: any system pushes records in or receives alerts"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No webhook endpoints or outbound alerts."
+status = "proven"
+evidence = ["services/connector-hub/tests/test_notifications.py", "docs/notifications.md", "services/assessment-engine/tests/test_monitoring.py"]
+note = "Outgoing: HMAC-signed webhooks for every hub event. Pushing records in: the documented APIs and the measurement upload (no generic inbound webhook)."
 
 [[claim]]
 id = "INT-5"
@@ -209,9 +209,9 @@ note = "Catalogs in and out; assessment results and POA&M out."
 [[claim]]
 id = "INT-6"
 claim = "A department without ServiceNow keeps email or Teams notifications"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No email or Microsoft Teams notifications."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_notifications.py", "scripts/demo-monitoring.sh", "docs/notifications.md"]
+note = "Email through an SMTP relay and Teams Workflows webhooks, both languages, tested against mock receivers only."
 
 [[claim]]
 id = "INT-7"
@@ -360,9 +360,9 @@ note = "Three fictional departments; row-level security on every tenant table."
 [[claim]]
 id = "RT-22"
 claim = "Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks)"
-status = "not-built"
-evidence = ["services/connector-hub/tests"]
-note = "ServiceNow tasks (mock) are built; email and webhooks are not."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_notifications.py", "services/connector-hub/tests/test_task_sync.py", "docs/notifications.md"]
+note = "ServiceNow tasks, webhooks, email and Teams are built; tested against mocks only (no real ServiceNow, relay or Teams)."
 
 [[claim]]
 id = "TR-1"

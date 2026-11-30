@@ -70,3 +70,32 @@ class HttpTaskSink:
         if response.status_code >= 400:
             return None
         return [(t["number"], t["work_notes"]) for t in response.json()]
+
+
+class Notifier(Protocol):
+    def event(self, tenant: str, event: str, params: dict[str, Any], link_path: str) -> str: ...
+
+
+class NullNotifier:
+    def event(self, tenant: str, event: str, params: dict[str, Any], link_path: str) -> str:
+        return "not sent: no connector-hub configured"
+
+
+class HttpNotifier:
+    """Notifications through connector-hub (the only service that sends them). Best effort:
+    a notification that cannot be posted never blocks what it reports on."""
+
+    def __init__(self, base_url: str, http: httpx.Client | None = None) -> None:
+        self.http = http or httpx.Client(
+            base_url=base_url,
+            timeout=15.0,
+            auth=ServiceAuth(signing_key("review-desk"), "connector-hub", all_tenants=True),
+        )
+
+    def event(self, tenant: str, event: str, params: dict[str, Any], link_path: str) -> str:
+        body = {"tenant": tenant, "event": event, "params": params, "link_path": link_path}
+        try:
+            response = self.http.post("/notifications/events", json=body)
+        except httpx.HTTPError as exc:
+            return f"not sent: connector-hub unreachable ({exc.__class__.__name__})"
+        return "posted" if response.status_code < 400 else f"not sent: {response.status_code}"

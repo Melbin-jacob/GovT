@@ -18,4 +18,4 @@ storageClassName: ""
 secretName: govhub-db
 ownerUser: govhub
 appUser: govhub_app
-databases: [rulebook, review_desk, assessment_engine, control_centre]
+databases: [rulebook, review_desk, assessment_engine, control_centre, connector_hub]

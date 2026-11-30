@@ -22,12 +22,14 @@ def _hub(queue: list[dict[str, Any]] | None = None) -> FakeHub:
     hub.engine.on("GET", "/monitoring/breaches", {"breaches": [BREACH]})
     hub.desk.on("GET", "/queue", {"findings": queue or []})
     hub.rulebook.on("GET", "/catalogs", [{"name": "example-widgets", "latest": "1.0.0"}])
-    report = {"report_id": "r1", "systems": [{"system_id": "SYS-002"}],
+    report = {"report_id": "r1",
+              "systems": [{"system_id": "SYS-002", "tenant": "office-fictional-permits"}],
               "tasks": [{"task_id": "IMP-r1-SYS-002"}]}  # fmt: skip
     hub.rulebook.on("POST", "/impact-reports", report)
     hub.connector.on("POST", "/tasks/sync-impact-report",
                      {"tasks": [{"task_id": "IMP-r1-SYS-002", "number": "GOVTASK0001"}]})  # fmt: skip
     hub.desk.on("POST", "/intake/impact-report", {"created": 1})
+    hub.connector.on("POST", "/notifications/events", {"notification": "n1"})
     hub.engine.on("POST", "/systems/SYS-002/assess-open-findings",
                   {"runs": [{"assessments": [{"verdict": "not-met"}]}]})  # fmt: skip
     return hub
@@ -44,7 +46,13 @@ def test_a_breach_becomes_an_assessed_finding() -> None:
     assert out["reports"][0] | {} == {
         "catalog": "example-widgets", "catalog_version": "1.0.0", "report_id": "r1",
         "systems": ["SYS-002"], "tasks": 1, "findings_created": 1, "assessed": {"SYS-002": 1},
+        "notified": 1,
     }  # fmt: skip
+    (event,) = [_body(r) for r in hub.connector.requests if r.url.path == "/notifications/events"]
+    assert event == {"tenant": "office-fictional-permits", "event": "monitoring.breach",
+                     "params": {"system": "SYS-002", "measures": ["harmful-output-rate"],
+                                "checks": ["WID-6.5.3"]},
+                     "link_path": "/en/monitoring?system=SYS-002"}  # fmt: skip
     request = _body(hub.rulebook.requests[-1])
     assert request["monitoring"]["breaches"] == [
         {"system_id": "SYS-002", "control_id": "WID-6.5.3", "measures": ["harmful-output-rate"]}

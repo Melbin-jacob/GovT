@@ -1,4 +1,5 @@
-{{- /* Demo-only pieces: the mock ServiceNow, the mock MLflow, the scripted fake model and, optionally,
+{{- /* Demo-only pieces: the mock ServiceNow, the mock MLflow, the mock notification
+receivers, the scripted fake model and, optionally,
 Keycloak with the fictional realm. Off unless the values turn them on (values-demo.yaml).
 Production values never enable them. */ -}}
 {{- $pieces := list }}
@@ -7,6 +8,9 @@ Production values never enable them. */ -}}
 {{- end }}
 {{- if .Values.demo.mockMlflow }}
 {{- $pieces = append $pieces (dict "name" "mock-mlflow" "image" "connector-hub" "args" (list "connector-hub" "mock-mlflow" "--host" "0.0.0.0" "--port" "8000") "ready" "/health" "env" (dict)) }}
+{{- end }}
+{{- if .Values.demo.mockReceivers }}
+{{- $pieces = append $pieces (dict "name" "mock-receivers" "image" "connector-hub" "args" (list "connector-hub" "mock-receivers" "--host" "0.0.0.0" "--port" "8000" "--smtp-port" "2525") "ready" "/health" "env" (dict) "smtp" true) }}
 {{- end }}
 {{- if .Values.demo.fakeModel }}
 {{- $pieces = append $pieces (dict "name" "fake-model" "image" "assessment-engine" "args" (list "assessment-engine" "fake-model" "--host" "0.0.0.0" "--port" "8000") "ready" "/health" "env" (dict "FAKE_MODEL_RECORDINGS" "/app/data/accuracy/synthetic-demo/recordings")) }}
@@ -27,6 +31,9 @@ spec:
     app.kubernetes.io/name: {{ .name }}
   ports:
     - {name: http, port: 8000, targetPort: http}
+    {{- if .smtp }}
+    - {name: smtp, port: 2525, targetPort: smtp}
+    {{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -61,6 +68,15 @@ spec:
             {{- include "govhub.containerSecurity" $ | nindent 12 }}
           ports:
             - {name: http, containerPort: 8000}
+            {{- if .smtp }}
+            - {name: smtp, containerPort: 2525}
+            {{- end }}
+          {{- if .smtp }}
+          # The demo webhook signing secret, from the same Secret as connector-hub's.
+          envFrom:
+            - prefix: NOTIFY_SECRET_
+              secretRef: {name: {{ $.Values.notifications.webhookSecretsName }}, optional: true}
+          {{- end }}
           env:
             - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
             {{- range $k, $v := .env }}
