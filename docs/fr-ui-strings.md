@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-843 strings: 3 provided by the project owner, 840 unverified.
+851 strings: 3 provided by the project owner, 848 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -745,10 +745,12 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `due.scope.default` | valeur par défaut | default | Unverified, written by Claude Code |
 | `due.scope.tenant` | valeur propre à {tenant} | override for {tenant} | Unverified, written by Claude Code |
 | `due.unknown-level` | Niveau d'incidence inconnu, traité comme IV | Impact level unknown, treated as IV | Unverified, written by Claude Code |
+| `excluded.assessed-once-per-tenant` | Les contrôles touchés sont évalués une seule fois par ministère, sur un autre de ses systèmes | The affected controls are assessed once per department, on another of its systems | Unverified, written by Claude Code |
 | `excluded.lifecycle-retired` | Système retiré | System retired | Unverified, written by Claude Code |
 | `excluded.no-affected-control` | Aucun contrôle touché ne fait partie de la portée de ce système | No affected control is in this system's scope | Unverified, written by Claude Code |
 | `excluded.no-breach` | Aucun dépassement de seuil en surveillance pour ce système | No monitoring breach for this system | Unverified, written by Claude Code |
 | `excluded.no-profile` | Aucun profil de ce système ne sélectionne de contrôles de {catalog} | No profile of this system selects controls from {catalog} | Unverified, written by Claude Code |
+| `excluded.not-applicable-level` | Les contrôles touchés ne s'appliquent pas au niveau d'incidence {level} | The affected controls do not apply at impact level {level} | Unverified, written by Claude Code |
 | `field.class` | classe | class | Unverified, written by Claude Code |
 | `field.part:assessment-objective` | objectif d'évaluation | assessment objective | Unverified, written by Claude Code |
 | `field.part:guidance` | orientation | guidance | Unverified, written by Claude Code |
@@ -785,6 +787,11 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 
 | Key | French | English | Status |
 |---|---|---|---|
+| `applicability.condition` | Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle ne s'applique que si une licence propriétaire est utilisée; selon les faits du système, ce n'est pas le cas, il ne s'applique donc pas. | Applicability (plain code, from "Applies when"): this check applies only if a proprietary licence is used; the system's facts say none is, so it does not apply. | Unverified, written by Claude Code |
+| `applicability.fact.impact_level` | niveau d'incidence de l'EIA (1 à 4) | AIA impact level (1 to 4) | Unverified, written by Claude Code |
+| `applicability.fact.proprietary_licence` | si une licence propriétaire est utilisée | whether a proprietary licence is used | Unverified, written by Claude Code |
+| `applicability.level` | Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle s'applique aux niveaux d'incidence {levels}; le système est au niveau {level}, il ne s'applique donc pas. | Applicability (plain code, from "Applies when"): this check applies at impact levels {levels}; the system is at level {level}, so it does not apply. | Unverified, written by Claude Code |
+| `applicability.missing` | Applicabilité (code simple, d'après « S'applique lorsque ») : impossible de savoir si ce contrôle s'applique. Faits manquants : {missing}. | Applicability (plain code, from "Applies when"): cannot tell whether this check applies. Missing facts: {missing}. | Unverified, written by Claude Code |
 | `fact` | {label} = {value} (source : {source}) | {label} = {value} (source: {source}) | Unverified, written by Claude Code |
 | `fact.no-source` | {label} = {value} | {label} = {value} | Unverified, written by Claude Code |
 | `judgment.downgraded` | Le verdict proposé par le modèle ({model_verdict}) a été remplacé par « impossible à déterminer » : {reason} | The model's draft verdict ({model_verdict}) was set to unable to determine: {reason} | Unverified, written by Claude Code |
@@ -842,6 +849,7 @@ them alongside the golden set.
 | `dadm-section6 fact production_approval_date` | Date d'obtention de l'approbation de mise en production | Date approval for production was obtained | Unverified, written by Claude Code |
 | `dadm-section6 fact production_approval_level_ok` | Le niveau de l'approbateur correspond à celui exigé pour le niveau d'incidence | The approver's level matches the one required for the impact level | Unverified, written by Claude Code |
 | `dadm-section6 fact production_date` | Date de mise en production (réelle ou prévue) | Date the system went (or will go) into production | Unverified, written by Claude Code |
+| `dadm-section6 fact proprietary_licence` | Une licence propriétaire est utilisée pour les composants logiciels du système (applicabilité de 6.2.6.1 et 6.2.6.2) | A proprietary licence is used for the system's software components (applicability of 6.2.6.1 and 6.2.6.2) | Unverified, written by Claude Code |
 | `dadm-section6 fact released_versions_safeguarded` | Toutes les versions publiées des composants logiciels sont obtenues et protégées | All released versions of the software components are obtained and safeguarded | Unverified, written by Claude Code |
 | `dadm-section6 fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
 | `dadm-section6 fact tbs_submission_date` | Date de présentation du résumé au Secrétariat du Conseil du Trésor du Canada | Date the summary was submitted to the Treasury Board of Canada Secretariat | Unverified, written by Claude Code |

@@ -1,6 +1,6 @@
 {
   "catalog": {
-    "uuid": "732e1f70-f8dd-5a21-865a-abd94499c0dd",
+    "uuid": "f50df894-3f9a-593a-ba54-ce6bddec2c94",
     "metadata": {
       "title": "Policy on Service and Digital - checks for AI systems (golden set)",
       "last-modified": "2026-12-01T00:00:00+00:00",
@@ -367,6 +367,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "assessment-scope",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "tenant"
               }
             ],
             "parts": [

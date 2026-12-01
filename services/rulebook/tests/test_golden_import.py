@@ -88,7 +88,7 @@ def test_real_golden_set_imports(tmp_path: Path) -> None:
         assert on_disk == result.catalogs[lang]
         meta = on_disk["catalog"]["metadata"]
         assert meta["oscal-version"] == "1.1.3"
-        assert meta["version"] == "1.1.1"
+        assert meta["version"] == "1.2.0"
         props = {p["name"]: p["value"] for p in meta["props"]}
         assert props["source-amended"] == "2025-06-24"
         assert props["statement-status"] == "paraphrase-pending-verification"

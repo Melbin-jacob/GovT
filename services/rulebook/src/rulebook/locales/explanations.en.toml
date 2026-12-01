@@ -26,6 +26,8 @@
 "excluded.lifecycle-retired" = "System retired"
 "excluded.no-profile" = "No profile of this system selects controls from {catalog}"
 "excluded.no-affected-control" = "No affected control is in this system's scope"
+"excluded.not-applicable-level" = "The affected controls do not apply at impact level {level}"
+"excluded.assessed-once-per-tenant" = "The affected controls are assessed once per department, on another of its systems"
 "task.title" = "Reassess {n} control(s) for {system}"
 "task.intro" = "Rule change: {trigger}. Reassess the controls below and attach evidence."
 "task.obligation" = "[OBLIGATION CHANGE]"

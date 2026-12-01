@@ -1,6 +1,6 @@
 {
   "catalog": {
-    "uuid": "7eadc624-c269-5d8f-a1f6-414d988950e3",
+    "uuid": "9c98415c-5c91-5319-98de-ae8bb0f8ea7a",
     "metadata": {
       "title": "Stratégie en matière d'IA pour la fonction publique fédérale - contrôles (ensemble de référence)",
       "last-modified": "2026-12-01T00:00:00+00:00",
@@ -178,6 +178,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "assessment-scope",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "tenant"
               }
             ],
             "parts": [

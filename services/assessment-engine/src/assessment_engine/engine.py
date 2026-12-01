@@ -19,10 +19,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from assessment_engine import evidence, monitoring, oscal_ar, rules
+from assessment_engine import messages as msg
 from assessment_engine.controls import ControlInfo, ControlSource
 from assessment_engine.judgment import ControlText, EvidencePassage, assess_judgment
 from assessment_engine.models import Assessment, AssessmentResultsDocument, SystemFact
 from assessment_engine.settings_file import AssessmentConfig
+from govhub_shared import applicability
 from govhub_shared.model_gateway import ChatGateway
 from govhub_shared.oscal import content_hash
 
@@ -77,6 +79,9 @@ def assess_control(
     info = controls["en"].get(control_id) or controls["fr"].get(control_id)
     if info is None:
         raise LookupError(f"control {control_id} is not in the catalog")
+    gate = applicability_outcome(info, control_id, facts)
+    if gate is not None:  # plain code: does not apply here, or cannot tell (never a guess)
+        return "rule", gate["verdict"], gate["confidence"], "both", gate
     if by_monitoring or info.check_type == "monitoring":  # plain code, never a model
         if monitoring_config is None:
             return "monitoring", "unable-to-determine", None, "both", {"reason": "no-config"}
@@ -107,6 +112,45 @@ def assess_control(
         "retrieval_scores": {r.passage.id: round(r.score, 4) for r in retrieved}
     }
     return "model", judged.verdict, judged.confidence, lang, detail
+
+
+def applicability_outcome(
+    info: ControlInfo, control_id: str, facts: dict[str, rules.Fact]
+) -> dict[str, Any] | None:
+    """The check's rule-checkable "Applies when", against the system's facts: a verdict
+    (not-applicable, or unable-to-determine when a fact is missing), or None to go on."""
+    rule = info.applicability
+    if not (rule.levels or rule.conditions):
+        return None
+    result = applicability.evaluate(rule, {name: f.value for name, f in facts.items()})
+    if result.outcome == "applies":
+        return None
+    verdict = "not-applicable" if result.outcome == "not-applicable" else "unable-to-determine"
+    used = dict(result.facts_used)
+    level = applicability.level_name(used.get("impact_level"))
+    rationale = {
+        lang: msg.render(
+            f"applicability.{result.reason}", lang,
+            levels=", ".join(rule.levels), level=level or "",
+            missing=msg.join([msg.render(f"applicability.fact.{m}", lang)
+                              for m in result.missing], lang),
+        )
+        for lang in msg.LANGS
+    }  # fmt: skip
+    return {
+        "control_id": control_id,
+        "method": "rule",
+        "verdict": verdict,
+        "confidence": 1.0 if verdict == "not-applicable" else None,
+        "rationale": rationale,
+        "facts_used": used,
+        "missing_facts": list(result.missing),
+        "rule_status": "applicability",
+        "applicability": {
+            "levels": list(rule.levels), "conditions": list(rule.conditions),
+            "scope": rule.scope, "reason": result.reason,
+        },
+    }  # fmt: skip
 
 
 def run(

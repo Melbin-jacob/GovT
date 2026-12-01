@@ -6,7 +6,7 @@
 SOURCE_DATE = "2026-12-01T00:00:00Z"
 
 # Catalog semantic version written to metadata.version.
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 
 # Group IDs are <GROUP_PREFIX>-<section>, e.g. dadm-6.1.
 GROUP_PREFIX = "dadm"

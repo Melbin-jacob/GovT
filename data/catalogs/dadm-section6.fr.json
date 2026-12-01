@@ -1,10 +1,10 @@
 {
   "catalog": {
-    "uuid": "6edd80ae-4a63-512f-84b1-c1c6ff5df947",
+    "uuid": "6539998b-54bc-5640-959a-1bdc2f5bf1c8",
     "metadata": {
       "title": "Directive sur la prise de décisions automatisée — contrôles de la section 6 (ensemble de référence)",
       "last-modified": "2026-12-01T00:00:00+00:00",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "oscal-version": "1.1.3",
       "props": [
         {
@@ -498,6 +498,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [
@@ -540,6 +545,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [

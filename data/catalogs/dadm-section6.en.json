@@ -1,10 +1,10 @@
 {
   "catalog": {
-    "uuid": "4c7b2a9a-2778-51ff-841e-2d81b55fe698",
+    "uuid": "2898a705-69d1-5912-9f66-6b7d1e033d20",
     "metadata": {
       "title": "Directive on Automated Decision-Making — section 6 checks (golden set)",
       "last-modified": "2026-12-01T00:00:00+00:00",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "oscal-version": "1.1.3",
       "props": [
         {
@@ -618,6 +618,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [
@@ -670,6 +675,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [

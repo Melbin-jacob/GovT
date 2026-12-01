@@ -1,6 +1,6 @@
 {
   "catalog": {
-    "uuid": "674fbf32-bcdd-533c-b257-6e75fe95e0ea",
+    "uuid": "319cedca-9c1d-5b3c-9660-01461676fae2",
     "metadata": {
       "title": "Politique sur les services et le numérique - contrôles pour les systèmes d'IA (ensemble de référence)",
       "last-modified": "2026-12-01T00:00:00+00:00",
@@ -317,6 +317,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "assessment-scope",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "tenant"
               }
             ],
             "parts": [

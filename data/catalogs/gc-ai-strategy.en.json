@@ -1,6 +1,6 @@
 {
   "catalog": {
-    "uuid": "4c737620-71da-5ef9-b043-0a640342c323",
+    "uuid": "603cdc4c-a3fa-54e1-973e-17ecc1c40f2f",
     "metadata": {
       "title": "AI Strategy for the Federal Public Service - checks (golden set)",
       "last-modified": "2026-12-01T00:00:00+00:00",
@@ -198,6 +198,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "assessment-scope",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "tenant"
               }
             ],
             "parts": [

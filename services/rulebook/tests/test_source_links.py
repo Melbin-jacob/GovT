@@ -73,7 +73,7 @@ def test_dadm_has_no_links_yet_and_reports_them() -> None:
     assert "no links yet (39): DADM-6.1.1-A" in summary
     for lang in ("en", "fr"):
         catalog = result.catalogs[lang]["catalog"]
-        assert catalog["metadata"]["version"] == "1.1.1"
+        assert catalog["metadata"]["version"] == "1.2.0"
         (resource,) = catalog["back-matter"]["resources"]
         assert "hashes" not in resource["rlinks"][0]  # no committed metadata for DADM yet
         assert all("links" not in c for g in catalog["groups"] for c in g["controls"])

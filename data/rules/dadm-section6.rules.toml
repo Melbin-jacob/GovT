@@ -40,6 +40,7 @@ production_approval_date = { type = "date", en = "Date approval for production w
 production_approval_level_ok = { type = "bool", en = "The approver's level matches the one required for the impact level", fr = "Le niveau de l'approbateur correspond à celui exigé pour le niveau d'incidence" }
 fairness_summary_approved = { type = "bool", en = "The summary on fair, effective, transparent and compliant use is approved", fr = "Le résumé sur l'utilisation équitable, efficace, transparente et conforme est approuvé" }
 tbs_submission_date = { type = "date", en = "Date the summary was submitted to the Treasury Board of Canada Secretariat", fr = "Date de présentation du résumé au Secrétariat du Conseil du Trésor du Canada" }
+proprietary_licence = { type = "bool", en = "A proprietary licence is used for the system's software components (applicability of 6.2.6.1 and 6.2.6.2)", fr = "Une licence propriétaire est utilisée pour les composants logiciels du système (applicabilité de 6.2.6.1 et 6.2.6.2)" }
 
 [[rule]]
 control = "DADM-6.1.1-A"

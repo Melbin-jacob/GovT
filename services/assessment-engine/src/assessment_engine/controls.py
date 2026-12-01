@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
 
+from govhub_shared import applicability
+from govhub_shared.applicability import Applicability
 from govhub_shared.auth.client import ServiceAuth, signing_key
 from govhub_shared.oscal import iter_controls
 
@@ -19,6 +21,8 @@ class ControlInfo:
     check_type: str
     statement: str
     objective: str | None
+    # Rule-checkable "Applies when" (impact levels, conditions, scope) from the catalog.
+    applicability: Applicability = field(default_factory=Applicability)
 
 
 def controls_of(doc: dict[str, Any]) -> dict[str, ControlInfo]:
@@ -29,6 +33,9 @@ def controls_of(doc: dict[str, Any]) -> dict[str, ControlInfo]:
             check_type=control.hub_prop("check-type") or "judgment",
             statement=control.part("statement") or "",
             objective=control.part("assessment-objective"),
+            applicability=applicability.from_props(
+                {"name": p.name, "ns": p.ns, "value": p.value} for p in control.props
+            ),
         )
     return out
 

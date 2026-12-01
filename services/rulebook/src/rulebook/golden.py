@@ -7,6 +7,8 @@ Mapping (one CSV row -> one control in each language catalog, identical IDs):
 
 - ``id`` = Check ID; ``title`` = Check ID (the CSV has no title column)
 - props: ``label`` = Clause (as-is); namespaced ``check-type`` and ``numbering-status``
+  (and, from a rule-checkable Applies when, ``applies-impact-level``, ``applies-condition``,
+  ``assessment-scope``: ``govhub_shared.applicability``),
   (language-neutral codes, see ``CHECK_TYPE_CODES``/``NUMBERING_STATUS_CODES``),
   ``numbering-note`` + ``numbering-note-lang`` (if any),
   ``review-status`` (``reviewed`` | ``draft``)
@@ -35,7 +37,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from govhub_shared import OSCAL_NS, OSCAL_VERSION
+from govhub_shared import OSCAL_NS, OSCAL_VERSION, applicability
 from govhub_shared.obligations import OBLIGATION_CODES
 from govhub_shared.oscal import (
     content_hash,
@@ -401,6 +403,9 @@ def _control(row: GoldenRow, lang: Lang, resource_uuid: str | None = None) -> di
     ):
         if value:
             props.append(_hub_prop(name, value))
+    # Rule-checkable "Applies when" (impact levels, conditions, scope), by plain code from
+    # the English cell; identical in both catalogs (language-neutral codes).
+    props.extend(applicability.props(applicability.parse(row.guidance["en"])))
 
     parts: list[dict[str, str]] = [
         {"id": f"{row.check_id}_smt", "name": "statement", "prose": row.statement[lang]}

@@ -1,0 +1,28 @@
+{
+  "profile": {
+    "uuid": "c714feda-81a2-528c-9371-d6a872240b84",
+    "metadata": {
+      "title": "Policy on Service and Digital - checks for AI systems (golden set): all checks",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "profile-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "psd-all"
+        }
+      ],
+      "remarks": "Every active control in the catalog (written by Claude Code, Milestone 10). Withdrawn controls are never resolved into a baseline."
+    },
+    "imports": [
+      {
+        "href": "../catalogs/psd.en.json",
+        "include-all": {}
+      }
+    ],
+    "merge": {
+      "as-is": true
+    }
+  }
+}

@@ -30,6 +30,7 @@ import-golden:  ## Regenerate catalogs from the golden-set CSVs (real and synthe
 	uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv \
 		--out-dir data/frameworks/nist-ai-rmf/catalogs
 	uv run python scripts/crosswalk.py
+	uv run python scripts/framework_profiles.py
 
 migrate:  ## Apply database migrations to RULEBOOK_DATABASE_URL
 	uv run rulebook migrate

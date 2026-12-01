@@ -1,6 +1,6 @@
 {
   "catalog": {
-    "uuid": "b171ec3b-20b5-5141-b629-bc7d4f1bf6f0",
+    "uuid": "8408e374-2dd5-510c-aa1e-98d8848ec194",
     "metadata": {
       "title": "Évaluation de l'incidence algorithmique et annexe C - contrôles (ensemble de référence)",
       "last-modified": "2026-12-01T00:00:00+00:00",
@@ -213,6 +213,21 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -255,6 +270,16 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -297,6 +322,26 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "I"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -339,6 +384,21 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -381,6 +441,16 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
               }
             ],
             "parts": [
@@ -423,6 +493,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -465,6 +540,16 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -507,6 +592,21 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [
@@ -591,6 +691,26 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "I"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
               }
             ],
             "parts": [

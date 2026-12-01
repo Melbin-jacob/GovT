@@ -28,3 +28,8 @@
 "monitoring.no-mapping" = "Aucune mesure de surveillance n'est associée à ce contrôle."
 "monitoring.measure" = "{measure} = {value} (seuil {threshold})"
 "monitoring.unverified" = "L'association des mesures à ce contrôle est proposée et n'est pas encore confirmée par les annotateurs."
+"applicability.level" = "Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle s'applique aux niveaux d'incidence {levels}; le système est au niveau {level}, il ne s'applique donc pas."
+"applicability.condition" = "Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle ne s'applique que si une licence propriétaire est utilisée; selon les faits du système, ce n'est pas le cas, il ne s'applique donc pas."
+"applicability.missing" = "Applicabilité (code simple, d'après « S'applique lorsque ») : impossible de savoir si ce contrôle s'applique. Faits manquants : {missing}."
+"applicability.fact.impact_level" = "niveau d'incidence de l'EIA (1 à 4)"
+"applicability.fact.proprietary_licence" = "si une licence propriétaire est utilisée"
