@@ -78,6 +78,10 @@ def _monitoring_sweep(as_of: str | None = None, mlflow: bool = True) -> dict[str
         out["sweep"] = monitoring_sweep.sweep(hub, day)
     except (BackendError, httpx.HTTPError, KeyError) as exc:
         out["sweep"] = {"failed": exc.__class__.__name__}
+    try:  # past-due findings: escalated once to each tenant's governance lead
+        out["escalations"] = hub.desk.post("/escalations/run", {"as_of": day.isoformat()})
+    except (BackendError, httpx.HTTPError) as exc:
+        out["escalations"] = {"failed": exc.__class__.__name__}
     try:  # notifications that could not be sent at once are retried here
         out["notifications"] = hub.connector.post("/notifications/deliver", {})
     except (BackendError, httpx.HTTPError) as exc:

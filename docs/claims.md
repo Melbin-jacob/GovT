@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 39 |
+| Proven | 41 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 9 |
+| Not built | 7 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -41,7 +41,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | DEMO-2 | Clause changes side by side, every change in obligation words flagged | Proven | `services/control-centre/e2e/test_demo.py`<br>`services/rulebook/tests` |  |
 | DEMO-3 | Affected systems ranked by impact level | Proven | `services/rulebook/tests/test_impact.py` |  |
 | DEMO-4 | ServiceNow tasks generated for each owner | Pending real data | `services/connector-hub/tests`<br>`scripts/demo-review.sh` | Against the mock ServiceNow only; no real instance tested. |
-| DEMO-5 | Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity | Not built | `services/review-desk/src/review_desk/forecast.py`<br>`services/review-desk/tests/test_forecast.py` | The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed). |
+| DEMO-5 | Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity | Proven | `services/review-desk/tests/test_workflow.py`<br>`services/control-centre/tests/test_workflow_screens.py`<br>`services/review-desk/src/review_desk/workflow.py` | Over capacity, code proposes waves (highest impact first, later due dates); the group's governance lead confirms; logged. The extension (2 weeks per wave) is a PLACEHOLDER. |
 | DEMO-6 | Incomplete inventory: missing fields become Can't tell findings and data-gap tasks, not errors | Proven | `services/connector-hub/tests`<br>`services/control-centre/tests/test_log_and_inventory.py`<br>`data/rules/dadm-section6.rules.toml` | One inventory with complete and incomplete records rather than two runs. |
 | SD-1 | Five services on Kubernetes, compatible with OpenShift | Pending external review | `deploy/helm/govhub`<br>`deploy/scripts/kind-e2e.sh`<br>`deploy/tests/test_chart.py` | Tested on kind with restricted pod security and random UIDs; not yet tested on a real OpenShift cluster. |
 | SD-2 | Open-source stack with S3-compatible evidence storage | Cut (to be removed from the proposal) | `services/assessment-engine/src/assessment_engine/storage.py` | Cut by the project owner (Milestone 9 plan): evidence stays on an encrypted file volume (AES-256-GCM); remove the S3 claim from the proposal. |
@@ -97,20 +97,18 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | TR-12 | Security design mapped to ITSG-33 for Protected B (encryption, customer-managed keys, no outbound calls, full access logging) | Pending external review | `docs/itsg-33-draft.md`<br>`deploy/tests/test_network_policy.py` | A first draft, every row needing security review; encryption in transit and key custody are the platform's. |
 | TR-13 | Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need | Proven | `services/rulebook/tests/test_drafts_approval.py`<br>`services/control-centre/tests/test_drafts_screen.py`<br>`services/rulebook/src/rulebook/approval.py` | The drafts screen shows the would-be findings by impact level and the reviewer hours against each group's capacity; publishing needs the ID of a current preview. |
 | TR-14 | Review rate measured from the department's own timed reviews | Proven | `services/review-desk/tests/test_forecast.py` |  |
-| TR-15 | Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead | Not built | `services/review-desk/src/review_desk/forecast.py` | Neither staged rollout nor escalation is built. |
+| TR-15 | Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead | Proven | `services/review-desk/tests/test_workflow.py`<br>`data/config/workflow.toml` | Staged rollout as in DEMO-5; past-due findings are escalated once to the governance lead (logged, notified, ServiceNow work note). Values are PLACEHOLDERS. |
 | TR-16 | Missing inventory fields never block: Can't tell plus a data-gap task; non-standard ServiceNow fields mapped in configuration | Proven | `services/connector-hub/tests`<br>`data/config` |  |
 | HW-1 | When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms | Not built | `services/review-desk/src/review_desk/poam.py` | Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will. |
 
 ## Not built (for decision)
 
 - **ES-6** Loaded with the five Canadian frameworks the challenge names. Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded.
-- **DEMO-5** Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity. The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed).
 - **RT-10** The five Canadian frameworks. Same as ES-6: Directive section 6 only.
 - **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
 - **TR-2** A weekly blind human re-check of a sample of approved findings. No sampling or blind re-check workflow in the review desk.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
 - **TR-8** Batch-approve high-confidence, low-impact Met findings, one audit record per item. Decisions are one at a time.
-- **TR-15** Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead. Neither staged rollout nor escalation is built.
 - **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
 
 ## Cut (to be removed from the proposal)

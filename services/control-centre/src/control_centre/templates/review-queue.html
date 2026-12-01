@@ -5,6 +5,19 @@
 {% endblock %}
 {% block content %}
 <p class="lead">{{ t('review.intro') }}</p>
+{% if notice %}<div class="alert {{ 'alert-error' if notice.endswith('refused') else 'alert-ok' }}" role="status" id="notice" data-notice="{{ notice }}"><p>{{ t('rollout.notice.' ~ notice) }}</p></div>{% endif %}
+{% if plans %}
+<section id="rollout" aria-labelledby="rollout-heading">
+  <h2 id="rollout-heading">{{ t('rollout.heading') }}</h2>
+  {% for p in plans %}
+  <div class="card" data-plan="{{ p.id }}" data-tenant="{{ p.tenant }}">
+    <p>{{ t('rollout.summary', tenant=p.tenant, findings=p.basis.findings, hours=p.basis.reviewer_hours, capacity=p.basis.capacity_hours_per_week, waves=p.waves|length) }} {{ m.placeholder(t) }}</p>
+    <ul>{% for w in p.waves %}<li>{{ t('rollout.wave', n=w.wave, count=w.findings|length, days=w.extend_days, levels=w.impact_levels|join(', ')) }}</li>{% endfor %}</ul>
+    <form method="post" action="/{{ lang }}/review/rollout/{{ p.id }}/confirm"><button type="submit">{{ t('rollout.confirm') }}</button> <span class="hint">{{ t('rollout.confirm_hint') }}</span></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 <p>{{ t('review.total', n=queue.total) }}</p>
 {% if queue.findings %}
 <table data-table="queue">
@@ -30,7 +43,7 @@
       <td>{{ t('verdict.' ~ f.verdict) }}{% if f.placeholder %}<br>{{ m.placeholder(t) }}{% elif f.get('assessment') %}<br><span class="muted">{{ t('assessment.method.' ~ f.assessment.method) }}</span>{% endif %}{% if f.get('assessment') and f.assessment.flagged_passage_ids %}<br>{{ m.badge('flagged-evidence', t) }}{% endif %}</td>
       <td>{% if f.confidence is none %}{{ t('finding.no_confidence') }}{% else %}{{ '%.2f'|format(f.confidence) }}{% endif %}</td>
       <td>{{ t('state.' ~ f.state) }}</td>
-      <td>{{ f.due_date or t('policy.none') }}</td>
+      <td>{{ f.due_date or t('policy.none') }}{% if f.get('escalated_at') %}<br><span class="badge badge-over-capacity" data-escalated="{{ f.escalated_to or '' }}">{{ t('review.escalated') }}</span>{% endif %}</td>
       <td>{{ f.servicenow_task or t('policy.none') }}</td>
     </tr>
   {% endfor %}

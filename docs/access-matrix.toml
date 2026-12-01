@@ -356,6 +356,52 @@ note = "probe"
 
 [[route]]
 service = "review-desk"
+method = "GET"
+path = "/governance-leads"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "PUT"
+path = "/governance-leads/{tenant}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "names the tenant's governance lead; logged in the tenant's decision chain"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rollout/plans"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/rollout/plans/{plan_id}/confirm"
+gate = "code"
+roles = ["reviewer", "tenant-admin"]
+scope = "tenant"
+note = "only the tenant's named governance lead; moves later waves' due dates; logged"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/escalations/run"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "the housekeeping job: past-due findings of every tenant, escalated once to each lead"
+
+[[route]]
+service = "review-desk"
 method = "POST"
 path = "/intake/impact-report"
 gate = "require"
@@ -1148,6 +1194,24 @@ note = "connector-hub checks the role"
 [[route]]
 service = "control-centre"
 method = "POST"
+path = "/{lang}/settings/{tenant}/lead"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "review-desk checks the role and logs the lead"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/rollout/{plan_id}/confirm"
+gate = "session"
+roles = ["reviewer", "tenant-admin"]
+scope = "tenant"
+note = "review-desk accepts only the tenant's governance lead"
+
+[[route]]
+service = "control-centre"
+method = "POST"
 path = "/{lang}/settings/{tenant}"
 gate = "session"
 roles = ["tenant-admin"]
@@ -1305,3 +1369,10 @@ functions = ["rulebook/approval.py:preview"]
 reads = "the inventory of every tenant (systems, impact levels, profiles)"
 returns = "the would-be impact report: affected systems by impact level and their tasks"
 why = "A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings."
+
+[[exception]]
+service = "review-desk"
+functions = ["review_desk/workflow_api.py:run_escalations"]
+reads = "open findings of every tenant (due dates and states)"
+returns = "per tenant: how many were escalated, the oldest due date, the lead"
+why = "The housekeeping job escalates every tenant's past-due findings; each escalation is logged in that tenant's chain."

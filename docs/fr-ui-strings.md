@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-785 strings: 3 provided by the project owner, 782 unverified.
+797 strings: 3 provided by the project owner, 794 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -610,6 +610,7 @@ strings before any use outside the demo.
 | `residency.unrestricted-synthetic` | Données synthétiques seulement (sans restriction) | Synthetic data only (no restriction) | Unverified, written by Claude Code |
 | `review.caption` | Constatations ouvertes, classées | Open findings, ranked | Unverified, written by Claude Code |
 | `review.empty` | Aucune constatation n'attend de décision. | No findings are waiting for a decision. | Unverified, written by Claude Code |
+| `review.escalated` | En retard : signalé | Past due: escalated | Unverified, written by Claude Code |
 | `review.intro` | Les constatations qui attendent une personne, les plus urgentes en premier. Ouvrez-en une, consultez les preuves et consignez une décision. | Findings waiting for a person, most urgent first. Open one, look at the evidence and record a decision. | Unverified, written by Claude Code |
 | `review.ranking` | Comment la file est classée | How the queue is ranked | Unverified, written by Claude Code |
 | `review.ranking_text` | Niveau d'incidence (inconnu d'abord, puis de IV à I), puis gravité du verdict, puis incertitude (aucune confiance ou confiance la plus faible d'abord), puis échéance. | Impact level (unknown first, then IV to I), then verdict severity, then uncertainty (no confidence or lowest confidence first), then due date. | Unverified, written by Claude Code |
@@ -621,6 +622,13 @@ strings before any use outside the demo.
 | `role.reviewer` | réviseur | reviewer | Unverified, written by Claude Code |
 | `role.system-owner` | responsable du système | system owner | Unverified, written by Claude Code |
 | `role.tenant-admin` | administrateur du locataire | tenant administrator | Unverified, written by Claude Code |
+| `rollout.confirm` | Confirmer ce plan | Confirm this plan | Unverified, written by Claude Code |
+| `rollout.confirm_hint` | Seul le responsable de la gouvernance du groupe peut confirmer; les échéances ne changent qu'à ce moment. | Only the group's governance lead can confirm; due dates change only then. | Unverified, written by Claude Code |
+| `rollout.heading` | Déploiement échelonné proposé | Staged rollout proposed | Unverified, written by Claude Code |
+| `rollout.notice.plan-confirmed` | Le plan est confirmé : échéances des vagues suivantes reportées, notes ajoutées aux tâches ServiceNow, registre des décisions mis à jour. | The plan is confirmed: later waves' due dates moved, ServiceNow tasks noted, the decision log updated. | Unverified, written by Claude Code |
+| `rollout.notice.plan-refused` | Le plan n'a pas été confirmé : seul le responsable de la gouvernance du groupe peut confirmer un plan proposé. | The plan was not confirmed: only the group's governance lead can confirm a proposed plan. | Unverified, written by Claude Code |
+| `rollout.summary` | {tenant} : {findings} constatation(s) ouverte(s) demandent {hours} heures d'examen, plus que la capacité hebdomadaire de {capacity} heures. Proposition : {waves} vague(s), incidence la plus élevée d'abord. | {tenant}: {findings} open finding(s) need {hours} reviewer hours, more than the weekly capacity of {capacity} hours. Proposed: {waves} wave(s), highest impact first. | Unverified, written by Claude Code |
+| `rollout.wave` | Vague {n} : {count} constatation(s) (niveaux d'incidence {levels}); échéances reportées de {days} jour(s) | Wave {n}: {count} finding(s) (impact levels {levels}); due dates later by {days} day(s) | Unverified, written by Claude Code |
 | `service.assessment-engine` | Moteur d'évaluation | Assessment engine | Unverified, written by Claude Code |
 | `service.control-centre` | Centre de contrôle | Control centre | Unverified, written by Claude Code |
 | `service.rulebook` | Recueil de règles | Rulebook | Unverified, written by Claude Code |
@@ -631,6 +639,10 @@ strings before any use outside the demo.
 | `settings.error.synthetic-label` | Seul un groupe aux données synthétiques peut utiliser l'étiquette des données synthétiques. | Only a group with synthetic data may use the label for synthetic data. | Unverified, written by Claude Code |
 | `settings.error.unknown-tenant` | Ce groupe responsable est introuvable. | This responsible group was not found. | Unverified, written by Claude Code |
 | `settings.intro` | Où les données de chaque groupe responsable peuvent être conservées, et combien de temps les preuves sont gardées avant d'être supprimées. Vous voyez les groupes dont vous êtes administrateur du locataire (vous pouvez les modifier) ou vérificateur (lecture seule). | Where each responsible group's data may be kept, and how long evidence is kept before it is deleted. You see the groups where you are tenant administrator (you can change them) or auditor (read only). | Unverified, written by Claude Code |
+| `settings.lead` | Responsable de la gouvernance | Governance lead | Unverified, written by Claude Code |
+| `settings.lead_hint` | La personne qui confirme les déploiements échelonnés et reçoit les signalements (son identifiant). | The person who confirms staged rollouts and receives escalations (their user ID). | Unverified, written by Claude Code |
+| `settings.lead_none` | Aucun responsable de la gouvernance désigné. | No governance lead named yet. | Unverified, written by Claude Code |
+| `settings.lead_save` | Désigner le responsable de la gouvernance | Name the governance lead | Unverified, written by Claude Code |
 | `settings.none` | Vous n'êtes administrateur du locataire ni vérificateur d'aucun groupe responsable. | You are not tenant administrator or auditor of any responsible group. | Unverified, written by Claude Code |
 | `settings.read_only` | Lecture seule : seul un administrateur du locataire de ce groupe peut les modifier. | Read only: only a tenant administrator of this group can change them. | Unverified, written by Claude Code |
 | `settings.residency` | Résidence des données | Data residency | Unverified, written by Claude Code |

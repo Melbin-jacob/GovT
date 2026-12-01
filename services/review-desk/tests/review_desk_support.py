@@ -15,11 +15,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 # Every review-desk table; a test fails if a new table is missing (no leaks between tests).
 REVIEW_TABLES = (
     "findings", "review_sessions", "decision_log", "tenant_decision_log", "log_closures",
-    "poam_versions",
+    "poam_versions", "governance_leads", "rollout_plans",
 )  # fmt: skip
 # Tables with tenant data (row-level security).
 TENANT_TABLES = ("findings", "review_sessions", "decision_log", "tenant_decision_log",
-                 "poam_versions")  # fmt: skip
+                 "poam_versions", "governance_leads", "rollout_plans")  # fmt: skip
 # Tables whose rows the database refuses to change (TRUNCATE needs their triggers off).
 APPEND_ONLY = ("decision_log", "tenant_decision_log", "log_closures")
 DEMO_TENANTS = ["agency-sample-benefits", "dept-example-services", "office-fictional-permits"]

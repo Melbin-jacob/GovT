@@ -29,6 +29,7 @@ from govhub_shared.rls_testing import (
 )
 from review_desk import decision_log
 from review_desk.app import app
+from review_desk.config import get_settings
 from review_desk.db import get_session
 
 PERMITS = "office-fictional-permits"
@@ -63,13 +64,27 @@ def desk_rls(desk: TestClient, app_engine: Engine) -> TestClient:
 
 @pytest.fixture
 def populated(
-    desk_rls: TestClient, impact_report: dict[str, Any], review_engine: Engine
+    desk_rls: TestClient,
+    impact_report: dict[str, Any],
+    review_engine: Engine,
+    tmp_path: Any,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> list[dict[str, Any]]:
     """A closed legacy log with records of every tenant; then through the app role:
-    intake (a governance officer, platform-wide) and one timed decision with a POA&M item
-    in every tenant (each in its own tenant's chain)."""
+    intake (a governance officer, platform-wide; a low capacity, so every tenant gets a
+    staged rollout plan), each tenant's governance lead, and one timed decision with a
+    POA&M item in every tenant (each in its own tenant's chain)."""
     legacy_log(review_engine, len(DEMO_TENANTS))
+    rates = tmp_path / "rates.toml"
+    rates.write_text('[rate]\nminutes_per_finding = 20\n[capacity.default]\nhours_per_week = 1\n',
+                     "utf-8")  # fmt: skip
+    monkeypatch.setattr(get_settings(), "review_rate_path", str(rates))
     findings = load_report(desk_rls, impact_report)
+    for tenant in DEMO_TENANTS:
+        admin = headers(user(f"ta-{tenant}", tenant_admin=[tenant]), "review-desk")
+        lead = desk_rls.put(f"/governance-leads/{tenant}", json={"person": f"lead-{tenant}"},
+                            headers=admin)  # fmt: skip
+        assert lead.status_code == 200, lead.text
     for tenant in sorted({f["tenant"] for f in findings}):
         finding = next(f for f in findings if f["tenant"] == tenant)
         who = reviewer_of(tenant)
@@ -163,19 +178,20 @@ def test_the_api_through_the_app_role_keeps_tenants_apart(
 def test_each_chain_verifies_through_the_app_role(
     populated: list[dict[str, Any]], desk_rls: TestClient, review_engine: Engine
 ) -> None:
-    """Each tenant's decision opened its own chain (seq 1) without reading any other
-    tenant's records; the closed legacy log still verifies whole (counts and hashes)."""
+    """Each tenant's records (its rollout proposal, its governance lead, its decision) are
+    in its own chain, appended without reading any other tenant's records; the closed
+    legacy log still verifies whole (counts and hashes)."""
     with review_engine.connect() as conn:
         heads = dict(conn.execute(text("SELECT tenant, max(seq) FROM tenant_decision_log "
                                        "GROUP BY tenant")).all())  # fmt: skip
-    assert heads == dict.fromkeys(DEMO_TENANTS, 1)
+    assert heads == dict.fromkeys(DEMO_TENANTS, 3)
     permits = reviewer_of(PERMITS)
     verified = desk_rls.get("/decision-log/verify", headers=permits,
                             params={"tenant": PERMITS}).json()  # fmt: skip
-    assert verified["ok"] is True and verified["records"] == 1
+    assert verified["ok"] is True and verified["records"] == 3
     head = desk_rls.get("/decision-log/checkpoint", headers=permits,
                         params={"tenant": PERMITS}).json()  # fmt: skip
-    assert head["head_seq"] == 1 and set(head) == {"tenant", "head_seq", "head_hash", "records"}
+    assert head["head_seq"] == 3 and set(head) == {"tenant", "head_seq", "head_hash", "records"}
     legacy = desk_rls.get("/decision-log/legacy", headers=permits).json()
     assert legacy["ok"] is True and legacy["records"] == len(DEMO_TENANTS)
     assert set(legacy) == {"closure", "ok", "checkpoints_checked", "records", "head_seq",

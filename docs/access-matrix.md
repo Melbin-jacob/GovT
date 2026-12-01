@@ -62,6 +62,11 @@ the services behind them check the user's token again), `public`.
 |---|---|---|---|---|---|---|
 | GET | `/health` | public | - | - | public | probe |
 | GET | `/ready` | public | - | - | public | probe |
+| GET | `/governance-leads` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
+| PUT | `/governance-leads/{tenant}` | code | TA | - | tenant | names the tenant's governance lead; logged in the tenant's decision chain |
+| GET | `/rollout/plans` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
+| POST | `/rollout/plans/{plan_id}/confirm` | code | RV, TA | - | tenant | only the tenant's named governance lead; moves later waves' due dates; logged |
+| POST | `/escalations/run` | require | GO | control-centre-service | platform | the housekeeping job: past-due findings of every tenant, escalated once to each lead |
 | POST | `/intake/impact-report` | require | GO | connector-hub, control-centre-service | tenant |  |
 | GET | `/queue` | require | AU, RV, SO, TA | assessment-engine, control-centre-service | tenant |  |
 | GET | `/findings/{finding_id}` | require | AU, RV, SO, TA | assessment-engine, control-centre-service | tenant |  |
@@ -169,6 +174,8 @@ the services behind them check the user's token again), `public`.
 | POST | `/{lang}/monitoring/{system}/threshold` | session | TA | - | tenant | the engine checks the role in the system's tenant and logs the change |
 | POST | `/{lang}/monitoring/{system}/upload` | session | SO | - | tenant | CSV results, forwarded to the engine (which checks the role) |
 | POST | `/{lang}/monitoring/mlflow-sync` | session | GO | - | platform | connector-hub checks the role |
+| POST | `/{lang}/settings/{tenant}/lead` | session | TA | - | tenant | review-desk checks the role and logs the lead |
+| POST | `/{lang}/review/rollout/{plan_id}/confirm` | session | RV, TA | - | tenant | review-desk accepts only the tenant's governance lead |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
 | POST | `/{lang}/review/{finding_id}/evidence/{document_id}/delete` | session | TA | - | tenant | the engine checks the tenant-admin role again; recorded in the access log |
 | GET | `/{lang}/break-glass` | session | AU, PA, TA | - | tenant | the tenant's grants (tenant-admins, auditors); a platform-admin sees only their own requests |
@@ -201,3 +208,4 @@ fails if any other function widens the scope.
 | 9 | assessment-engine | `assessment_engine/monitoring_api.py:get_breaches` | monitoring results of every tenant (governance officer, or the hub's monitoring job) | system IDs, check IDs and breached measure codes only; no values | Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only. |
 | 10 | connector-hub | `connector_hub/notify_api.py:deliver_due` | pending notification deliveries of every tenant | counts only (attempted, sent) | The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows. |
 | 11 | rulebook | `rulebook/approval.py:preview` | the inventory of every tenant (systems, impact levels, profiles) | the would-be impact report: affected systems by impact level and their tasks | A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings. |
+| 12 | review-desk | `review_desk/workflow_api.py:run_escalations` | open findings of every tenant (due dates and states) | per tenant: how many were escalated, the oldest due date, the lead | The housekeeping job escalates every tenant's past-due findings; each escalation is logged in that tenant's chain. |

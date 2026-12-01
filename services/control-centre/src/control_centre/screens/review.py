@@ -32,11 +32,34 @@ NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict"
 
 
 @router.get("/{lang}/review", response_class=HTMLResponse)
-def review_queue(request: Request, lang: LangDep, backends: BackendsDep) -> HTMLResponse:
+def review_queue(
+    request: Request, lang: LangDep, backends: BackendsDep, notice: str | None = None
+) -> HTMLResponse:
     queue = backends.desk.get("/queue", limit=1000)
+    try:  # staged rollout plans waiting for a governance lead (reviewers' tenants)
+        plans = [p for p in backends.desk.get("/rollout/plans")["plans"]
+                 if p["status"] == "proposed"]  # fmt: skip
+    except BackendError:
+        plans = []
     return render(
-        request, lang, "review-queue.html", title_key="review.title", screen="review", queue=queue
-    )
+        request, lang, "review-queue.html", title_key="review.title", screen="review",
+        queue=queue, plans=plans, notice=notice if notice in QUEUE_NOTICES else None,
+    )  # fmt: skip
+
+
+QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused")
+
+
+@router.post("/{lang}/review/rollout/{plan_id}/confirm")
+def confirm_plan(lang: LangDep, backends: BackendsDep, plan_id: str) -> RedirectResponse:
+    """The tenant's governance lead confirms a staged rollout (review-desk checks it is the
+    lead, moves the due dates and logs it)."""
+    try:
+        backends.desk.post(f"/rollout/plans/{plan_id}/confirm", {})
+        notice = "plan-confirmed"
+    except BackendError:
+        notice = "plan-refused"
+    return RedirectResponse(f"/{lang}/review?notice={notice}#rollout", status_code=303)
 
 
 def control_text(backends: Backends, control_id: str, lang: str) -> dict[str, str]:

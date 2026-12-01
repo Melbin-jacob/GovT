@@ -21,7 +21,15 @@ from govhub_shared import tenancy
 from govhub_shared.auth import GOVERNANCE_OFFICER, Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
-from review_desk import assessments, checkpoints, decision_log, forecast, provenance, queue
+from review_desk import (
+    assessments,
+    checkpoints,
+    decision_log,
+    forecast,
+    provenance,
+    queue,
+    workflow_api,
+)
 from review_desk.config import get_settings
 from review_desk.db import get_session
 from review_desk.decisions import DecisionError, DecisionRequest, decide, history
@@ -49,6 +57,7 @@ from review_desk.tasks import (
 
 RANKING = "impact level, verdict severity, uncertainty (lowest confidence first), due date"
 app = FastAPI(title="Canadian AI Governance Hub - Review desk", version="0.1.0")
+app.include_router(workflow_api.router)
 
 
 # Internal tokens (GOVHUB_TRUST_FILE); without them protected endpoints answer 503.
@@ -95,10 +104,19 @@ def intake(
         result = queue.intake_report(session, report, servicenow)
     session.commit()
     # Tell each tenant (connector-hub sends; best effort, after the findings are stored).
-    for tenant, entry in result.pop("by_tenant").items():
+    by_tenant = result.pop("by_tenant")
+    for tenant, entry in by_tenant.items():
         params = {"count": entry["count"], "report": result["report_id"][:16],
                   "systems": entry["systems"][:50]}  # fmt: skip
         notifier.event(tenant, "findings.created", params, "/")
+    # A tenant now over its weekly capacity gets a staged rollout plan to confirm.
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        plans = workflow_api.propose_after_intake(
+            session, workflow_api.get_rate_config(), workflow_api.get_workflow_config(),
+            sorted(by_tenant), notifier,
+        )  # fmt: skip
+    if plans:
+        result["rollout_plans"] = [p["id"] for p in plans]
     return result
 
 

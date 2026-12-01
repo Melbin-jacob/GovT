@@ -118,6 +118,8 @@ def ranked_queue(
 
 def finding_view(f: Finding, rank: int | None = None) -> dict[str, Any]:
     view = {
+        "escalated_at": f.escalated_at.isoformat() if f.escalated_at else None,
+        "escalated_to": f.escalated_to,
         "id": f.id,
         "rank": rank,
         "report_id": f.report_id,

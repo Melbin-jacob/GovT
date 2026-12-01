@@ -46,6 +46,18 @@
   </dl>
   <p class="muted">{{ t('settings.read_only') }}</p>
   {% endif %}
+  <h3 id="lead-{{ row.tenant }}">{{ t('settings.lead') }}</h3>
+  <p data-lead="{{ leads.get(row.tenant, '') }}">{{ leads.get(row.tenant) or t('settings.lead_none') }}</p>
+  {% if row.editable %}
+  <form method="post" action="/{{ lang }}/settings/{{ row.tenant }}/lead" class="inline-form">
+    <div class="field">
+      <label for="lead-person-{{ row.tenant }}">{{ t('settings.lead') }}</label>
+      <span id="lead-hint-{{ row.tenant }}" class="hint">{{ t('settings.lead_hint') }}</span>
+      <input id="lead-person-{{ row.tenant }}" name="person" type="text" required pattern="[A-Za-z0-9_.@+-]+" value="{{ leads.get(row.tenant, '') }}" aria-describedby="lead-hint-{{ row.tenant }}">
+    </div>
+    <button type="submit">{{ t('settings.lead_save') }}</button>
+  </form>
+  {% endif %}
 </section>
 {% endfor %}
 {% endblock %}

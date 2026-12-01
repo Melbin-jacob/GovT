@@ -77,6 +77,37 @@ class Finding(Base):
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     state: Mapped[str] = mapped_column(String(30))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Past its due date without a decision: escalated once to the tenant's governance lead.
+    escalated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    escalated_to: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+class GovernanceLead(Base):
+    """The person a tenant names to confirm staged rollouts and receive escalations."""
+
+    __tablename__ = "governance_leads"
+
+    tenant: Mapped[str] = mapped_column(String(100), primary_key=True)
+    person: Mapped[str] = mapped_column(String(200))
+    set_by: Mapped[str] = mapped_column(String(200))
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RolloutPlan(Base):
+    """A staged plan for a tenant whose review effort exceeds its weekly capacity:
+    waves of findings (highest impact first) with later due dates. Proposed by code;
+    due dates change only when the governance lead confirms it."""
+
+    __tablename__ = "rollout_plans"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    status: Mapped[str] = mapped_column(String(12))  # proposed | confirmed | superseded
+    basis: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    waves: Mapped[list[Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ReviewSession(Base):
