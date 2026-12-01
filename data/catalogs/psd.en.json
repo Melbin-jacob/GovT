@@ -1,0 +1,601 @@
+{
+  "catalog": {
+    "uuid": "732e1f70-f8dd-5a21-865a-abd94499c0dd",
+    "metadata": {
+      "title": "Policy on Service and Digital - checks for AI systems (golden set)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "psd"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "en"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "Policy on Service and Digital"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "not-recorded"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-pending-verification"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "psd.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "psd"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "not-recorded"
+        }
+      ],
+      "remarks": "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the Policy. Clause labels are draft numbering (mostly 2019 numbering; the Numbering column says which to verify). Generated from psd.csv by the rulebook golden-set importer."
+    },
+    "groups": [
+      {
+        "id": "psd-adm",
+        "class": "section",
+        "title": "Automated decision-making",
+        "props": [
+          {
+            "name": "label",
+            "value": "ADM"
+          }
+        ],
+        "controls": [
+          {
+            "id": "PSD-ADM-01",
+            "title": "PSD-ADM-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.4.2.4 (2019 numbering; 4.1.28 in the current French text)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based-roll-up"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the policy has been renumbered; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-ADM-01_smt",
+                "name": "statement",
+                "prose": "Automated decision systems are used responsibly and ethically, in line with TBS direction and guidance (the Directive on Automated Decision-Making and the AIA are applied)."
+              },
+              {
+                "id": "PSD-ADM-01_gdn",
+                "name": "guidance",
+                "prose": "All automated decision systems in scope"
+              },
+              {
+                "id": "PSD-ADM-01_obj",
+                "name": "assessment-objective",
+                "prose": "Compliance status of the system's Directive checks"
+              }
+            ]
+          },
+          {
+            "id": "PSD-ADM-02",
+            "title": "PSD-ADM-02",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.4.2.4.1 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the policy has been renumbered; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-ADM-02_smt",
+                "name": "statement",
+                "prose": "Decisions produced by the system are efficient, accountable and unbiased."
+              },
+              {
+                "id": "PSD-ADM-02_gdn",
+                "name": "guidance",
+                "prose": "All automated decision systems in scope"
+              },
+              {
+                "id": "PSD-ADM-02_obj",
+                "name": "assessment-objective",
+                "prose": "Bias test results, named accountable official, performance metrics"
+              }
+            ]
+          },
+          {
+            "id": "PSD-ADM-03",
+            "title": "PSD-ADM-03",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.4.2.4.2 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the policy has been renumbered; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-ADM-03_smt",
+                "name": "statement",
+                "prose": "The department is transparent about, and discloses, its use of the system."
+              },
+              {
+                "id": "PSD-ADM-03_gdn",
+                "name": "guidance",
+                "prose": "All automated decision systems in scope"
+              },
+              {
+                "id": "PSD-ADM-03_obj",
+                "name": "assessment-objective",
+                "prose": "Client notice, published AIA, entry in the GC AI Register"
+              }
+            ]
+          },
+          {
+            "id": "PSD-ADM-04",
+            "title": "PSD-ADM-04",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.4.2.4.2 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the policy has been renumbered; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-ADM-04_smt",
+                "name": "statement",
+                "prose": "The system's risks are assessed and managed on an ongoing basis."
+              },
+              {
+                "id": "PSD-ADM-04_gdn",
+                "name": "guidance",
+                "prose": "In production"
+              },
+              {
+                "id": "PSD-ADM-04_obj",
+                "name": "assessment-objective",
+                "prose": "Risk register with review dates; monitoring results"
+              }
+            ]
+          },
+          {
+            "id": "PSD-ADM-05",
+            "title": "PSD-ADM-05",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.4.2.4.3 (proposed in the Directive's 4th review)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proposed during the 4th review; confirm it is in the current policy"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-ADM-05_smt",
+                "name": "statement",
+                "prose": "Use of the system has clear benefits for the department's clients and Canadian society, and poses no excessive risk to clients or groups of clients."
+              },
+              {
+                "id": "PSD-ADM-05_gdn",
+                "name": "guidance",
+                "prose": "All automated decision systems in scope"
+              },
+              {
+                "id": "PSD-ADM-05_obj",
+                "name": "assessment-objective",
+                "prose": "Documented benefits case and risk analysis"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "psd-gov",
+        "class": "section",
+        "title": "Integrated governance",
+        "props": [
+          {
+            "name": "label",
+            "value": "GOV"
+          }
+        ],
+        "controls": [
+          {
+            "id": "PSD-GOV-01",
+            "title": "PSD-GOV-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.1.3.1 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the policy has been renumbered; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-GOV-01_smt",
+                "name": "statement",
+                "prose": "The system falls under the department's integrated governance for service, information, data, IT and cyber security."
+              },
+              {
+                "id": "PSD-GOV-01_gdn",
+                "name": "guidance",
+                "prose": "Department level: assessed once per tenant"
+              },
+              {
+                "id": "PSD-GOV-01_obj",
+                "name": "assessment-objective",
+                "prose": "Governance terms of reference that cover AI systems"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "psd-data",
+        "class": "section",
+        "title": "Information and data",
+        "props": [
+          {
+            "name": "label",
+            "value": "DATA"
+          }
+        ],
+        "controls": [
+          {
+            "id": "PSD-DATA-01",
+            "title": "PSD-DATA-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "4.3 (information and data; clause to confirm)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "clause number not found"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-DATA-01_smt",
+                "name": "statement",
+                "prose": "The system's information and data are managed as a strategic asset, with life-cycle management in place."
+              },
+              {
+                "id": "PSD-DATA-01_gdn",
+                "name": "guidance",
+                "prose": "All systems in scope"
+              },
+              {
+                "id": "PSD-DATA-01_obj",
+                "name": "assessment-objective",
+                "prose": "Data inventory entry and retention schedule"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "psd-ea",
+        "class": "section",
+        "title": "Enterprise architecture",
+        "props": [
+          {
+            "name": "label",
+            "value": "EA"
+          }
+        ],
+        "controls": [
+          {
+            "id": "PSD-EA-01",
+            "title": "PSD-EA-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "Directive on Service and Digital 4.1.1.2 to 4.1.1.4 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from the 2019 guideline; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-EA-01_smt",
+                "name": "statement",
+                "prose": "Before a Treasury Board submission or departmental business case, the system's proposal was assessed by the departmental architecture review board and submitted to the GC Enterprise Architecture Review Board where its criteria apply (for example, emerging technologies)."
+              },
+              {
+                "id": "PSD-EA-01_gdn",
+                "name": "guidance",
+                "prose": "When the GC EARB criteria apply"
+              },
+              {
+                "id": "PSD-EA-01_obj",
+                "name": "assessment-objective",
+                "prose": "Departmental and GC EARB review records"
+              }
+            ]
+          },
+          {
+            "id": "PSD-EA-02",
+            "title": "PSD-EA-02",
+            "props": [
+              {
+                "name": "label",
+                "value": "Directive on Service and Digital 4.1.1.5 (2019 numbering)"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from the 2019 guideline; confirm the current clause"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "PSD-EA-02_smt",
+                "name": "statement",
+                "prose": "The system meets the mandatory enterprise architecture and API procedures in the Directive on Service and Digital's appendices."
+              },
+              {
+                "id": "PSD-EA-02_gdn",
+                "name": "guidance",
+                "prose": "All systems in scope"
+              },
+              {
+                "id": "PSD-EA-02_obj",
+                "name": "assessment-objective",
+                "prose": "Enterprise architecture assessment record"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "a5576d50-cb9f-5840-ace6-87a506f62592",
+          "title": "Policy on Service and Digital (not-recorded)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "psd"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "not-recorded"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "en"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

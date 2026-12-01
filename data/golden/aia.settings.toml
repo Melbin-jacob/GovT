@@ -1,0 +1,25 @@
+# Import settings for aia.csv (read by `rulebook import-golden`). Checks of the Algorithmic
+# Impact Assessment tool and the requirements by impact level (Appendix C of the Directive
+# on Automated Decision-Making): the project owner's paraphrased checks, not official text.
+# Bump SOURCE_DATE whenever aia.csv or aia.groups.csv changes.
+SOURCE_DATE = "2026-12-01T00:00:00Z"
+VERSION = "1.0.0"
+GROUP_PREFIX = "aia"
+# Clause labels name a part, not a number: groups come from the Check ID (AIA-C-GBA -> C).
+GROUP_FROM_ID = "^AIA-([A-Z]+)-"
+# No source version or address is on record for this golden set: none is made up.
+SOURCE_INSTRUMENT = "aia"
+SOURCE_VERSION = "not-recorded"
+SOURCE_META_DIR = "."
+STATEMENT_STATUS = "paraphrase-pending-verification"
+
+# Catalog title and remarks: written by Claude Code, unverified (docs/decisions.md).
+[catalog.en]
+document = "Algorithmic Impact Assessment tool and Appendix C of the Directive on Automated Decision-Making"
+title = "Algorithmic Impact Assessment and Appendix C - checks (golden set)"
+remarks = "Check statements are the project owner's paraphrases pending verification; several level boundaries come from secondary sources (see the Numbering notes). They are not the text of the tool or the Directive. Generated from {source} by the rulebook golden-set importer."
+
+[catalog.fr]
+document = "Outil d'évaluation de l'incidence algorithmique et annexe C de la Directive sur la prise de décisions automatisée"
+title = "Évaluation de l'incidence algorithmique et annexe C - contrôles (ensemble de référence)"
+remarks = "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification; plusieurs seuils de niveau proviennent de sources secondaires. Ils ne constituent pas le texte de l'outil ni de la Directive. Généré à partir de {source} par l'importateur de l'ensemble de référence du rulebook."

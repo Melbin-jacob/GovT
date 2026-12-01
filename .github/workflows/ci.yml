@@ -51,7 +51,9 @@ jobs:
         run: make chart-check
       - name: Committed catalogs match the golden-set CSVs
         run: |
-          uv run rulebook import-golden data/golden/dadm-section6.csv --check
+          for name in dadm-section6 psd aia gc-ai-strategy gc-ai-principles; do
+            uv run rulebook import-golden "data/golden/$name.csv" --check
+          done
           uv run rulebook import-golden data/demo/golden/example-widgets.csv \
             --out-dir data/demo/catalogs --check
       - name: Accuracy harness on synthetic cases (recorded replies, no model) and release gate
@@ -139,10 +141,13 @@ jobs:
           auth="Authorization: Bearer $token"
           version=$(python3 -c 'import json; print(json.load(open("data/catalogs/dadm-section6.en.json"))["catalog"]["metadata"]["version"])')
           next=$(python3 -c "v='$version'.split('.'); print(f'{v[0]}.{int(v[1]) + 1}.0')")
-          for lang in en fr; do
-            curl --fail -sS -X POST localhost:8000/catalogs -H "$auth" -H 'content-type: application/json' \
-              --data-binary @data/catalogs/dadm-section6.$lang.json
-            echo
+          # All five Canadian frameworks (Milestone 10), each in English and French.
+          for name in dadm-section6 psd aia gc-ai-strategy gc-ai-principles; do
+            for lang in en fr; do
+              curl --fail -sS -X POST localhost:8000/catalogs -H "$auth" -H 'content-type: application/json' \
+                --data-binary "@data/catalogs/$name.$lang.json"
+              echo
+            done
           done
           curl --fail -sS -X POST -H "$auth" \
             "localhost:8000/catalogs/dadm-section6/versions/$version/retire-control/DADM-6.3.5"

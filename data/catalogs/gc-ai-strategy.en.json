@@ -1,0 +1,588 @@
+{
+  "catalog": {
+    "uuid": "4c737620-71da-5ef9-b043-0a640342c323",
+    "metadata": {
+      "title": "AI Strategy for the Federal Public Service - checks (golden set)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-strategy"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "en"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "AI Strategy for the Federal Public Service"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-10-02"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-pending-verification"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-strategy.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-strategy"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-10-02"
+        }
+      ],
+      "remarks": "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the Strategy. Item order follows the full-text page as modified 2026-10-02 (per the Numbering notes). Generated from gc-ai-strategy.csv by the rulebook golden-set importer."
+    },
+    "groups": [
+      {
+        "id": "strat-expectations",
+        "class": "section",
+        "title": "Expectations for all organizations",
+        "props": [
+          {
+            "name": "label",
+            "value": "EXP"
+          }
+        ],
+        "controls": [
+          {
+            "id": "STRAT-EXP-01",
+            "title": "STRAT-EXP-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "Expectations for all organizations, item 1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "item order on the full-text page (modified 2026-10-02)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-EXP-01_smt",
+                "name": "statement",
+                "prose": "The system is listed in the department's inventory of existing and in-development AI use cases, with its actual or estimated impacts, ready for reporting."
+              },
+              {
+                "id": "STRAT-EXP-01_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-EXP-01_obj",
+                "name": "assessment-objective",
+                "prose": "Use-case inventory entry with impact fields filled"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-EXP-03",
+            "title": "STRAT-EXP-03",
+            "props": [
+              {
+                "name": "label",
+                "value": "Expectations for all organizations, item 3"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "item order on the full-text page (modified 2026-10-02)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-EXP-03_smt",
+                "name": "statement",
+                "prose": "Employees who use the system have an approved tool and the training needed for safe, secure and responsible use."
+              },
+              {
+                "id": "STRAT-EXP-03_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-EXP-03_obj",
+                "name": "assessment-objective",
+                "prose": "Tool approval record; training records for users"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-EXP-05",
+            "title": "STRAT-EXP-05",
+            "props": [
+              {
+                "name": "label",
+                "value": "Expectations for all organizations, item 5"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "item order on the full-text page (modified 2026-10-02)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-EXP-05_smt",
+                "name": "statement",
+                "prose": "The department's AI policies and strategy have been checked for alignment with the AI Strategy."
+              },
+              {
+                "id": "STRAT-EXP-05_gdn",
+                "name": "guidance",
+                "prose": "Department level: assessed once per tenant"
+              },
+              {
+                "id": "STRAT-EXP-05_obj",
+                "name": "assessment-objective",
+                "prose": "Alignment review record"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-EXP-06",
+            "title": "STRAT-EXP-06",
+            "props": [
+              {
+                "name": "label",
+                "value": "Expectations for all organizations, item 6"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based-roll-up"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "item order on the full-text page (modified 2026-10-02)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-EXP-06_smt",
+                "name": "statement",
+                "prose": "The system's compliance with existing requirements for AI and its enablers (including the Data Strategy, the Directive on Automated Decision-Making, the Directive on Digital Talent and the Policy on Service and Digital) has been reviewed."
+              },
+              {
+                "id": "STRAT-EXP-06_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-EXP-06_obj",
+                "name": "assessment-objective",
+                "prose": "Compliance status of the system's checks in the other tabs"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-EXP-07",
+            "title": "STRAT-EXP-07",
+            "props": [
+              {
+                "name": "label",
+                "value": "Expectations for all organizations, item 7"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "item order on the full-text page (modified 2026-10-02)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-EXP-07_smt",
+                "name": "statement",
+                "prose": "Expectations for inclusive consultation (including the duty to consult and the principles guiding the relationship with Indigenous peoples) have been reviewed for the system."
+              },
+              {
+                "id": "STRAT-EXP-07_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-EXP-07_obj",
+                "name": "assessment-objective",
+                "prose": "Consultation review or plan"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "strat-principles",
+        "class": "section",
+        "title": "Principles",
+        "props": [
+          {
+            "name": "label",
+            "value": "PRIN"
+          }
+        ],
+        "controls": [
+          {
+            "id": "STRAT-PRIN-HC",
+            "title": "STRAT-PRIN-HC",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principles: human centred"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "named principle on the full-text page"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-PRIN-HC_smt",
+                "name": "statement",
+                "prose": "The decision to use AI for this system is based on the needs of the people served and the public servants serving them."
+              },
+              {
+                "id": "STRAT-PRIN-HC_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-PRIN-HC_obj",
+                "name": "assessment-objective",
+                "prose": "Business case or needs analysis"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-PRIN-RESP",
+            "title": "STRAT-PRIN-RESP",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principles: responsible"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "named principle on the full-text page"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-PRIN-RESP_smt",
+                "name": "statement",
+                "prose": "Clients and public servants are told when and how the system uses AI."
+              },
+              {
+                "id": "STRAT-PRIN-RESP_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-PRIN-RESP_obj",
+                "name": "assessment-objective",
+                "prose": "Client notice and internal communication"
+              }
+            ]
+          },
+          {
+            "id": "STRAT-PRIN-READY",
+            "title": "STRAT-PRIN-READY",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principles: ready"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "named principle on the full-text page"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-PRIN-READY_smt",
+                "name": "statement",
+                "prose": "The data, infrastructure, tools, skills and policy the system needs for responsible, safe and secure operation are in place."
+              },
+              {
+                "id": "STRAT-PRIN-READY_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "STRAT-PRIN-READY_obj",
+                "name": "assessment-objective",
+                "prose": "Readiness assessment"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "strat-register",
+        "class": "section",
+        "title": "Public register of AI systems",
+        "props": [
+          {
+            "name": "label",
+            "value": "REG"
+          }
+        ],
+        "controls": [
+          {
+            "id": "STRAT-REG",
+            "title": "STRAT-REG",
+            "props": [
+              {
+                "name": "label",
+                "value": "Strategy commitment: public register of AI systems"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the strategy commits to establishing the register; confirm it exists and what it covers"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "STRAT-REG_smt",
+                "name": "statement",
+                "prose": "Where the government's public register of AI systems applies, the system is listed in it."
+              },
+              {
+                "id": "STRAT-REG_gdn",
+                "name": "guidance",
+                "prose": "Once the register exists and covers the system"
+              },
+              {
+                "id": "STRAT-REG_obj",
+                "name": "assessment-objective",
+                "prose": "Register entry"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "ef384e48-f22c-51da-9198-4bbf5b1c29fb",
+          "title": "AI Strategy for the Federal Public Service (2026-10-02)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "gc-ai-strategy"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "2026-10-02"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "en"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Import settings for gc-ai-strategy.csv (read by `rulebook import-golden`). Checks drawn
+# from the Government of Canada's AI Strategy for the federal public service: the project
+# owner's paraphrased checks, not official text. Bump SOURCE_DATE whenever
+# gc-ai-strategy.csv or gc-ai-strategy.groups.csv changes.
+SOURCE_DATE = "2026-12-01T00:00:00Z"
+VERSION = "1.0.0"
+GROUP_PREFIX = "strat"
+# Clause labels name an item, not a number: groups from the Check ID (STRAT-EXP-01 -> EXP).
+GROUP_FROM_ID = "^STRAT-([A-Z]+)"
+SOURCE_INSTRUMENT = "gc-ai-strategy"
+# The date the CSV's Numbering notes give for the full-text page ("modified 2026-10-02").
+SOURCE_VERSION = "2026-10-02"
+SOURCE_META_DIR = "."
+STATEMENT_STATUS = "paraphrase-pending-verification"
+
+# Catalog title and remarks: written by Claude Code, unverified (docs/decisions.md).
+[catalog.en]
+document = "AI Strategy for the Federal Public Service"
+title = "AI Strategy for the Federal Public Service - checks (golden set)"
+remarks = "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the Strategy. Item order follows the full-text page as modified 2026-10-02 (per the Numbering notes). Generated from {source} by the rulebook golden-set importer."
+
+[catalog.fr]
+document = "Stratégie en matière d'IA pour la fonction publique fédérale"
+title = "Stratégie en matière d'IA pour la fonction publique fédérale - contrôles (ensemble de référence)"
+remarks = "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification par rapport au texte officiel; ils ne constituent pas le texte de la Stratégie. L'ordre des éléments suit la page du texte intégral modifiée le 2026-10-02. Généré à partir de {source} par l'importateur de l'ensemble de référence du rulebook."

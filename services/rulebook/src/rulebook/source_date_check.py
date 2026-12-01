@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 GOLDEN_DIRS = ("data/golden", "data/demo/golden")
+FRAMEWORK_GOLDEN_GLOB = "data/frameworks/*/golden"  # other frameworks' golden sets
 
 
 @dataclass(frozen=True)
@@ -88,9 +89,13 @@ def check(repo: Path, base: str | None, head: str, golden: GoldenSet) -> list[st
 
 def discover(repo: Path) -> list[GoldenSet]:
     """Every golden set with a settings file, in all golden-set directories."""
+    directories = [
+        *GOLDEN_DIRS,
+        *(str(d.relative_to(repo)) for d in sorted(repo.glob(FRAMEWORK_GOLDEN_GLOB))),
+    ]
     return [
         GoldenSet(p.name.removesuffix(".settings.toml"), directory)
-        for directory in GOLDEN_DIRS
+        for directory in directories
         for p in sorted((repo / directory).glob("*.settings.toml"))
     ]
 

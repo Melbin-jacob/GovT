@@ -1,3 +1,5 @@
+CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
+
 .PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
 
 setup:  ## Install all workspace packages and dev tools
@@ -23,7 +25,7 @@ down:  ## Stop the stack
 	docker compose down
 
 import-golden:  ## Regenerate catalogs from the golden-set CSVs (real and synthetic demo)
-	uv run rulebook import-golden data/golden/dadm-section6.csv
+	for name in $(CANADIAN_FRAMEWORKS); do uv run rulebook import-golden data/golden/$$name.csv || exit 1; done
 	uv run rulebook import-golden data/demo/golden/example-widgets.csv --out-dir data/demo/catalogs
 	uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv \
 		--out-dir data/frameworks/nist-ai-rmf/catalogs

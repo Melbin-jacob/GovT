@@ -1,0 +1,640 @@
+{
+  "catalog": {
+    "uuid": "8353684a-2af3-5469-83b2-7c6e1f70627c",
+    "metadata": {
+      "title": "Principes directeurs pour l'utilisation de l'IA au gouvernement - contrôles (ensemble de référence)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "fr"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "Principes directeurs pour l'utilisation de l'IA au gouvernement"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-09-15"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-pending-verification"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-09-15"
+        }
+      ],
+      "remarks": "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification par rapport au texte officiel; ils ne constituent pas le texte des principes. Les numéros des principes sont ceux de la page modifiée le 2026-09-15. Généré à partir de gc-ai-principles.csv par l'importateur de l'ensemble de référence du rulebook."
+    },
+    "groups": [
+      {
+        "id": "gp-principles",
+        "class": "section",
+        "title": "Principes directeurs",
+        "props": [
+          {
+            "name": "label",
+            "value": "GP"
+          }
+        ],
+        "controls": [
+          {
+            "id": "GP-01",
+            "title": "GP-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-01_smt",
+                "name": "statement",
+                "prose": "Le ministère fait preuve d'ouverture quant à la manière dont le système utilise l'IA, aux raisons et au moment de cette utilisation."
+              }
+            ]
+          },
+          {
+            "id": "GP-02",
+            "title": "GP-02",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 2"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-02_smt",
+                "name": "statement",
+                "prose": "La conception du système accorde la priorité aux besoins des personnes et des collectivités servies, y compris les peuples autochtones, et tient compte des avantages pour l'institution et le public."
+              }
+            ]
+          },
+          {
+            "id": "GP-03",
+            "title": "GP-03",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 3"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-03_smt",
+                "name": "statement",
+                "prose": "Les risques pour les droits juridiques et les normes démocratiques sont cernés et atténués tôt dans le développement, puis de nouveau après le lancement."
+              }
+            ]
+          },
+          {
+            "id": "GP-04",
+            "title": "GP-04",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 4"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-04_smt",
+                "name": "statement",
+                "prose": "Les données d'entraînement et d'entrée du système sont recueillies, utilisées et communiquées légalement, dans le respect de la vie privée et de la propriété intellectuelle."
+              }
+            ]
+          },
+          {
+            "id": "GP-05-A",
+            "title": "GP-05-A",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 5"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-05-A_smt",
+                "name": "statement",
+                "prose": "Les extrants du système sont évalués pour en repérer les biais et les inexactitudes."
+              }
+            ]
+          },
+          {
+            "id": "GP-05-B",
+            "title": "GP-05-B",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 5"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-05-B_smt",
+                "name": "statement",
+                "prose": "Les utilisateurs peuvent distinguer les extrants générés par l'IA du système du travail humain."
+              }
+            ]
+          },
+          {
+            "id": "GP-06",
+            "title": "GP-06",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 6"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-06_smt",
+                "name": "statement",
+                "prose": "Les documents pertinents sur le système (par exemple les évaluations d'impact, le code source, les données d'entraînement ou les audits) sont publiés, tout en protégeant la vie privée, la sécurité et la propriété intellectuelle."
+              }
+            ]
+          },
+          {
+            "id": "GP-07",
+            "title": "GP-07",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 7"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-07_smt",
+                "name": "statement",
+                "prose": "Les personnes touchées par les décisions du système reçoivent une explication et peuvent contester une décision et obtenir réparation, avec un examen humain lorsqu'il y a lieu."
+              }
+            ]
+          },
+          {
+            "id": "GP-08",
+            "title": "GP-08",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 8"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-08_smt",
+                "name": "statement",
+                "prose": "Le système a été développé ou mis à l'essai dans un environnement contrôlé avant une utilisation plus large."
+              }
+            ]
+          },
+          {
+            "id": "GP-09",
+            "title": "GP-09",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 9"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-09_smt",
+                "name": "statement",
+                "prose": "Des mécanismes de surveillance assurent la responsabilisation à l'égard du système et en font le suivi tout au long de son cycle de vie."
+              }
+            ]
+          },
+          {
+            "id": "GP-10",
+            "title": "GP-10",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 10"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-10_smt",
+                "name": "statement",
+                "prose": "L'incidence environnementale de l'entraînement et de l'exploitation du système est évaluée et réduite, en privilégiant des options à zéro émission lorsqu'il y a lieu."
+              }
+            ]
+          },
+          {
+            "id": "GP-11",
+            "title": "GP-11",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 11"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-11_smt",
+                "name": "statement",
+                "prose": "Les fonctionnaires qui développent ou utilisent le système sont formés sur ses enjeux juridiques, éthiques, opérationnels, de protection de la vie privée et de sécurité."
+              }
+            ]
+          },
+          {
+            "id": "GP-12",
+            "title": "GP-12",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 12"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-12_smt",
+                "name": "statement",
+                "prose": "Une mobilisation publique inclusive et significative a eu lieu au sujet du système, afin de favoriser la sensibilisation et la confiance et de réduire les fractures numériques."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "764b9206-007f-5b29-9513-9a756202722c",
+          "title": "Principes directeurs pour l'utilisation de l'IA au gouvernement (2026-09-15)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "gc-ai-principles"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "2026-09-15"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "fr"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
