@@ -158,7 +158,7 @@ def test_live_check_against_mock() -> None:
     client, sn_app = mock_client()
     lines: list[str] = []
     assert run_check(client, MAPPING, lines.append) == 0
-    assert any("re-run is idempotent: unchanged" in line for line in lines)
+    assert lines[-1] == "All checks passed: the hub can work with this instance."
     (row,) = tasks(sn_app)
     assert (row["correlation_id"], row["state"]) == (SMOKE_ID, "3")
 
