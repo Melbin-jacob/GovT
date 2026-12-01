@@ -20,10 +20,10 @@ not yet tested on a real OpenShift cluster.
 |---|---|
 | Proven | 48 |
 | Pending real data | 13 |
-| Pending external review | 9 |
+| Pending external review | 10 |
 | Not built | 0 |
 | Cut (to be removed from the proposal) | 2 |
-| **Total** | **72** |
+| **Total** | **73** |
 
 ID prefixes: ES executive summary, DEMO demo, SD solution design, INT integrations,
 RT requirement traceability, TR trustworthiness, HW how it works.
@@ -54,6 +54,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | SD-9 | Evidence, approvals and fixes linked and tagged with who submitted them and whether authorized | Proven | `services/assessment-engine/tests/test_access.py`<br>`services/review-desk/tests/test_access.py` |  |
 | SD-10 | OIDC sign-in compatible with Microsoft Entra ID | Pending external review | `services/control-centre/e2e_oidc/test_keycloak_signin.py`<br>`docs/identity.md` | Tested end to end with Keycloak in CI; Entra ID documented, not tested. |
 | SD-11 | A bilingual dashboard | Pending external review | `services/control-centre/tests/test_french_pages.py`<br>`docs/fr-ui-strings.md` | Every screen in EN and FR; French strings written by Claude Code, unverified. |
+| SD-12 | A manual WCAG 2.1 AA accessibility check of every screen (keyboard, screen reader, zoom, contrast) | Pending external review | `docs/handoff/accessibility`<br>`shared/tests/test_handoff.py`<br>`services/control-centre/e2e` | Not yet done: needs an accessibility tester. The checklist covers 14 pages x English and French x keyboard, NVDA, 200% zoom and reflow, contrast (112 rows with result columns). Automated axe scans already pass with zero violations in CI (make demo-ui); they do not replace the manual check. Claim worded from the project owner's instruction (Milestone 11): the proposal copy in this repository's history does not state it. |
 | INT-1 | ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables | Pending real data | `services/connector-hub/tests`<br>`docs/servicenow-setup.md` | Mock instance only; tasks use a custom u_govhub_task table extending task. Milestone 11 adds a setup package for a developer instance (update set, plain-language guide, step-by-step `make servicenow-check`); the update set has not yet been imported into a real instance. |
 | INT-2 | MLflow connector: model versions, performance and fairness metrics, output samples | Pending real data | `services/connector-hub/tests/test_mlflow.py`<br>`services/connector-hub/src/connector_hub/mlflow_connector/client.py`<br>`data/config/mlflow-mapping.toml` | Model versions, run metrics and artifact metadata from MLflow's REST API, tested against a mock MLflow only. Output samples are never downloaded (metadata only; uploaded samples would be evidence). |
 | INT-3 | Open API documented in OpenAPI | Proven | `services/rulebook/src/rulebook/app.py`<br>`docs/access-matrix.md` | The four API services publish OpenAPI; the control-centre UI does not. |

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import runpy
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -97,3 +98,23 @@ def test_the_real_list_passes_on_the_real_text() -> None:
     assert result.failures == [], result.failures
     labels = " ".join(result.warnings)
     assert "T-022" in labels and "T-021" in labels  # the variants the list calls out
+
+
+def test_confidence_counts_are_read_from_column_f() -> None:
+    """Pinned against the supplied list: 16 Official, 15 Likely, 9 Verify (column F,
+    "Confidence"); a change to the list must update these on purpose."""
+    with (ROOT / "data/terminology/terminology-en-fr.csv").open(encoding="utf-8") as fh:
+        reader = csv.reader(fh)
+        header = next(reader)
+        assert header[5] == "Confidence"
+        column_f = [row[5] for row in reader]
+    assert Counter(column_f) == {"Official": 16, "Likely": 15, "Verify": 9}
+    terms = M["load_terms"]()
+    assert Counter(t.confidence for t in terms) == Counter(column_f)
+    official = sorted(t.term_id for t in terms if t.confidence == "Official")
+    assert official == [
+        "T-001", "T-002", "T-003", "T-004", "T-005", "T-006", "T-009", "T-010",
+        "T-012", "T-013", "T-014", "T-015", "T-016", "T-017", "T-020", "T-029",
+    ]  # fmt: skip
+    # Checked as Official: exactly these 16 while no translator decision is filled.
+    assert sorted(t.term_id for t in terms if t.decided) == official

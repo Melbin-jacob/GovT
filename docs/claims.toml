@@ -172,6 +172,13 @@ evidence = ["services/control-centre/tests/test_french_pages.py", "docs/fr-ui-st
 note = "Every screen in EN and FR; French strings written by Claude Code, unverified."
 
 [[claim]]
+id = "SD-12"
+claim = "A manual WCAG 2.1 AA accessibility check of every screen (keyboard, screen reader, zoom, contrast)"
+status = "pending-external-review"
+evidence = ["docs/handoff/accessibility", "shared/tests/test_handoff.py", "services/control-centre/e2e"]
+note = "Not yet done: needs an accessibility tester. The checklist covers 14 pages x English and French x keyboard, NVDA, 200% zoom and reflow, contrast (112 rows with result columns). Automated axe scans already pass with zero violations in CI (make demo-ui); they do not replace the manual check. Claim worded from the project owner's instruction (Milestone 11): the proposal copy in this repository's history does not state it."
+
+[[claim]]
 id = "INT-1"
 claim = "ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables"
 status = "pending-real-data"
