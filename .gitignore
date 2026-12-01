@@ -43,3 +43,6 @@ demo-review-output.log
 demo-assessment-output.log
 demo-monitoring-output/
 demo-monitoring-output.log
+
+# Annotation sheets (Milestone 11): can hold annotators' names and notes; never committed.
+*.xlsx
