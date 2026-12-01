@@ -81,7 +81,7 @@ id = "DEMO-4"
 claim = "ServiceNow tasks generated for each owner"
 status = "pending-real-data"
 evidence = ["services/connector-hub/tests", "scripts/demo-review.sh"]
-note = "Against the mock ServiceNow only; no real instance tested."
+note = "Against the mock ServiceNow only; no real instance tested. Setup package for a developer instance: docs/servicenow-pdi-setup.md."
 
 [[claim]]
 id = "DEMO-5"
@@ -176,7 +176,7 @@ id = "INT-1"
 claim = "ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables"
 status = "pending-real-data"
 evidence = ["services/connector-hub/tests", "docs/servicenow-setup.md"]
-note = "Mock instance only; tasks use a custom u_govhub_task table extending task."
+note = "Mock instance only; tasks use a custom u_govhub_task table extending task. Milestone 11 adds a setup package for a developer instance (update set, plain-language guide, step-by-step `make servicenow-check`); the update set has not yet been imported into a real instance."
 
 [[claim]]
 id = "INT-2"
@@ -376,7 +376,7 @@ id = "TR-1"
 claim = "A hand-mapped golden set is a permanent test suite, re-run on every model, prompt or policy change; three accuracy numbers published each sprint"
 status = "pending-external-review"
 evidence = ["data/golden/dadm-section6.csv", ".github/workflows/ci.yml", "Makefile"]
-note = "Release gates run in CI on recordings; the golden set is a draft until annotators confirm it."
+note = "Release gates run in CI on recordings; the golden set is a draft until annotators confirm it. Annotation round trip (scripts/annotation_roundtrip.py): agreement and Cohen's kappa per framework, agreed wording written back; waiting for the annotators' sheet."
 
 [[claim]]
 id = "TR-2"
@@ -401,9 +401,16 @@ note = "Due dates are PLACEHOLDERS."
 [[claim]]
 id = "TR-5"
 claim = "A bilingual terminology list built from the official French texts"
-status = "not-built"
-evidence = ["data/golden"]
-note = "No terminology list; French catalog fields come only from the golden set's French columns."
+status = "proven"
+evidence = ["data/terminology/terminology-en-fr.csv", "scripts/terminology.py", "shared/tests/test_terminology.py", "Makefile", ".github/workflows/ci.yml"]
+note = "Proven for the checking mechanism only (Milestone 11): the project owner's list of 40 terms is checked on every `make check` and in CI against all French catalog text and UI strings; an Official term translated differently fails, Likely/Verify variants are listed as warnings, and a translator's decision overrides the list. The French wording itself is TR-5A (pending external review)."
+
+[[claim]]
+id = "TR-5A"
+claim = "The French wording (terminology choices, catalog French, UI French) confirmed by a qualified translator"
+status = "pending-external-review"
+evidence = ["docs/handoff/translator", "docs/fr-ui-strings.md"]
+note = "Not yet reviewed. 24 of the 40 terms are Likely or Verify (12 have variants in use today, e.g. données d'apprentissage vs d'entraînement); 896 French UI strings were written by Claude Code. The translator pack holds every French text beside its English."
 
 [[claim]]
 id = "TR-6"
@@ -450,7 +457,7 @@ id = "TR-12"
 claim = "Security design mapped to ITSG-33 for Protected B (encryption, customer-managed keys, no outbound calls, full access logging)"
 status = "pending-external-review"
 evidence = ["docs/itsg-33-draft.md", "deploy/tests/test_network_policy.py"]
-note = "A first draft, every row needing security review; encryption in transit and key custody are the platform's."
+note = "A first draft, every row needing security review; encryption in transit and key custody are the platform's. Security handoff pack (docs/handoff/security): 18 met, 14 partial, 5 need deployer action, 1 not met (planned)."
 
 [[claim]]
 id = "TR-13"

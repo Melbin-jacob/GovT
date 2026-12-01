@@ -238,3 +238,14 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   model; related checks share facts and evidence, never verdicts.
 - Accuracy is reported and gated per framework; synthetic Canadian cases are NOT labels.
 - Pushes go through `.githooks/pre-push` (`make check`); see `CONTRIBUTING.md`.
+
+## Handoff (Milestone 11)
+- `make check` includes `make terminology`: an Official term (or a translator-decided one)
+  translated differently fails; Likely/Verify variants are listed as warnings. Never edit
+  the terminology list's French or a translator's decision yourself.
+- ServiceNow setup: `integrations/servicenow/govhub-update-set.xml` is generated
+  (`scripts/servicenow_update_set.py`) and not yet tested on a real instance; keep it in
+  step with `data/config/servicenow-mapping.toml` and `docs/servicenow-setup.md`.
+- Annotators' sheets (`*.xlsx`) are never committed; agreed wording reaches the CSVs only
+  through `scripts/annotation_roundtrip.py` (IDs unchanged, SOURCE_DATE advanced).
+- `docs/handoff/` is generated (`scripts/handoff.py`, checked in CI) except `real-run/`.

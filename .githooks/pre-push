@@ -1,8 +1,8 @@
 #!/bin/sh
 # Pre-push gate: a push goes out only if `make check` passes (ruff lint and format,
-# mypy strict, the terminology check, the full test suite). Wired by `make setup` (git config core.hooksPath
-# .githooks). See CONTRIBUTING.md. Bypassing it (git push --no-verify) is for emergencies
-# only and must be said in the pull request.
+# mypy strict, the terminology check, the full test suite). Wired by `make setup`
+# (git config core.hooksPath .githooks). See CONTRIBUTING.md. Bypassing it
+# (git push --no-verify) is for emergencies only and must be said in the pull request.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 echo "pre-push: running make check (lint, typecheck, tests) before pushing..." >&2

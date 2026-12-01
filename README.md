@@ -28,7 +28,7 @@ deploy/                      Milestone 8: Helm charts (hub + demo PostgreSQL), d
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 10
+## Status: Milestones 1 to 11
 
 | Done | Item |
 |---|---|
@@ -45,6 +45,7 @@ docs/                        design notes
 | ✅ | **M8** Helm charts for Kubernetes/OpenShift (restricted pod security, any UID, migrations as Jobs, housekeeping CronJob, keys as Secrets with rotation, NetworkPolicies with default-deny egress), tested in CI on kind (not yet on a real OpenShift cluster); evaluator demo pack (`make demo-all`, walkthrough EN/FR, status of claims); `make real-run` for a local model |
 | ✅ | **M9** Monitoring (measures with baselines and thresholds per tenant and system, MLflow connector or upload, breaches become findings in the queue, impact report and POA&M); workflow (pre-publish preview, staged rollout and escalation to a governance lead, batch accept, weekly blind re-check, re-check after a fix with closure confirmed by a person); notifications from connector-hub only (signed webhooks, email, Teams; bilingual, logged); a second framework (illustrative, unverified NIST AI RMF subset) linked to DADM checks by an OSCAL crosswalk |
 | ✅ | **M10** The five Canadian frameworks as golden-set catalogs (DADM section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles; EN and FR); applicability by impact level, licence and department; a Canadian crosswalk with roll-up checks derived from linked checks and duplicates sharing evidence; accuracy harness and release gate per framework; pre-push gate |
+| ✅ | **M11** Terminology list checked in `make check` (Official terms fail, variants listed); ServiceNow setup package for a non-developer (update set, guide, step-by-step check); annotation round trip (agreement, Cohen's kappa, agreed wording back); handoff packs for a translator, a security assessor, an accessibility tester and whoever runs a real model |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -510,3 +511,15 @@ make accuracy        # includes data/accuracy/synthetic-canada, every framework 
 - Links between frameworks for annotators to review: `data/golden/crosswalk-canada.csv`
   (roll-ups and related checks, all proposed and unverified); screen 11 shows them.
 - How to contribute and what to run before pushing: `CONTRIBUTING.md`.
+
+## Milestone 11: handoff
+
+```bash
+make terminology                                  # French text against data/terminology (also in make check)
+make servicenow-check                             # a real ServiceNow instance, step by step (docs/servicenow-pdi-setup.md)
+make annotation-report SHEET=golden-set.xlsx      # annotator agreement; WRITE=1 SOURCE_DATE=... writes agreed wording back
+python3 scripts/handoff.py                        # regenerate docs/handoff/ (translator, security, accessibility)
+```
+
+- Connect a ServiceNow developer instance without coding: `docs/servicenow-pdi-setup.md`.
+- Packs for outside reviewers: `docs/handoff/` (translator, security, accessibility, real-run).
