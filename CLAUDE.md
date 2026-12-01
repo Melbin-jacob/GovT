@@ -26,9 +26,11 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - `services/<name>/` — one folder per service: connector-hub, rulebook, assessment-engine,
   review-desk, control-centre. Implemented: rulebook (M1–2), connector-hub and review-desk (M3),
   control-centre UI (M4; sign-in M7), rulebook drafts (M6), monitoring, workflow,
-  notifications and a second framework (M9).
+  notifications and a second framework (M9), the five Canadian frameworks (M10).
 - `shared/` — `govhub_shared`: constants, OSCAL helpers, model-gateway interface.
-- `data/golden/` — hand-mapped golden set CSVs. `data/catalogs/` — generated catalogs.
+- `data/golden/` — hand-mapped golden set CSVs (five Canadian frameworks: dadm-section6, psd,
+  aia, gc-ai-strategy, gc-ai-principles; `crosswalk-canada.csv` links them). `data/catalogs/` —
+  generated catalogs.
   `data/profiles/` — OSCAL profiles.
 - `schemas/` — vendored NIST OSCAL JSON schemas (see `schemas/oscal-1.1.3/SOURCE.md`).
 - `data/sources/` — source registry and metadata-only JSON; `raw/` (official text) is gitignored.
@@ -222,3 +224,17 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   and never mixed with model or synthetic scores. Nothing closes automatically.
 - Publishing a catalog version needs a pre-publish preview (its ID is in the approval log).
 - No service code names a specific framework; a new framework is data (CSV + crosswalk).
+
+## The five Canadian frameworks (Milestone 10)
+- Every framework is a golden set imported by the same importer; no service code names a
+  framework. Clause labels without an N.N section use `GROUP_FROM_ID` in the settings file.
+  Never write a source address or version that is not on record (`href` is optional).
+- "Applies when" becomes a rule only through `govhub_shared.applicability` (fixed phrasings
+  at the start of the English cell); everything else stays guidance for people. A missing
+  fact gives unable-to-determine.
+- Links between frameworks live in `data/golden/crosswalk-canada.csv` (regenerate with
+  `scripts/crosswalk.py`); every link is proposed and unverified until annotators confirm
+  it. A roll-up check's status is derived by plain code from its linked checks, never by a
+  model; related checks share facts and evidence, never verdicts.
+- Accuracy is reported and gated per framework; synthetic Canadian cases are NOT labels.
+- Pushes go through `.githooks/pre-push` (`make check`); see `CONTRIBUTING.md`.

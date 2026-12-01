@@ -2,8 +2,11 @@ CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
 
 .PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
 
-setup:  ## Install all workspace packages and dev tools
+setup:  ## Install all workspace packages and dev tools; enable the pre-push gate (.githooks)
 	uv sync --all-packages --frozen
+	@if git rev-parse --git-dir >/dev/null 2>&1; then \
+		git config core.hooksPath .githooks && echo "pre-push hook enabled: pushes run make check"; \
+	fi
 
 lint:  ## Ruff lint + format check
 	uv run ruff check .
