@@ -14,8 +14,8 @@ git hooks (`git config core.hooksPath .githooks`).
 
 ## The gate: nothing is pushed until it passes
 
-`.githooks/pre-push` runs `make check` (ruff lint and format check, mypy strict, the full
-test suite) before every `git push` and **blocks the push if anything fails**. The tests
+`.githooks/pre-push` runs `make check` (ruff lint and format check, mypy strict, the
+terminology check, the full test suite) before every `git push` and **blocks the push if anything fails**. The tests
 need PostgreSQL: with `RULEBOOK_TEST_DATABASE_URL` (and the other `*_TEST_DATABASE_URL`
 variables) unset, `make test` starts the Compose database.
 
@@ -27,7 +27,7 @@ Before pushing a change that touches more than code, also run what CI runs for i
 | A golden-set CSV or groups file | advance `SOURCE_DATE` in its settings file, then `make import-golden` (CI: `rulebook check-source-date`) |
 | `data/golden/crosswalk-canada.csv` or a catalog | `uv run python scripts/crosswalk.py` and `scripts/framework_profiles.py` |
 | Assessment prompts, retrieval or cases | `uv run python scripts/make_synthetic_recordings.py`, then `make accuracy` |
-| UI strings | `python3 scripts/fr_strings.py` |
+| UI strings or French catalog text | `python3 scripts/fr_strings.py`; `make terminology` (an Official term translated differently fails; Likely/Verify variants are listed as warnings) |
 | A route or a cross-tenant read | `docs/access-matrix.toml`, then `uv run python scripts/access_matrix.py` and `python3 scripts/itsg33.py` |
 | A claim's status | `docs/claims.toml`, then `python3 scripts/claims.py` |
 

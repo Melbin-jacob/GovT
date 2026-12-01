@@ -1,6 +1,6 @@
 CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
 
-.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
+.PHONY: setup lint typecheck terminology test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
 
 setup:  ## Install all workspace packages and dev tools; enable the pre-push gate (.githooks)
 	uv sync --all-packages --frozen
@@ -15,11 +15,14 @@ lint:  ## Ruff lint + format check
 typecheck:  ## mypy (strict for shared and rulebook)
 	uv run mypy
 
+terminology:  ## French catalog text and UI strings against the terminology list (FAIL: Official terms)
+	python3 scripts/terminology.py --quiet
+
 test:  ## Run the test suite (starts the Compose postgres unless RULEBOOK_TEST_DATABASE_URL is set)
 	@if [ -z "$$RULEBOOK_TEST_DATABASE_URL" ]; then docker compose up -d --wait postgres; fi
 	uv run pytest
 
-check: lint typecheck test  ## Everything CI runs, except the container job
+check: lint typecheck terminology test  ## Everything CI runs, except the container job
 
 up:  ## Build and start postgres + rulebook (API on http://localhost:8000)
 	docker compose up -d --build --wait

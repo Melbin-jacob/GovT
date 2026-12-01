@@ -37,6 +37,8 @@ jobs:
       - run: make setup
       - run: make lint
       - run: make typecheck
+      - name: Terminology (French text against data/terminology; Official terms fail)
+        run: make terminology
       - uses: azure/setup-helm@v4
         with:
           version: v3.16.4

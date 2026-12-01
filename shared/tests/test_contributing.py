@@ -22,7 +22,12 @@ def test_make_setup_enables_the_hooks() -> None:
     setup = makefile.split("\nsetup:", 1)[1].split("\n\n", 1)[0]
     assert "git config core.hooksPath .githooks" in setup
     check = next(line for line in makefile.splitlines() if line.startswith("check:"))
-    assert check.split("#")[0].split(":", 1)[1].split() == ["lint", "typecheck", "test"]
+    assert check.split("#")[0].split(":", 1)[1].split() == [
+        "lint",
+        "typecheck",
+        "terminology",
+        "test",
+    ]
 
 
 def test_contributing_documents_the_gate() -> None:
