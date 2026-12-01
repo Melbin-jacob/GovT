@@ -45,7 +45,7 @@
       <td>{{ f.impact_level or t('impact.level_unknown') }}</td>
       <td>{{ t('verdict.' ~ f.verdict) }}{% if f.placeholder %}<br>{{ m.placeholder(t) }}{% elif f.get('assessment') %}<br><span class="muted">{{ t('assessment.method.' ~ f.assessment.method) }}</span>{% endif %}{% if f.get('assessment') and f.assessment.flagged_passage_ids %}<br>{{ m.badge('flagged-evidence', t) }}{% endif %}</td>
       <td>{% if f.confidence is none %}{{ t('finding.no_confidence') }}{% else %}{{ '%.2f'|format(f.confidence) }}{% endif %}</td>
-      <td>{{ t('state.' ~ f.state) }}</td>
+      <td data-state="{{ f.state }}">{{ t('state.' ~ f.state) }}</td>
       <td>{{ f.due_date or t('policy.none') }}{% if f.get('escalated_at') %}<br><span class="badge badge-over-capacity" data-escalated="{{ f.escalated_to or '' }}">{{ t('review.escalated') }}</span>{% endif %}</td>
       <td>{{ f.servicenow_task or t('policy.none') }}</td>
     </tr>

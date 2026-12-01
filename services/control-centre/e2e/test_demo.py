@@ -29,7 +29,7 @@ def _open_first_open_finding(page: Page, start_label: str) -> None:
     # Take an "open" finding (not one already awaiting evidence).
     for i in range(rows.count()):
         row = rows.nth(i)
-        if row.locator("td").nth(5).inner_text().strip() in ("Open", "Ouverte"):
+        if row.locator("td[data-state]").get_attribute("data-state") == "open":
             row.locator("a").first.click()
             break
     else:
@@ -169,7 +169,7 @@ def test_keyboard_only_decision(rec: Recorder) -> None:
     target = None
     for i in range(links.count()):
         row = page.locator("table[data-table=queue] tbody tr").nth(i)
-        if row.locator("td").nth(5).inner_text().strip() == "Open":
+        if row.locator("td[data-state]").get_attribute("data-state") == "open":
             target = links.nth(i)
             break
     assert target is not None, "no open finding left in the queue"
