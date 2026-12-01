@@ -1,0 +1,57 @@
+# Rule-based checks of the AIA and Appendix C golden set (data/golden/aia.csv), DRAFT GOLDEN SET.
+#
+# STATUS: unverified draft, written by Claude Code (Milestone 10); NOT yet reviewed by the
+# project owner. Annotators confirm or correct each rule alongside the golden set. These
+# are interpretations of the golden-set checks, never policy text. Rules are written only
+# for checks that duplicate a DADM check (data/golden/crosswalk-canada.csv) and reuse its
+# facts, so one recorded fact serves every linked check. Applicability by impact level is
+# not repeated here: it comes from the catalog (govhub_shared.applicability).
+#
+# Logic: see data/rules/example-widgets.rules.toml.
+
+[meta]
+catalog = "aia"
+status = "unverified-draft"
+synthetic = false
+
+[facts]
+roles_trained_ratio = { type = "number", en = "Share of roles (develop, use, manage, decide) with training records (0 to 1)", fr = "Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1)" }
+gba_plus_completed = { type = "bool", en = "A GBA Plus was completed during development or modification", fr = "Une ACS Plus a été réalisée pendant le développement ou la modification" }
+production_date = { type = "date", en = "Date the system went (or will go) into production", fr = "Date de mise en production (réelle ou prévue)" }
+production_approval_date = { type = "date", en = "Date approval for production was obtained", fr = "Date d'obtention de l'approbation de mise en production" }
+production_approval_level_ok = { type = "bool", en = "The approver's level matches the one required for the impact level", fr = "Le niveau de l'approbateur correspond à celui exigé pour le niveau d'incidence" }
+peer_review_published_date = { type = "date", en = "Date the peer review or its plain-language summary was published", fr = "Date de publication de l'examen par les pairs ou de son résumé en langage clair" }
+peer_reviewer_count = { type = "int", en = "Number of qualified experts who reviewed the system", fr = "Nombre d'experts qualifiés qui ont examiné le système" }
+
+[[rule]]
+control = "AIA-C-TRAIN"
+en = "Same facts as DADM-6.3.8. Met when every role has training records; partially met when some roles do."
+fr = "Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle a des dossiers de formation; partiellement respecté lorsque certains rôles en ont."
+met = { fact = "roles_trained_ratio", at_least = 1.0 }
+partial = { fact = "roles_trained_ratio", at_least = 0.01 }
+
+[[rule]]
+control = "AIA-C-GBA"
+en = "Same fact as DADM-6.3.7. Met when a GBA Plus was completed."
+fr = "Même fait que DADM-6.3.7. Respecté lorsqu'une ACS Plus a été réalisée."
+met = { fact = "gba_plus_completed", is_true = true }
+
+[[rule]]
+control = "AIA-C-APPROVAL"
+en = "Same facts as DADM-APPROVAL. Met when approval at the required level was obtained on or before the production date; partially met when obtained in time at another level."
+fr = "Mêmes faits que DADM-APPROVAL. Respecté lorsque l'approbation au niveau exigé a été obtenue au plus tard à la date de mise en production; partiellement respecté lorsqu'elle a été obtenue à temps à un autre niveau."
+met = { all = [{ before = ["production_approval_date", "production_date"] }, { fact = "production_approval_level_ok", is_true = true }] }
+partial = { before = ["production_approval_date", "production_date"] }
+
+[[rule]]
+control = "AIA-C-PEER-II"
+en = "Facts shared with DADM-6.3.6-B. Met when at least one qualified expert reviewed the system and the review or its summary was published on or before the production date."
+fr = "Faits partagés avec DADM-6.3.6-B. Respecté lorsqu'au moins un expert qualifié a examiné le système et que l'examen ou son résumé a été publié au plus tard à la date de mise en production."
+met = { all = [{ fact = "peer_reviewer_count", at_least = 1 }, { before = ["peer_review_published_date", "production_date"] }] }
+
+[[rule]]
+control = "AIA-C-PEER-IV"
+en = "Facts shared with DADM-6.3.6-B. Met when at least two qualified experts reviewed the system and the review or its summary was published on or before the production date; partially met with one."
+fr = "Faits partagés avec DADM-6.3.6-B. Respecté lorsqu'au moins deux experts qualifiés ont examiné le système et que l'examen ou son résumé a été publié au plus tard à la date de mise en production; partiellement respecté avec un seul."
+met = { all = [{ fact = "peer_reviewer_count", at_least = 2 }, { before = ["peer_review_published_date", "production_date"] }] }
+partial = { all = [{ fact = "peer_reviewer_count", at_least = 1 }, { before = ["peer_review_published_date", "production_date"] }] }

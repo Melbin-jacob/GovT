@@ -1,0 +1,25 @@
+# Rule-based checks of the AI Strategy golden set (data/golden/gc-ai-strategy.csv), DRAFT GOLDEN SET.
+#
+# STATUS: unverified draft, written by Claude Code (Milestone 10); NOT yet reviewed by the
+# project owner. Annotators confirm or correct each rule alongside the golden set. These
+# are interpretations of the golden-set checks, never policy text. Rules are written only
+# for checks that duplicate a DADM check (data/golden/crosswalk-canada.csv) and reuse its
+# facts, so one recorded fact serves every linked check. Applicability by impact level is
+# not repeated here: it comes from the catalog (govhub_shared.applicability).
+#
+# Logic: see data/rules/example-widgets.rules.toml.
+
+[meta]
+catalog = "gc-ai-strategy"
+status = "unverified-draft"
+synthetic = false
+
+[facts]
+roles_trained_ratio = { type = "number", en = "Share of roles (develop, use, manage, decide) with training records (0 to 1)", fr = "Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1)" }
+
+[[rule]]
+control = "STRAT-EXP-03"
+en = "Same facts as DADM-6.3.8. Met when every role using the system has training records; partially met when some do."
+fr = "Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle qui utilise le système a des dossiers de formation; partiellement respecté lorsque certains en ont."
+met = { fact = "roles_trained_ratio", at_least = 1.0 }
+partial = { fact = "roles_trained_ratio", at_least = 0.01 }

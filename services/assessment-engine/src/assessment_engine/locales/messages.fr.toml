@@ -33,3 +33,4 @@
 "applicability.missing" = "Applicabilité (code simple, d'après « S'applique lorsque ») : impossible de savoir si ce contrôle s'applique. Faits manquants : {missing}."
 "applicability.fact.impact_level" = "niveau d'incidence de l'EIA (1 à 4)"
 "applicability.fact.proprietary_licence" = "si une licence propriétaire est utilisée"
+"rollup.derived" = "Regroupement (code simple; liens de correspondance proposés, non vérifiés) : établi à partir de {total} contrôle(s) lié(s) de {catalogs} : {met} respecté(s), {partial} partiellement respecté(s), {not_met} non respecté(s), {na} sans objet, {unknown} impossible(s) à déterminer ou pas encore évalué(s)."

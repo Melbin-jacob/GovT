@@ -46,3 +46,33 @@ def test_the_crosswalk_shows_both_frameworks_linked(ui: TestClient, hub: FakeHub
 def test_no_crosswalk(ui: TestClient, hub: FakeHub) -> None:
     hub.rulebook.on("GET", "/crosswalks", {"crosswalks": []})
     assert "No crosswalk is configured." in ui.get("/en/frameworks").text
+
+
+CANADA = {
+    "name": "crosswalk-canada", "title": "Crosswalk", "source": None, "target": None,
+    "catalogs": ["dadm-section6", "gc-ai-principles", "psd"], "status": "proposed-unverified",
+    "source_catalog_stored": None, "target_catalog_stored": None,
+    "catalogs_stored": {"dadm-section6": True, "gc-ai-principles": True, "psd": True},
+    "mappings": [
+        *({"source_catalog": "psd", "source_control": "PSD-ADM-01",
+           "target_catalog": "dadm-section6", "target_control": f"DADM-{i}",
+           "relationship": "rolls-up", "status": "proposed-unverified", "why": "",
+           "source_stored": True, "target_stored": True} for i in range(3)),
+        {"source_catalog": "gc-ai-principles", "source_control": "GP-11",
+         "target_catalog": "dadm-section6", "target_control": "DADM-6.3.8",
+         "relationship": "intersects", "status": "proposed-unverified", "why": "",
+         "source_stored": True, "target_stored": True},
+    ],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_a_crosswalk_between_several_catalogs(ui: TestClient, hub: FakeHub, lang: str) -> None:
+    hub.rulebook.on("GET", "/crosswalks", {"crosswalks": [CANADA]})
+    hub.rulebook.on("GET", "/catalogs", [])
+    html = ui.get(f"/{lang}/frameworks").text
+    assert 'data-rollup="PSD-ADM-01"' in html
+    assert 'data-target-catalog="dadm-section6" data-count="3"' in html
+    assert 'data-source="GP-11" data-target="DADM-6.3.8" data-stored="yes"' in html
+    assert ("Links between 3 frameworks" if lang == "en" else "Liens entre 3 cadres") in html
+    assert ("Roll-up checks" if lang == "en" else "Contrôles de regroupement") in html

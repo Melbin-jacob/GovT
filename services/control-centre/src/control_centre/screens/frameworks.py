@@ -51,8 +51,28 @@ def titles(backends: Backends, catalog: str | None, lang: str) -> dict[str, str]
 def frameworks(request: Request, lang: LangDep, backends: BackendsDep) -> HTMLResponse:
     crosswalks = backends.rulebook.get("/crosswalks")["crosswalks"]
     for cw in crosswalks:
-        cw["source_titles"] = titles(backends, cw["source"], lang)
-        cw["target_titles"] = titles(backends, cw["target"], lang)
+        names = cw.get("catalogs") or [c for c in (cw["source"], cw["target"]) if c]
+        cw["titles"] = {name: titles(backends, name, lang) for name in names}
+        cw["all_stored"] = all((cw.get("catalogs_stored") or {}).values()) if cw.get(
+            "catalogs_stored") else bool(cw.get("source_catalog_stored")
+                                         and cw.get("target_catalog_stored"))  # fmt: skip
+        # Roll-ups: one line per roll-up check (its targets counted per catalog).
+        rollups: dict[tuple[str, str], dict[str, int]] = {}
+        for mp in cw["mappings"]:
+            if mp["relationship"] == "rolls-up":
+                key = (mp.get("source_catalog", cw["source"]), mp["source_control"])
+                per = rollups.setdefault(key, {})
+                target = mp.get("target_catalog", cw["target"])
+                per[target] = per.get(target, 0) + 1
+        cw["rollups"] = [
+            {"catalog": c, "control": cid, "targets": sorted(per.items())}
+            for (c, cid), per in sorted(rollups.items())
+        ]
+        cw["related"] = [
+            {**mp, "source_catalog": mp.get("source_catalog", cw["source"]),
+             "target_catalog": mp.get("target_catalog", cw["target"])}
+            for mp in cw["mappings"] if mp["relationship"] != "rolls-up"
+        ]  # fmt: skip
     return render(
         request,
         lang,

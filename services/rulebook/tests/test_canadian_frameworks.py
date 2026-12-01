@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from govhub_shared.oscal import dump_json, iter_controls, validate
 from rulebook.catalog_rows import rows_from_catalogs
@@ -125,3 +126,24 @@ def test_group_from_id_must_match_every_check_id(tmp_path: Path) -> None:
     )
     with pytest.raises(GoldenImportError, match="exactly one capture group"):
         import_golden(path, tmp_path)
+
+
+def test_five_frameworks_store_and_link_through_the_api(client: TestClient) -> None:
+    """All five catalogs store through the API in both languages; the Canadian crosswalk
+    then resolves every link against the stored catalogs (roll-ups and related checks)."""
+    for name in FRAMEWORKS:
+        for lang in LANGS:
+            doc = json.loads((CATALOGS / f"{name}.{lang}.json").read_text("utf-8"))
+            resp = client.post("/catalogs", json=doc)
+            assert resp.status_code == 201, (name, lang, resp.text)
+    assert sorted(c["name"] for c in client.get("/catalogs").json()) == sorted(FRAMEWORKS)
+    view = client.get("/crosswalks/crosswalk-canada").json()
+    assert view["catalogs"] == sorted(FRAMEWORKS)
+    assert view["catalogs_stored"] == dict.fromkeys(sorted(FRAMEWORKS), True)
+    mappings = view["mappings"]
+    assert len(mappings) == 128
+    assert all(m["source_stored"] and m["target_stored"] for m in mappings)
+    rolls = {(m["source_catalog"], m["source_control"]) for m in mappings
+             if m["relationship"] == "rolls-up"}  # fmt: skip
+    assert rolls == {("psd", "PSD-ADM-01"), ("gc-ai-strategy", "STRAT-EXP-06"),
+                     ("dadm-section6", "DADM-6.1.2")}  # fmt: skip

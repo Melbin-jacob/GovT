@@ -19,6 +19,12 @@ def test_frameworks_screen(rec: Recorder) -> None:
     expect(page.locator(ROW)).to_have_attribute("data-stored", "yes")
     expect(page.locator(ROW)).to_contain_text("Paraphrase, unverified")
     expect(page.locator('[data-note="frameworks"]')).to_contain_text("ILLUSTRATIVE")
+    canada = page.locator('[data-crosswalk="crosswalk-canada"]')
+    expect(canada.locator('tr[data-rollup="PSD-ADM-01"] [data-target-catalog="dadm-section6"]')
+           ).to_have_attribute("data-count", "39")  # fmt: skip
+    expect(canada.locator('tr[data-source="GP-11"][data-target="DADM-6.3.8"]')).to_have_attribute(
+        "data-stored", "yes"
+    )
     rec.capture("en-11-frameworks")
 
 

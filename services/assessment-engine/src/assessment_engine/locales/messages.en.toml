@@ -33,3 +33,4 @@
 "applicability.missing" = "Applicability (plain code, from \"Applies when\"): cannot tell whether this check applies. Missing facts: {missing}."
 "applicability.fact.impact_level" = "AIA impact level (1 to 4)"
 "applicability.fact.proprietary_licence" = "whether a proprietary licence is used"
+"rollup.derived" = "Roll-up (plain code; crosswalk links proposed, unverified): derived from {total} linked check(s) of {catalogs}: {met} met, {partial} partially met, {not_met} not met, {na} not applicable, {unknown} unable to determine or not yet assessed."

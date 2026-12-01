@@ -1,0 +1,2453 @@
+{
+  "profile": {
+    "uuid": "bba1dcca-3e32-5703-b5d5-e019762c3a7b",
+    "metadata": {
+      "title": "Crosswalk: links between the five Canadian frameworks (roll-ups and related checks)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "crosswalk-catalog",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "aia"
+        },
+        {
+          "name": "crosswalk-catalog",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "dadm-section6"
+        },
+        {
+          "name": "crosswalk-catalog",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles"
+        },
+        {
+          "name": "crosswalk-catalog",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-strategy"
+        },
+        {
+          "name": "crosswalk-catalog",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "psd"
+        },
+        {
+          "name": "crosswalk-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "proposed-unverified"
+        }
+      ],
+      "remarks": "Every link is proposed and unverified (written by Claude Code at the project owner's request, from data/golden/crosswalk-canada.csv); annotators confirm them. rolls-up: the source check's status is derived from its targets. OSCAL 1.1.3 has no mapping model: links and properties stand in until OSCAL 1.2."
+    },
+    "imports": [
+      {
+        "href": "../../catalogs/aia.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "AIA-C-APPROVAL",
+              "AIA-C-EXPL-ALL",
+              "AIA-C-EXPL-II",
+              "AIA-C-GBA",
+              "AIA-C-HUMAN-III",
+              "AIA-C-NOTICE-II",
+              "AIA-C-NOTICE-III",
+              "AIA-C-PEER-II",
+              "AIA-C-PEER-IV",
+              "AIA-C-TRAIN"
+            ]
+          }
+        ]
+      },
+      {
+        "href": "../../catalogs/dadm-section6.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "DADM-6.1.1-A",
+              "DADM-6.1.1-B",
+              "DADM-6.1.1-C",
+              "DADM-6.1.2",
+              "DADM-6.1.3-A",
+              "DADM-6.1.3-B",
+              "DADM-6.2.1",
+              "DADM-6.2.2-A",
+              "DADM-6.2.2-B",
+              "DADM-6.2.3",
+              "DADM-6.2.4",
+              "DADM-6.2.5",
+              "DADM-6.2.6.1",
+              "DADM-6.2.6.2",
+              "DADM-6.2.7",
+              "DADM-6.3.1-A",
+              "DADM-6.3.1-B",
+              "DADM-6.3.1-C",
+              "DADM-6.3.2-A",
+              "DADM-6.3.2-B",
+              "DADM-6.3.3",
+              "DADM-6.3.3.1",
+              "DADM-6.3.4-A",
+              "DADM-6.3.4-B",
+              "DADM-6.3.5",
+              "DADM-6.3.6-A",
+              "DADM-6.3.6-B",
+              "DADM-6.3.7",
+              "DADM-6.3.8",
+              "DADM-6.4.1",
+              "DADM-6.4.1.1",
+              "DADM-6.5.1",
+              "DADM-6.5.2",
+              "DADM-6.5.2.1",
+              "DADM-APPROVAL",
+              "DADM-HUMAN",
+              "DADM-IT-CONTINUITY",
+              "DADM-LEGAL",
+              "DADM-SECURITY"
+            ]
+          }
+        ]
+      },
+      {
+        "href": "../../catalogs/gc-ai-principles.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "GP-01",
+              "GP-02",
+              "GP-11"
+            ]
+          }
+        ]
+      },
+      {
+        "href": "../../catalogs/gc-ai-strategy.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "STRAT-PRIN-HC",
+              "STRAT-PRIN-RESP"
+            ]
+          }
+        ]
+      },
+      {
+        "href": "../../catalogs/psd.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "PSD-ADM-01",
+              "PSD-ADM-02",
+              "PSD-ADM-03",
+              "PSD-ADM-04",
+              "PSD-ADM-05",
+              "PSD-DATA-01",
+              "PSD-EA-01",
+              "PSD-EA-02",
+              "PSD-GOV-01"
+            ]
+          }
+        ]
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "modify": {
+      "alters": [
+        {
+          "control-id": "AIA-C-APPROVAL",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-EXPL-ALL",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-EXPL-II",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-GBA",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-HUMAN-III",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-NOTICE-II",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-NOTICE-III",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-PEER-II",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-PEER-IV",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "AIA-C-TRAIN",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "dadm-section6:DADM-6.1.2",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: Appendix C requirements at the system's impact level are the AIA catalog's Appendix C checks."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/dadm-section6.en.json#DADM-6.1.2",
+                  "rel": "related",
+                  "text": "DADM-6.1.2 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.1-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-TOOL-01",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both concern completing the AIA."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-TOOL-01",
+                  "rel": "related",
+                  "text": "AIA-TOOL-01 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.1-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.1-C",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-06",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for publication of the impact assessment."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-06",
+                  "rel": "related",
+                  "text": "GP-06 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.2",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.3-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.1.3-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-NOTICE-II",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C notice requirement that DADM-6.2.1 refers to."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-NOTICE-III",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C notice requirement that DADM-6.2.1 refers to."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-PRIN-RESP",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask that people be told when the system uses AI."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-NOTICE-II",
+                  "rel": "related",
+                  "text": "AIA-C-NOTICE-II (subset)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-NOTICE-III",
+                  "rel": "related",
+                  "text": "AIA-C-NOTICE-III (subset)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-PRIN-RESP",
+                  "rel": "related",
+                  "text": "STRAT-PRIN-RESP (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.2-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.2-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.3",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-07",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both cover an explanation of the decision."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-EXPL-ALL",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C explanation requirement that DADM-6.2.3 refers to."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-EXPL-II",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C explanation requirement that DADM-6.2.3 refers to."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-07",
+                  "rel": "related",
+                  "text": "GP-07 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-EXPL-ALL",
+                  "rel": "related",
+                  "text": "AIA-C-EXPL-ALL (subset)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-EXPL-II",
+                  "rel": "related",
+                  "text": "AIA-C-EXPL-II (subset)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.4",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.5",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.6.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.6.2",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.2.7",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.1-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.1-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-02",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for bias test results."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-08",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for testing before wider use."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-02",
+                  "rel": "related",
+                  "text": "PSD-ADM-02 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-08",
+                  "rel": "related",
+                  "text": "GP-08 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.1-C",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.2-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-04",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for ongoing monitoring results in production."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-05-A",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for evaluation or monitoring of outputs for bias and inaccuracy."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-09",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for monitoring throughout the life cycle."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-04",
+                  "rel": "related",
+                  "text": "PSD-ADM-04 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-05-A",
+                  "rel": "related",
+                  "text": "GP-05-A (intersects)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-09",
+                  "rel": "related",
+                  "text": "GP-09 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.2-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.3",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.3.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.4-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.4-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.5",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-04",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both concern lawful handling of the system's data."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-DATA-01",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both concern data management and retention."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-04",
+                  "rel": "related",
+                  "text": "GP-04 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-DATA-01",
+                  "rel": "related",
+                  "text": "PSD-DATA-01 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.6-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-PEER-II",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C peer-review requirement that DADM-6.3.6-A refers to."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-PEER-IV",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C peer-review requirement that DADM-6.3.6-A refers to."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-PEER-II",
+                  "rel": "related",
+                  "text": "AIA-C-PEER-II (subset)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-PEER-IV",
+                  "rel": "related",
+                  "text": "AIA-C-PEER-IV (subset)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.6-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.7",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-GBA",
+                  "class": "equivalent",
+                  "remarks": "proposed-unverified: Both: a GBA Plus where Appendix C requires it."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-GBA",
+                  "rel": "related",
+                  "text": "AIA-C-GBA (equivalent)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.8",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-11",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for training records by role for people who develop or use the system."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-03",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for training records for the system's users."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-TRAIN",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C training requirement that DADM-6.3.8 refers to."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-11",
+                  "rel": "related",
+                  "text": "GP-11 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-03",
+                  "rel": "related",
+                  "text": "STRAT-EXP-03 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-TRAIN",
+                  "rel": "related",
+                  "text": "AIA-C-TRAIN (subset)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.4.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-07",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both cover recourse to contest a decision."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-07",
+                  "rel": "related",
+                  "text": "GP-07 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.4.1.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.5.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.5.2",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.5.2.1",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-APPROVAL",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-APPROVAL",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C approver requirement that DADM-APPROVAL refers to."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-APPROVAL",
+                  "rel": "related",
+                  "text": "AIA-C-APPROVAL (subset)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-HUMAN",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-07",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both cover human review or involvement where appropriate."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "aia:AIA-C-HUMAN-III",
+                  "class": "subset",
+                  "remarks": "proposed-unverified: The Appendix C human-involvement requirement that DADM-HUMAN refers to."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-07",
+                  "rel": "related",
+                  "text": "GP-07 (intersects)"
+                },
+                {
+                  "href": "../../catalogs/aia.en.json#AIA-C-HUMAN-III",
+                  "rel": "related",
+                  "text": "AIA-C-HUMAN-III (subset)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-IT-CONTINUITY",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-LEGAL",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-SECURITY",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-01",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up: its evidence is the compliance status of the system's Directive checks."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Directive on Automated Decision-Making."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-01",
+                  "rel": "related",
+                  "text": "PSD-ADM-01 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "GP-01",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-03",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for transparency about the use of the system."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-03",
+                  "rel": "related",
+                  "text": "PSD-ADM-03 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "GP-02",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "psd:PSD-ADM-05",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both weigh the benefits for clients and the public."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/psd.en.json#PSD-ADM-05",
+                  "rel": "related",
+                  "text": "PSD-ADM-05 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "GP-11",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-03",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for training of the people who use the system."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-03",
+                  "rel": "related",
+                  "text": "STRAT-EXP-03 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "STRAT-PRIN-HC",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-02",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both put the needs of the people served first."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-02",
+                  "rel": "related",
+                  "text": "GP-02 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "STRAT-PRIN-RESP",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-01",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for openness about how and when AI is used."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-01",
+                  "rel": "related",
+                  "text": "GP-01 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-ADM-01",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-ADM-02",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-ADM-03",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-ADM-04",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-principles:GP-03",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both ask for risk assessment early and after launch."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                },
+                {
+                  "href": "../../catalogs/gc-ai-principles.en.json#GP-03",
+                  "rel": "related",
+                  "text": "GP-03 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-ADM-05",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-DATA-01",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-EA-01",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-EA-02",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "PSD-GOV-01",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "gc-ai-strategy:STRAT-EXP-06",
+                  "class": "rolls-up",
+                  "remarks": "proposed-unverified: Roll-up over existing requirements, including the Policy on Service and Digital."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../../catalogs/gc-ai-strategy.en.json#STRAT-EXP-06",
+                  "rel": "related",
+                  "text": "STRAT-EXP-06 (rolls-up)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
