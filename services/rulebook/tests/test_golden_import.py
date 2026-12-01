@@ -73,9 +73,9 @@ def test_real_golden_set_imports(tmp_path: Path) -> None:
         "6.5": 3,
     }
     assert Counter(r.numbering_status for r in result.rows) == {
-        "confirmed": 6,
-        "likely": 14,
-        "verify": 19,
+        "confirmed": 13,
+        "likely": 21,
+        "verify": 5,
     }
     assert Counter(r.check_type for r in result.rows) == {
         "judgment": 23,
@@ -88,7 +88,7 @@ def test_real_golden_set_imports(tmp_path: Path) -> None:
         assert on_disk == result.catalogs[lang]
         meta = on_disk["catalog"]["metadata"]
         assert meta["oscal-version"] == "1.1.3"
-        assert meta["version"] == "1.1.0"
+        assert meta["version"] == "1.1.1"
         props = {p["name"]: p["value"] for p in meta["props"]}
         assert props["source-amended"] == "2025-06-24"
         assert props["statement-status"] == "paraphrase-pending-verification"
@@ -205,8 +205,8 @@ def test_rows_without_section_in_id_are_grouped_by_clause(tmp_path: Path) -> Non
         if c.id in {"DADM-SECURITY", "DADM-LEGAL", "DADM-HUMAN", "DADM-APPROVAL"}
     }
     assert set(groups.values()) == {"dadm-6.3"}
-    security = _by_id(result.catalogs["en"])["DADM-SECURITY"]
-    assert security.prop("label") == "6.3.9 or 6.3.10"  # not normalized
+    continuity = _by_id(result.catalogs["en"])["DADM-IT-CONTINUITY"]
+    assert continuity.prop("label") == "6.3 (not in the current text)"  # not normalized
 
 
 # --- determinism and document identity -------------------------------------------------
