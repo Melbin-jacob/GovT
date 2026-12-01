@@ -48,19 +48,25 @@ def test_no_framework_specific_code_in_the_services() -> None:
         assert not re.search(r"nist[-_ ]ai|NIST AI", text, re.IGNORECASE), path
 
 
+def _nist(client: TestClient) -> dict[str, Any]:
+    views = client.get("/crosswalks").json()["crosswalks"]
+    found: dict[str, Any] = next(v for v in views if v["name"] == "nist-ai-rmf-to-dadm")
+    return found
+
+
 def test_store_and_link_the_second_framework(client: TestClient) -> None:
     for name in ("nist-ai-rmf-demo",):
         for lang in ("en", "fr"):
             resp = client.post("/catalogs", json=_json(NIST / f"{name}.{lang}.json"))
             assert resp.status_code == 201, resp.text
-    before = client.get("/crosswalks").json()["crosswalks"][0]
+    before = _nist(client)
     assert before["source_catalog_stored"] and not before["target_catalog_stored"]
     for lang in ("en", "fr"):
         resp = client.post(
             "/catalogs", json=_json(REPO / f"data/catalogs/dadm-section6.{lang}.json")
         )
         assert resp.status_code == 201, resp.text
-    (cw,) = client.get("/crosswalks").json()["crosswalks"]
+    cw = _nist(client)
     assert (cw["source"], cw["target"], cw["status"]) == (
         "nist-ai-rmf-demo", "dadm-section6", "proposed-unverified",
     )  # fmt: skip

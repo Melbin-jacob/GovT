@@ -33,7 +33,7 @@ def _gate(args: argparse.Namespace) -> int:
         )
         print(f"baseline set from {args.run} ({baseline['golden_set_status']}) in {path}")
         return 0
-    result = gate.check(run, current, args.scores)
+    result = gate.check(run, current, args.scores, args.require_catalogs)
     print(json.dumps(result, indent=1))
     print("RELEASE GATE: " + ("PASSED" if result["passed"] else "FAILED"))
     return 0 if result["passed"] else 1
@@ -109,7 +109,7 @@ def accuracy(args: argparse.Namespace) -> int:
     cases_path = Path(args.cases)
     cases = harness.load_cases(cases_path)
     config = load_config(Path(args.config))
-    source = FileControls(*[Path(d) for d in args.catalogs])
+    source = FileControls(*[Path(d) for d in args.catalogs], crosswalks=Path(args.crosswalks))
     results = [
         harness.run_case(
             case, gateway=gateway, source=source, rules_dir=Path(args.rules), config=config

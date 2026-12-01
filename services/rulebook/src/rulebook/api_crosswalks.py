@@ -12,7 +12,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from govhub_shared import OSCAL_NS
+from govhub_shared import OSCAL_NS, crosswalk
 from govhub_shared.oscal import iter_controls
 from rulebook import store
 from rulebook.access import read_shared
@@ -40,38 +40,39 @@ def _stored_ids(session: Session, catalog: str) -> set[str] | None:
 
 
 def view(session: Session, name: str, doc: dict[str, Any]) -> dict[str, Any]:
+    links = crosswalk.links_of(doc, name)
+    catalogs = sorted({x.source_catalog for x in links} | {x.target_catalog for x in links})
+    stored = {c: _stored_ids(session, c) for c in catalogs}
+
+    def is_stored(catalog: str, control: str) -> bool:
+        ids = stored.get(catalog)
+        return ids is not None and control in ids
+
     source, target = _meta(doc, "crosswalk-source"), _meta(doc, "crosswalk-target")
-    source_ids = _stored_ids(session, source) if source else None
-    target_ids = _stored_ids(session, target) if target else None
-    mappings = []
-    for alter in doc["profile"]["modify"]["alters"]:
-        for add in alter.get("adds", []):
-            for prop in add.get("props", []):
-                if prop.get("ns") != OSCAL_NS or prop["name"] != "crosswalk":
-                    continue
-                control = prop["value"].split(":", 1)[1]
-                status, _, why = prop.get("remarks", "").partition(": ")
-                mappings.append(
-                    {
-                        "source_control": control,
-                        "target_control": alter["control-id"],
-                        "relationship": prop.get("class"),
-                        "status": status,
-                        "why": why,
-                        "source_stored": source_ids is not None and control in source_ids,
-                        "target_stored": target_ids is not None
-                        and alter["control-id"] in target_ids,
-                    }
-                )
     return {
         "name": name,
         "title": doc["profile"]["metadata"]["title"],
-        "source": source,
+        "source": source,  # one-to-one crosswalks only (None when several catalogs)
         "target": target,
+        "catalogs": catalogs,
         "status": _meta(doc, "crosswalk-status"),
-        "source_catalog_stored": source_ids is not None,
-        "target_catalog_stored": target_ids is not None,
-        "mappings": mappings,
+        "source_catalog_stored": stored.get(source) is not None if source else None,
+        "target_catalog_stored": stored.get(target) is not None if target else None,
+        "catalogs_stored": {c: stored[c] is not None for c in catalogs},
+        "mappings": [
+            {
+                "source_catalog": x.source_catalog,
+                "source_control": x.source,
+                "target_catalog": x.target_catalog,
+                "target_control": x.target,
+                "relationship": x.relationship,
+                "status": x.status,
+                "why": x.why,
+                "source_stored": is_stored(x.source_catalog, x.source),
+                "target_stored": is_stored(x.target_catalog, x.target),
+            }
+            for x in links
+        ],
     }
 
 

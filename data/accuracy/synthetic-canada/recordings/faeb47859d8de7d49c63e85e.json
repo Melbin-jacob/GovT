@@ -1,0 +1,28 @@
+{
+ "task": "assess-judgment-check",
+ "response": {
+  "content": "{\"verdict\": \"partially-met\", \"confidence\": 0.9, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Le ministère n'a pas encore publié les résultats de son évaluation d'impact pour ce système.\", \"reasoning_en\": \"The system is described publicly, but the impact assessment is not yet published.\", \"reasoning_fr\": \"Le système est décrit publiquement, mais l'évaluation d'impact n'est pas encore publiée.\"}",
+  "model_id": "scripted-fake-v1",
+  "logprobs": [
+   {
+    "token": "{\"verdict\": \"",
+    "logprob": 0.0,
+    "top": []
+   },
+   {
+    "token": "partially-met",
+    "logprob": -0.12783337150988489,
+    "top": []
+   },
+   {
+    "token": "\", \"confidence\": 0.9, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Le ministère n'a pas encore publié les résultats de son évaluation d'impact pour ce système.\", \"reasoning_en\": \"The system is described publicly, but the impact assessment is not yet published.\", \"reasoning_fr\": \"Le système est décrit publiquement, mais l'évaluation d'impact n'est pas encore publiée.\"}",
+    "logprob": 0.0,
+    "top": []
+   }
+  ],
+  "prompt_tokens": 136,
+  "completion_tokens": 98,
+  "latency_seconds": 0.0,
+  "recorded": false
+ }
+}

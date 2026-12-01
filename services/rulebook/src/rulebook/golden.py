@@ -7,6 +7,8 @@ Mapping (one CSV row -> one control in each language catalog, identical IDs):
 
 - ``id`` = Check ID; ``title`` = Check ID (the CSV has no title column)
 - props: ``label`` = Clause (as-is); namespaced ``check-type`` and ``numbering-status``
+  (and, from a rule-checkable Applies when, ``applies-impact-level``, ``applies-condition``,
+  ``assessment-scope``: ``govhub_shared.applicability``),
   (language-neutral codes, see ``CHECK_TYPE_CODES``/``NUMBERING_STATUS_CODES``),
   ``numbering-note`` + ``numbering-note-lang`` (if any),
   ``review-status`` (``reviewed`` | ``draft``)
@@ -15,7 +17,10 @@ Mapping (one CSV row -> one control in each language catalog, identical IDs):
   French guidance/objective/agreed wording come only from the optional columns
   ``S'applique lorsque``, ``Preuves attendues``, ``Libellé final convenu``.
 - groups: first ``N.N`` section number found in the Clause column (``6.3.9 or 6.3.10`` -> 6.3),
-  id ``dadm-6.3``
+  id ``dadm-6.3``; or, when ``GROUP_FROM_ID`` is set (frameworks whose clause labels have no
+  section number, e.g. ``Principle 1``), the regex's first group on the Check ID
+  (``^PSD-([A-Z]+)`` -> ``ADM``). Groups are ordered as in the groups file when their keys
+  are not numbers.
 - ``last-modified`` = ``SOURCE_DATE`` from ``<name>.settings.toml`` (never the clock)
 """
 
@@ -32,7 +37,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from govhub_shared import OSCAL_NS, OSCAL_VERSION
+from govhub_shared import OSCAL_NS, OSCAL_VERSION, applicability
 from govhub_shared.obligations import OBLIGATION_CODES
 from govhub_shared.oscal import (
     content_hash,
@@ -142,6 +147,9 @@ class GoldenSettings:
     # on a version produced by approved drafts (APPROVAL_LOG_HEAD).
     source_hashes: dict[Lang, str] | None = None
     approval_log_head: str | None = None
+    # Optional: group key from the Check ID (regex, first capture group), for frameworks
+    # whose clause labels carry no N.N section number.
+    group_from_id: re.Pattern[str] | None = None
 
     def meta_path(self, lang: Lang) -> Path:
         name = f"{self.source_instrument}.{self.source_version}.{lang}.meta.json"
@@ -226,7 +234,9 @@ def read_groups(path: Path) -> dict[str, GroupTitle]:
 
 
 def read_rows(
-    csv_path: Path, groups: Mapping[str, GroupTitle]
+    csv_path: Path,
+    groups: Mapping[str, GroupTitle],
+    group_from_id: re.Pattern[str] | None = None,
 ) -> tuple[list[GoldenRow], list[str]]:
     """Parse and check every row. Raises ``GoldenImportError`` listing all problems."""
     errors: list[str] = []
@@ -256,7 +266,14 @@ def read_rows(
                 seen[check_id] = line
 
             clause = _cell(record, COL_CLAUSE)
-            section = _cell(record, COL_GROUP) or section_of(clause)
+            section = _cell(record, COL_GROUP) or None
+            if section is None and group_from_id is not None:
+                found = group_from_id.search(check_id)
+                section = found.group(1) if found else None
+                if found is None and check_id:
+                    row_errors.append(f"{where}: GROUP_FROM_ID does not match the Check ID")
+            elif section is None:
+                section = section_of(clause)
             if not clause:
                 row_errors.append(f"{where}: blank Clause")
             elif section is None:
@@ -386,6 +403,9 @@ def _control(row: GoldenRow, lang: Lang, resource_uuid: str | None = None) -> di
     ):
         if value:
             props.append(_hub_prop(name, value))
+    # Rule-checkable "Applies when" (impact levels, conditions, scope), by plain code from
+    # the English cell; identical in both catalogs (language-neutral codes).
+    props.extend(applicability.props(applicability.parse(row.guidance["en"])))
 
     parts: list[dict[str, str]] = [
         {"id": f"{row.check_id}_smt", "name": "statement", "prose": row.statement[lang]}
@@ -407,14 +427,7 @@ def _control(row: GoldenRow, lang: Lang, resource_uuid: str | None = None) -> di
 def _source_resource(settings: GoldenSettings, lang: Lang) -> tuple[str, dict[str, Any]]:
     """Back-matter resource describing the source version that source-clause props cite."""
     uuid = stable_uuid("source-document", settings.source_instrument, settings.source_version, lang)
-    rlink: dict[str, Any] = {"href": settings.catalog[lang].href}
-    meta = settings.meta_path(lang)
-    file_hash = (settings.source_hashes or {}).get(lang)
-    if file_hash is None and meta.is_file():
-        file_hash = json.loads(meta.read_text(encoding="utf-8"))["file"]["sha256"]
-    if file_hash:
-        rlink["hashes"] = [{"algorithm": "SHA-256", "value": file_hash}]
-    return uuid, {
+    resource: dict[str, Any] = {
         "uuid": uuid,
         "title": f"{settings.catalog[lang].document} ({settings.source_version})",
         "props": [
@@ -422,8 +435,18 @@ def _source_resource(settings: GoldenSettings, lang: Lang) -> tuple[str, dict[st
             _hub_prop("source-version", settings.source_version),
             _hub_prop("language", lang),
         ],
-        "rlinks": [rlink],
     }
+    if not settings.catalog[lang].href:  # no address on record: none is made up
+        return uuid, resource
+    rlink: dict[str, Any] = {"href": settings.catalog[lang].href}
+    meta = settings.meta_path(lang)
+    file_hash = (settings.source_hashes or {}).get(lang)
+    if file_hash is None and meta.is_file():
+        file_hash = json.loads(meta.read_text(encoding="utf-8"))["file"]["sha256"]
+    if file_hash:
+        rlink["hashes"] = [{"algorithm": "SHA-256", "value": file_hash}]
+    resource["rlinks"] = [rlink]
+    return uuid, resource
 
 
 def check_source_links(rows: Sequence[GoldenRow], settings: GoldenSettings) -> list[str]:
@@ -479,7 +502,15 @@ def build_catalog(
     """
     src = settings.catalog[lang]
     resource_uuid, resource = _source_resource(settings, lang)
-    sections = sorted({r.group for r in rows}, key=_section_key)
+    order = {key: i for i, key in enumerate(groups)}
+
+    def section_order(section: str) -> tuple[int, ...]:
+        try:
+            return _section_key(section)
+        except ValueError:  # not a number: the groups file's order
+            return (2, order.get(section, len(order)))
+
+    sections = sorted({r.group for r in rows}, key=section_order)
     group_ids = {
         section: groups[section].group_id or group_id(section, settings.group_prefix)
         for section in sections
@@ -506,7 +537,11 @@ def build_catalog(
                     else []
                 ),
             ],
-            "links": [{"href": src.href, "rel": "reference", "text": src.document}],
+            **(
+                {"links": [{"href": src.href, "rel": "reference", "text": src.document}]}
+                if src.href
+                else {}
+            ),
             "remarks": src.remarks.format(source=source_name),
         },
         "groups": [
@@ -567,8 +602,19 @@ def read_settings(path: Path) -> GoldenSettings:
         if not isinstance(table, dict):
             raise GoldenImportError([f"{path}: missing [catalog.{lang}] table"])
         catalog[lang] = CatalogText(
-            **{k: _setting(table, k, path) for k in ("document", "href", "title", "remarks")}
+            **{k: _setting(table, k, path) for k in ("document", "title", "remarks")},
+            href=str(table.get("href") or ""),  # optional: omitted when not on record
         )
+    pattern = settings.get("GROUP_FROM_ID")
+    if pattern is not None:
+        try:
+            group_from_id: re.Pattern[str] | None = re.compile(str(pattern))
+        except re.error as exc:
+            raise GoldenImportError([f"{path}: GROUP_FROM_ID is not a regex: {exc}"]) from None
+        if group_from_id is not None and group_from_id.groups != 1:
+            raise GoldenImportError([f"{path}: GROUP_FROM_ID needs exactly one capture group"])
+    else:
+        group_from_id = None
     return GoldenSettings(
         path=path,
         source_date=value.astimezone(UTC).replace(microsecond=0),
@@ -582,6 +628,7 @@ def read_settings(path: Path) -> GoldenSettings:
         ),
         catalog=catalog,
         approval_log_head=settings.get("APPROVAL_LOG_HEAD") or None,
+        group_from_id=group_from_id,
     )
 
 
@@ -604,8 +651,8 @@ def import_golden(
     if not groups_path.is_file():
         raise GoldenImportError([f"groups file not found: {groups_path}"])
     groups = read_groups(groups_path)
-    rows, warnings = read_rows(csv_path, groups)
     settings = read_settings(settings_path or csv_path.with_name(f"{name}.settings.toml"))
+    rows, warnings = read_rows(csv_path, groups, settings.group_from_id)
     link_errors = check_source_links(rows, settings)
     if link_errors:
         raise GoldenImportError(link_errors)
@@ -656,9 +703,9 @@ def format_summary(result: ImportResult) -> str:
         "  groups:",
     ]
     by_group = Counter(r.group for r in rows)
-    for section in sorted(by_group, key=_section_key):
-        gid = group_id(section, result.settings.group_prefix)
-        lines.append(f"    {gid:<10} {by_group[section]:>3} controls")
+    for group in result.catalogs["en"]["catalog"]["groups"]:
+        label = next(p["value"] for p in group["props"] if p["name"] == "label")
+        lines.append(f"    {group['id']:<16} {by_group[label]:>3} controls")
     for label, counter in (
         ("numbering-status", Counter(r.numbering_status for r in rows)),
         ("check-type", Counter(r.check_type for r in rows)),

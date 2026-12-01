@@ -1,0 +1,24 @@
+# Import settings for psd.csv (read by `rulebook import-golden`). Checks of the Policy on
+# Service and Digital that bear on AI systems: the project owner's paraphrased checks,
+# not official text. Bump SOURCE_DATE whenever psd.csv or psd.groups.csv changes.
+SOURCE_DATE = "2026-12-01T00:00:00Z"
+VERSION = "1.0.0"
+GROUP_PREFIX = "psd"
+# Clause labels carry 2019 numbering or none: groups come from the Check ID (PSD-ADM-01 -> ADM).
+GROUP_FROM_ID = "^PSD-([A-Z]+)-"
+# No source version or address is on record for this golden set: none is made up.
+SOURCE_INSTRUMENT = "psd"
+SOURCE_VERSION = "not-recorded"
+SOURCE_META_DIR = "."
+STATEMENT_STATUS = "paraphrase-pending-verification"
+
+# Catalog title and remarks: written by Claude Code, unverified (docs/decisions.md).
+[catalog.en]
+document = "Policy on Service and Digital"
+title = "Policy on Service and Digital - checks for AI systems (golden set)"
+remarks = "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the Policy. Clause labels are draft numbering (mostly 2019 numbering; the Numbering column says which to verify). Generated from {source} by the rulebook golden-set importer."
+
+[catalog.fr]
+document = "Politique sur les services et le numérique"
+title = "Politique sur les services et le numérique - contrôles pour les systèmes d'IA (ensemble de référence)"
+remarks = "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification par rapport au texte officiel; ils ne constituent pas le texte de la Politique. Les numéros de disposition sont provisoires (surtout la numérotation de 2019). Généré à partir de {source} par l'importateur de l'ensemble de référence du rulebook."

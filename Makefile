@@ -1,7 +1,12 @@
+CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
+
 .PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
 
-setup:  ## Install all workspace packages and dev tools
+setup:  ## Install all workspace packages and dev tools; enable the pre-push gate (.githooks)
 	uv sync --all-packages --frozen
+	@if git rev-parse --git-dir >/dev/null 2>&1; then \
+		git config core.hooksPath .githooks && echo "pre-push hook enabled: pushes run make check"; \
+	fi
 
 lint:  ## Ruff lint + format check
 	uv run ruff check .
@@ -23,11 +28,12 @@ down:  ## Stop the stack
 	docker compose down
 
 import-golden:  ## Regenerate catalogs from the golden-set CSVs (real and synthetic demo)
-	uv run rulebook import-golden data/golden/dadm-section6.csv
+	for name in $(CANADIAN_FRAMEWORKS); do uv run rulebook import-golden data/golden/$$name.csv || exit 1; done
 	uv run rulebook import-golden data/demo/golden/example-widgets.csv --out-dir data/demo/catalogs
 	uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv \
 		--out-dir data/frameworks/nist-ai-rmf/catalogs
 	uv run python scripts/crosswalk.py
+	uv run python scripts/framework_profiles.py
 
 migrate:  ## Apply database migrations to RULEBOOK_DATABASE_URL
 	uv run rulebook migrate
@@ -55,6 +61,12 @@ accuracy:  ## Accuracy harness on the synthetic cases (recorded replies, no mode
 		--out accuracy-output --hardware "recorded replies, no model" --write-latest accuracy-output/latest-drafting.json
 	uv run assessment-engine accuracy gate --run accuracy-output/latest-drafting.json \
 		--baseline data/accuracy/synthetic-demo/drafting/baseline.json --scores synthetic-demo
+	MODEL_GATEWAY_RECORDINGS=data/accuracy/synthetic-canada/recordings MODEL_GATEWAY_MODEL=scripted-fake-v1 \
+		uv run assessment-engine accuracy run --cases data/accuracy/synthetic-canada/cases.csv \
+		--out accuracy-output --hardware "recorded replies, no model" --write-latest accuracy-output/latest-frameworks.json
+	uv run assessment-engine accuracy gate --run accuracy-output/latest-frameworks.json \
+		--baseline data/accuracy/synthetic-canada/baseline.json --scores synthetic-demo \
+		--require-catalogs $(CANADIAN_FRAMEWORKS)
 
 real-run:  ## Both accuracy harnesses on the synthetic cases with a real local model server; writes real-run-output/report.md (no evidence text)
 	uv run python scripts/real_run.py

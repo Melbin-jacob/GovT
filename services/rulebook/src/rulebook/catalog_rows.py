@@ -114,7 +114,7 @@ def rows_from_catalogs(
         m = meta[lang]
         return CatalogText(
             document=_one(m["props"], "source-document") or "",
-            href=m["links"][0]["href"],
+            href=m["links"][0]["href"] if m.get("links") else "",
             title=m["title"],
             remarks=m["remarks"].replace("{", "{{").replace("}", "}}"),
         )

@@ -34,6 +34,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "data/accuracy/synthetic-demo"
+CANADA = ROOT / "data/accuracy/synthetic-canada"  # the five Canadian frameworks (M10)
+FRAMEWORKS = ("dadm-section6", "psd", "aia", "gc-ai-strategy", "gc-ai-principles")
 OUT = ROOT / "real-run-output"
 MIN_FRAGMENT = 30  # characters: shorter shared strings (IDs, codes) are not leaks
 
@@ -92,10 +94,19 @@ def run_harnesses(env: dict[str, str], hardware: str) -> dict[str, Any]:
     gate_d = _run([*ae, "gate", "--run", str(OUT / "drafting.json"), "--baseline",
                    str(CASES / "drafting/baseline.json"), "--scores", "synthetic-demo"],
                   env)  # fmt: skip
+    _run([*ae, "run", "--cases", str(CANADA / "cases.csv"), "--out", str(OUT), "--hardware",
+          hardware, "--write-latest", str(OUT / "frameworks.json")], env)  # fmt: skip
+    gate_f = _run([*ae, "gate", "--run", str(OUT / "frameworks.json"), "--baseline",
+                   str(CANADA / "baseline.json"), "--scores", "synthetic-demo",
+                   "--require-catalogs", *FRAMEWORKS], env)  # fmt: skip
     return {
         "assessment": json.loads((OUT / "assessment.json").read_text("utf-8")),
         "drafting": json.loads((OUT / "drafting.json").read_text("utf-8")),
-        "gates": {"assessment": "PASSED" in gate_a, "drafting": "PASSED" in gate_d},
+        "gates": {
+            "assessment": "PASSED" in gate_a,
+            "drafting": "PASSED" in gate_d,
+            "frameworks": "PASSED" in gate_f,
+        },
     }
 
 
@@ -128,6 +139,7 @@ def report(results: dict[str, Any]) -> str:
         f"| Assessment cases (sha256) | `{str(run.get('cases_sha256'))[:16]}` |",
         f"| Release gate, assessment | {gate['assessment']} |",
         f"| Release gate, drafting | {gate['drafting']} |",
+        f"| Release gate, five Canadian frameworks | {gate.get('frameworks', 'not run')} |",
         "",
         "## Assessment (verdicts)",
         "",

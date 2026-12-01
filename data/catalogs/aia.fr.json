@@ -1,0 +1,753 @@
+{
+  "catalog": {
+    "uuid": "8408e374-2dd5-510c-aa1e-98d8848ec194",
+    "metadata": {
+      "title": "Évaluation de l'incidence algorithmique et annexe C - contrôles (ensemble de référence)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "aia"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "fr"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "Outil d'évaluation de l'incidence algorithmique et annexe C de la Directive sur la prise de décisions automatisée"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "not-recorded"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-pending-verification"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "aia.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "aia"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "not-recorded"
+        }
+      ],
+      "remarks": "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification; plusieurs seuils de niveau proviennent de sources secondaires. Ils ne constituent pas le texte de l'outil ni de la Directive. Généré à partir de aia.csv par l'importateur de l'ensemble de référence du rulebook."
+    },
+    "groups": [
+      {
+        "id": "aia-tool",
+        "class": "section",
+        "title": "Outil d'évaluation de l'incidence algorithmique",
+        "props": [
+          {
+            "name": "label",
+            "value": "TOOL"
+          }
+        ],
+        "controls": [
+          {
+            "id": "AIA-TOOL-01",
+            "title": "AIA-TOOL-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "AIA tool"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-TOOL-01_smt",
+                "name": "statement",
+                "prose": "L'EIA a été réalisée avec la version actuelle de l'outil d'EIA du SCT, et la version de l'outil est consignée."
+              }
+            ]
+          },
+          {
+            "id": "AIA-TOOL-02",
+            "title": "AIA-TOOL-02",
+            "props": [
+              {
+                "name": "label",
+                "value": "AIA tool, scoring"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "bands from secondary sources; confirm on the AIA tool page"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-TOOL-02_smt",
+                "name": "statement",
+                "prose": "Le niveau d'incidence consigné correspond à la tranche de pointage : niveau I 0–25 %, niveau II 26–50 %, niveau III 51–75 %, niveau IV 76–100 % du pointage maximal."
+              }
+            ]
+          },
+          {
+            "id": "AIA-TOOL-03",
+            "title": "AIA-TOOL-03",
+            "props": [
+              {
+                "name": "label",
+                "value": "AIA tool, mitigation areas"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-TOOL-03_smt",
+                "name": "statement",
+                "prose": "Les questions sur l'atténuation (consultation, mesures d'atténuation des risques) sont remplies, et les mesures décrites existent réellement."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aia-appendix-c",
+        "class": "section",
+        "title": "Exigences de l'annexe C selon le niveau d'incidence",
+        "props": [
+          {
+            "name": "label",
+            "value": "C"
+          }
+        ],
+        "controls": [
+          {
+            "id": "AIA-C-NOTICE-II",
+            "title": "AIA-C-NOTICE-II",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, notice"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirm the level boundary in Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-NOTICE-II_smt",
+                "name": "statement",
+                "prose": "Un avis en langage clair est affiché dans tous les modes de prestation de services utilisés."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-NOTICE-III",
+            "title": "AIA-C-NOTICE-III",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, notice"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirm the level boundary in Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-NOTICE-III_smt",
+                "name": "statement",
+                "prose": "L'avis dirige aussi les clients vers l'explication publiée."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-EXPL-ALL",
+            "title": "AIA-C-EXPL-ALL",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, explanation"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from a secondary source; confirm in Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "I"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-EXPL-ALL_smt",
+                "name": "statement",
+                "prose": "Une explication en langage clair est publiée; elle décrit le rôle du système dans la décision, les données d'entrée et leurs sources, les critères utilisés et les principaux facteurs d'une décision."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-EXPL-II",
+            "title": "AIA-C-EXPL-II",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, explanation"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from a secondary source; confirm in Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-EXPL-II_smt",
+                "name": "statement",
+                "prose": "Les clients à qui un avantage ou un service est refusé reçoivent une explication propre à leur décision."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-PEER-II",
+            "title": "AIA-C-PEER-II",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, peer review"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "matches published Level 2 AIA results"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-PEER-II_smt",
+                "name": "statement",
+                "prose": "Au moins un expert qualifié examine le système, et l'examen complet ou un résumé en langage clair est publié."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-PEER-IV",
+            "title": "AIA-C-PEER-IV",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, peer review"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from an older version; confirm in Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-PEER-IV_smt",
+                "name": "statement",
+                "prose": "Au moins deux experts qualifiés examinent le système, et l'examen complet ou un résumé en langage clair est publié."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-HUMAN-III",
+            "title": "AIA-C-HUMAN-III",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, human involvement"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "consistent across several sources"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-HUMAN-III_smt",
+                "name": "statement",
+                "prose": "Le processus décisionnel comporte des points d'intervention humaine précis, et une personne prend la décision finale."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-TRAIN",
+            "title": "AIA-C-TRAIN",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, training"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "from an older version of Appendix C"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-TRAIN_smt",
+                "name": "statement",
+                "prose": "Les employés reçoivent la formation que l'annexe C exige pour le niveau : documentation sur la conception et le fonctionnement du système dès le niveau II, et formation récurrente dès le niveau III."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-GBA",
+            "title": "AIA-C-GBA",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, GBA Plus"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "level threshold not confirmed"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-GBA_smt",
+                "name": "statement",
+                "prose": "Une ACS Plus est réalisée lorsque l'annexe C l'exige pour le niveau."
+              }
+            ]
+          },
+          {
+            "id": "AIA-C-APPROVAL",
+            "title": "AIA-C-APPROVAL",
+            "props": [
+              {
+                "name": "label",
+                "value": "Appendix C, approval"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "approvers per level not confirmed in the current text"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "I"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "II"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "III"
+              },
+              {
+                "name": "applies-impact-level",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "IV"
+              }
+            ],
+            "parts": [
+              {
+                "id": "AIA-C-APPROVAL_smt",
+                "name": "statement",
+                "prose": "L'approbation d'exploitation du système est obtenue auprès de l'approbateur que l'annexe C désigne pour le niveau d'incidence."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "d2ed0867-59e4-5417-a587-1f091cb3baa4",
+          "title": "Outil d'évaluation de l'incidence algorithmique et annexe C de la Directive sur la prise de décisions automatisée (not-recorded)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "aia"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "not-recorded"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "fr"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

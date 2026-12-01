@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-843 strings: 3 provided by the project owner, 840 unverified.
+880 strings: 3 provided by the project owner, 877 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -364,17 +364,28 @@ strings before any use outside the demo.
 | `frameworks.both_stored` | Les deux catalogues sont enregistrés dans le recueil de règles. | Both catalogs are stored in the rulebook. | Unverified, written by Claude Code |
 | `frameworks.caption` | Correspondance de {source} vers {target} | Crosswalk from {source} to {target} | Unverified, written by Claude Code |
 | `frameworks.col.relationship` | Relation | Relationship | Unverified, written by Claude Code |
+| `frameworks.col.rolls_up` | Regroupe | Rolls up | Unverified, written by Claude Code |
+| `frameworks.col.rollup` | Contrôle de regroupement | Roll-up check | Unverified, written by Claude Code |
 | `frameworks.col.source` | Contrôle | Control | Unverified, written by Claude Code |
 | `frameworks.col.status` | Statut | Status | Unverified, written by Claude Code |
 | `frameworks.col.target` | Contrôle canadien | Canadian check | Unverified, written by Claude Code |
 | `frameworks.crosswalk` | {source} vers {target} | {source} to {target} | Unverified, written by Claude Code |
+| `frameworks.crosswalk_many` | Liens entre {count} cadres | Links between {count} frameworks | Unverified, written by Claude Code |
 | `frameworks.intro` | Un second cadre est chargé comme n'importe quel catalogue. Une table de correspondance indique quel contrôle se rattache à quel contrôle canadien, et comment. Elle ne montre que des liens : elle ne modifie jamais un contrôle ni une constatation. | A second framework is loaded like any catalog. A crosswalk says which of its controls relates to which Canadian check, and how. It shows links only: it never changes a check or a finding. | Unverified, written by Claude Code |
+| `frameworks.link.confirmed` | Lien confirmé par les annotateurs | Link confirmed by annotators | Unverified, written by Claude Code |
+| `frameworks.link.proposed-unverified` | Lien proposé, non vérifié | Proposed link, unverified | Unverified, written by Claude Code |
+| `frameworks.links_unverified` | Chaque lien est une proposition, non vérifiée tant que les annotateurs ne l'ont pas confirmée | Every link is a proposal, unverified until annotators confirm it | Unverified, written by Claude Code |
 | `frameworks.none` | Aucune correspondance n'est configurée. | No crosswalk is configured. | Unverified, written by Claude Code |
 | `frameworks.not_stored` | Un catalogue de cette correspondance n'est pas encore enregistré dans le recueil de règles. | A catalog of this crosswalk is not stored in the rulebook yet. | Unverified, written by Claude Code |
+| `frameworks.related` | Contrôles liés : une même preuve peut servir aux deux | Related checks: one piece of evidence can serve both | Unverified, written by Claude Code |
 | `frameworks.relationship.equivalent` | équivalent à | equivalent to | Unverified, written by Claude Code |
 | `frameworks.relationship.intersects` | recoupe | overlaps | Unverified, written by Claude Code |
+| `frameworks.relationship.rolls-up` | regroupe | rolls up | Unverified, written by Claude Code |
 | `frameworks.relationship.subset` | partie de | part of | Unverified, written by Claude Code |
 | `frameworks.relationship.superset` | comprend | includes | Unverified, written by Claude Code |
+| `frameworks.rollup_targets` | {count} contrôle(s) de {catalog} | {count} check(s) of {catalog} | Unverified, written by Claude Code |
+| `frameworks.rollups` | Contrôles de regroupement | Roll-up checks | Unverified, written by Claude Code |
+| `frameworks.rollups_intro` | Un contrôle de regroupement n'a pas de preuves propres : son statut découle des contrôles qu'il regroupe (non respecté si l'un ne l'est pas; impossible à déterminer si l'un est inconnu; respecté lorsque tous le sont). | A roll-up check has no evidence of its own: its status comes from the checks it rolls up (not met if any is not met; unable to determine if any is unknown; met when all are met). | Unverified, written by Claude Code |
 | `frameworks.title` | Autres cadres et correspondances | Other frameworks and crosswalks | Unverified, written by Claude Code |
 | `gap.department` | ministère | department | Unverified, written by Claude Code |
 | `gap.impact_level` | niveau d'incidence | impact level | Unverified, written by Claude Code |
@@ -745,10 +756,12 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `due.scope.default` | valeur par défaut | default | Unverified, written by Claude Code |
 | `due.scope.tenant` | valeur propre à {tenant} | override for {tenant} | Unverified, written by Claude Code |
 | `due.unknown-level` | Niveau d'incidence inconnu, traité comme IV | Impact level unknown, treated as IV | Unverified, written by Claude Code |
+| `excluded.assessed-once-per-tenant` | Les contrôles touchés sont évalués une seule fois par ministère, sur un autre de ses systèmes | The affected controls are assessed once per department, on another of its systems | Unverified, written by Claude Code |
 | `excluded.lifecycle-retired` | Système retiré | System retired | Unverified, written by Claude Code |
 | `excluded.no-affected-control` | Aucun contrôle touché ne fait partie de la portée de ce système | No affected control is in this system's scope | Unverified, written by Claude Code |
 | `excluded.no-breach` | Aucun dépassement de seuil en surveillance pour ce système | No monitoring breach for this system | Unverified, written by Claude Code |
 | `excluded.no-profile` | Aucun profil de ce système ne sélectionne de contrôles de {catalog} | No profile of this system selects controls from {catalog} | Unverified, written by Claude Code |
+| `excluded.not-applicable-level` | Les contrôles touchés ne s'appliquent pas au niveau d'incidence {level} | The affected controls do not apply at impact level {level} | Unverified, written by Claude Code |
 | `field.class` | classe | class | Unverified, written by Claude Code |
 | `field.part:assessment-objective` | objectif d'évaluation | assessment objective | Unverified, written by Claude Code |
 | `field.part:guidance` | orientation | guidance | Unverified, written by Claude Code |
@@ -785,6 +798,11 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 
 | Key | French | English | Status |
 |---|---|---|---|
+| `applicability.condition` | Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle ne s'applique que si une licence propriétaire est utilisée; selon les faits du système, ce n'est pas le cas, il ne s'applique donc pas. | Applicability (plain code, from "Applies when"): this check applies only if a proprietary licence is used; the system's facts say none is, so it does not apply. | Unverified, written by Claude Code |
+| `applicability.fact.impact_level` | niveau d'incidence de l'EIA (1 à 4) | AIA impact level (1 to 4) | Unverified, written by Claude Code |
+| `applicability.fact.proprietary_licence` | si une licence propriétaire est utilisée | whether a proprietary licence is used | Unverified, written by Claude Code |
+| `applicability.level` | Applicabilité (code simple, d'après « S'applique lorsque ») : ce contrôle s'applique aux niveaux d'incidence {levels}; le système est au niveau {level}, il ne s'applique donc pas. | Applicability (plain code, from "Applies when"): this check applies at impact levels {levels}; the system is at level {level}, so it does not apply. | Unverified, written by Claude Code |
+| `applicability.missing` | Applicabilité (code simple, d'après « S'applique lorsque ») : impossible de savoir si ce contrôle s'applique. Faits manquants : {missing}. | Applicability (plain code, from "Applies when"): cannot tell whether this check applies. Missing facts: {missing}. | Unverified, written by Claude Code |
 | `fact` | {label} = {value} (source : {source}) | {label} = {value} (source: {source}) | Unverified, written by Claude Code |
 | `fact.no-source` | {label} = {value} | {label} = {value} | Unverified, written by Claude Code |
 | `judgment.downgraded` | Le verdict proposé par le modèle ({model_verdict}) a été remplacé par « impossible à déterminer » : {reason} | The model's draft verdict ({model_verdict}) was set to unable to determine: {reason} | Unverified, written by Claude Code |
@@ -806,6 +824,7 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `reason.quote-not-found` | la phrase citée ne figure pas dans le passage cité. | the quoted sentence is not in the cited passage. | Unverified, written by Claude Code |
 | `reason.unknown-passage` | le modèle a cité un passage qui n'avait pas été fourni. | the model cited a passage that was not provided. | Unverified, written by Claude Code |
 | `reason.unparseable` | la réponse du modèle était illisible. | the model's reply could not be read. | Unverified, written by Claude Code |
+| `rollup.derived` | Regroupement (code simple; liens de correspondance proposés, non vérifiés) : établi à partir de {total} contrôle(s) lié(s) de {catalogs} : {met} respecté(s), {partial} partiellement respecté(s), {not_met} non respecté(s), {na} sans objet, {unknown} impossible(s) à déterminer ou pas encore évalué(s). | Roll-up (plain code; crosswalk links proposed, unverified): derived from {total} linked check(s) of {catalogs}: {met} met, {partial} partially met, {not_met} not met, {na} not applicable, {unknown} unable to determine or not yet assessed. | Unverified, written by Claude Code |
 | `rule.met` | Contrôle fondé sur une règle (règle provisoire non vérifiée) : {rule} Faits utilisés : {facts}. | Rule-based check (unverified draft rule): {rule} Facts used: {facts}. | Unverified, written by Claude Code |
 | `rule.missing` | Contrôle fondé sur une règle (règle provisoire non vérifiée) : {rule} Faits manquants : {missing}. | Rule-based check (unverified draft rule): {rule} Missing facts: {missing}. | Unverified, written by Claude Code |
 | `rule.no-rule` | Aucune règle n'est encore rédigée pour ce contrôle fondé sur une règle. | No rule is written for this rule-based check yet. | Unverified, written by Claude Code |
@@ -821,6 +840,18 @@ them alongside the golden set.
 
 | Key | French | English | Status |
 |---|---|---|---|
+| `aia fact gba_plus_completed` | Une ACS Plus a été réalisée pendant le développement ou la modification | A GBA Plus was completed during development or modification | Unverified, written by Claude Code |
+| `aia fact peer_review_published_date` | Date de publication de l'examen par les pairs ou de son résumé en langage clair | Date the peer review or its plain-language summary was published | Unverified, written by Claude Code |
+| `aia fact peer_reviewer_count` | Nombre d'experts qualifiés qui ont examiné le système | Number of qualified experts who reviewed the system | Unverified, written by Claude Code |
+| `aia fact production_approval_date` | Date d'obtention de l'approbation de mise en production | Date approval for production was obtained | Unverified, written by Claude Code |
+| `aia fact production_approval_level_ok` | Le niveau de l'approbateur correspond à celui exigé pour le niveau d'incidence | The approver's level matches the one required for the impact level | Unverified, written by Claude Code |
+| `aia fact production_date` | Date de mise en production (réelle ou prévue) | Date the system went (or will go) into production | Unverified, written by Claude Code |
+| `aia fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
+| `aia rule AIA-C-APPROVAL` | Mêmes faits que DADM-APPROVAL. Respecté lorsque l'approbation au niveau exigé a été obtenue au plus tard à la date de mise en production; partiellement respecté lorsqu'elle a été obtenue à temps à un autre niveau. | Same facts as DADM-APPROVAL. Met when approval at the required level was obtained on or before the production date; partially met when obtained in time at another level. | Unverified, written by Claude Code |
+| `aia rule AIA-C-GBA` | Même fait que DADM-6.3.7. Respecté lorsqu'une ACS Plus a été réalisée. | Same fact as DADM-6.3.7. Met when a GBA Plus was completed. | Unverified, written by Claude Code |
+| `aia rule AIA-C-PEER-II` | Faits partagés avec DADM-6.3.6-B. Respecté lorsqu'au moins un expert qualifié a examiné le système et que l'examen ou son résumé a été publié au plus tard à la date de mise en production. | Facts shared with DADM-6.3.6-B. Met when at least one qualified expert reviewed the system and the review or its summary was published on or before the production date. | Unverified, written by Claude Code |
+| `aia rule AIA-C-PEER-IV` | Faits partagés avec DADM-6.3.6-B. Respecté lorsqu'au moins deux experts qualifiés ont examiné le système et que l'examen ou son résumé a été publié au plus tard à la date de mise en production; partiellement respecté avec un seul. | Facts shared with DADM-6.3.6-B. Met when at least two qualified experts reviewed the system and the review or its summary was published on or before the production date; partially met with one. | Unverified, written by Claude Code |
+| `aia rule AIA-C-TRAIN` | Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle a des dossiers de formation; partiellement respecté lorsque certains rôles en ont. | Same facts as DADM-6.3.8. Met when every role has training records; partially met when some roles do. | Unverified, written by Claude Code |
 | `dadm-section6 fact aia_approved_date` | Date d'approbation des résultats finaux de l'EIA | Date the final AIA results were approved | Unverified, written by Claude Code |
 | `dadm-section6 fact aia_completed_date` | Date d'achèvement de l'EIA | Date the AIA was completed | Unverified, written by Claude Code |
 | `dadm-section6 fact aia_last_approval_date` | Date du dernier examen et de la dernière approbation périodiques de l'EIA | Date of the latest scheduled AIA review and approval | Unverified, written by Claude Code |
@@ -842,6 +873,7 @@ them alongside the golden set.
 | `dadm-section6 fact production_approval_date` | Date d'obtention de l'approbation de mise en production | Date approval for production was obtained | Unverified, written by Claude Code |
 | `dadm-section6 fact production_approval_level_ok` | Le niveau de l'approbateur correspond à celui exigé pour le niveau d'incidence | The approver's level matches the one required for the impact level | Unverified, written by Claude Code |
 | `dadm-section6 fact production_date` | Date de mise en production (réelle ou prévue) | Date the system went (or will go) into production | Unverified, written by Claude Code |
+| `dadm-section6 fact proprietary_licence` | Une licence propriétaire est utilisée pour les composants logiciels du système (applicabilité de 6.2.6.1 et 6.2.6.2) | A proprietary licence is used for the system's software components (applicability of 6.2.6.1 and 6.2.6.2) | Unverified, written by Claude Code |
 | `dadm-section6 fact released_versions_safeguarded` | Toutes les versions publiées des composants logiciels sont obtenues et protégées | All released versions of the software components are obtained and safeguarded | Unverified, written by Claude Code |
 | `dadm-section6 fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
 | `dadm-section6 fact tbs_submission_date` | Date de présentation du résumé au Secrétariat du Conseil du Trésor du Canada | Date the summary was submitted to the Treasury Board of Canada Secretariat | Unverified, written by Claude Code |
@@ -877,3 +909,8 @@ them alongside the golden set.
 | `example-widgets rule WID-6.2.3` | S'applique lorsqu'une défaillance a été consignée. Respecté lorsqu'aucun widget défaillant n'est resté en service avant sa réparation. | Applies when a fault was recorded. Met when no faulty widget stayed in service before repair. | Unverified, written by Claude Code |
 | `example-widgets rule WID-6.3.1` | Respecté lorsqu'au moins 24 mois de registre d'étalonnage sont conservés; partiellement respecté lorsqu'une partie du registre est conservée. | Met when at least 24 months of calibration log are kept; partially met when some log is kept. | Unverified, written by Claude Code |
 | `example-widgets rule WID-6.4.2` | Respecté lorsqu'un rapport annuel sur les widgets en service a été publié au cours des 365 derniers jours. | Met when an annual report on widgets in service was published within the last 365 days. | Unverified, written by Claude Code |
+| `gc-ai-principles fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
+| `gc-ai-principles rule GP-11` | Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle a des dossiers de formation; partiellement respecté lorsque certains rôles en ont. | Same facts as DADM-6.3.8. Met when every role has training records; partially met when some roles do. | Unverified, written by Claude Code |
+| `gc-ai-strategy fact approved_tool_used` | Les employés utilisent le système au moyen d'un outil approuvé par le ministère | Employees use the system through a tool approved by the department | Unverified, written by Claude Code |
+| `gc-ai-strategy fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
+| `gc-ai-strategy rule STRAT-EXP-03` | Exige les deux volets du contrôle : un outil approuvé et la formation (le fait sur la formation est commun avec DADM-6.3.8). Respecté lorsque l'outil est approuvé et que chaque rôle qui utilise le système a des dossiers de formation; partiellement respecté lorsque l'outil est approuvé et que certains rôles en ont. | Needs both halves of the check: an approved tool, and training (the training fact is shared with DADM-6.3.8). Met when the tool is approved and every role using the system has training records; partially met when the tool is approved and some roles do. | Unverified, written by Claude Code |

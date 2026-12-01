@@ -1,0 +1,28 @@
+{
+ "task": "assess-judgment-check",
+ "response": {
+  "content": "{\"verdict\": \"met\", \"confidence\": 0.87, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Un agent des permis examine chaque recommandation à deux points fixes et prend la décision finale.\", \"reasoning_en\": \"Officers review at set points and make the final decision.\", \"reasoning_fr\": \"Des agents examinent à des points fixes et prennent la décision finale.\"}",
+  "model_id": "scripted-fake-v1",
+  "logprobs": [
+   {
+    "token": "{\"verdict\": \"",
+    "logprob": 0.0,
+    "top": []
+   },
+   {
+    "token": "met",
+    "logprob": -0.09431067947124129,
+    "top": []
+   },
+   {
+    "token": "\", \"confidence\": 0.87, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Un agent des permis examine chaque recommandation à deux points fixes et prend la décision finale.\", \"reasoning_en\": \"Officers review at set points and make the final decision.\", \"reasoning_fr\": \"Des agents examinent à des points fixes et prennent la décision finale.\"}",
+    "logprob": 0.0,
+    "top": []
+   }
+  ],
+  "prompt_tokens": 135,
+  "completion_tokens": 87,
+  "latency_seconds": 0.0,
+  "recorded": false
+ }
+}

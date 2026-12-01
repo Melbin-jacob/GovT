@@ -1,0 +1,5 @@
+FICTIONAL EVIDENCE (synthetic demo data): Example Records Classifier (fictional)
+
+Communications
+Staff and clients are not told that the classifier uses AI to sort records.
+No internal or public notice about the classifier has been issued.

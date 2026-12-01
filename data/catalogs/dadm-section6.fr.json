@@ -1,10 +1,10 @@
 {
   "catalog": {
-    "uuid": "a16ee16a-7547-537d-bcf1-924a70166b2b",
+    "uuid": "6539998b-54bc-5640-959a-1bdc2f5bf1c8",
     "metadata": {
       "title": "Directive sur la prise de décisions automatisée — contrôles de la section 6 (ensemble de référence)",
-      "last-modified": "2026-11-27T00:00:00+00:00",
-      "version": "1.1.0",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.2.0",
       "oscal-version": "1.1.3",
       "props": [
         {
@@ -498,6 +498,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [
@@ -540,6 +545,11 @@
                 "name": "review-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
                 "value": "draft"
+              },
+              {
+                "name": "applies-condition",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "proprietary-licence"
               }
             ],
             "parts": [
@@ -566,12 +576,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "the French draft numbers this 6.2.8"
+                "value": "6.2.7 in the current text"
               },
               {
                 "name": "numbering-note-lang",
@@ -781,17 +791,7 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
-              },
-              {
-                "name": "numbering-note",
-                "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "new in the 2025 amendment"
-              },
-              {
-                "name": "numbering-note-lang",
-                "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "en"
+                "value": "likely"
               },
               {
                 "name": "review-status",
@@ -813,7 +813,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.3.1"
+                "value": "6.3.4"
               },
               {
                 "name": "check-type",
@@ -823,12 +823,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "new in the 2025 amendment"
+                "value": "numbered 6.3.3.1 in the draft; the current text appears to number it 6.3.4"
               },
               {
                 "name": "numbering-note-lang",
@@ -855,7 +855,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.4"
+                "value": "6.3.5"
               },
               {
                 "name": "check-type",
@@ -865,7 +865,17 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "6.3.5 in the current text"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
               },
               {
                 "name": "review-status",
@@ -887,7 +897,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.4"
+                "value": "6.3.5"
               },
               {
                 "name": "check-type",
@@ -897,7 +907,17 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "6.3.5 in the current text"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
               },
               {
                 "name": "review-status",
@@ -919,7 +939,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.5"
+                "value": "6.3.6"
               },
               {
                 "name": "check-type",
@@ -929,7 +949,17 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "the current text cites data governance as 6.3.6"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
               },
               {
                 "name": "review-status",
@@ -951,7 +981,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.6"
+                "value": "6.3.7"
               },
               {
                 "name": "check-type",
@@ -961,12 +991,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "a secondary source numbers peer review 6.3.7"
+                "value": "6.3.7 in the current text"
               },
               {
                 "name": "numbering-note-lang",
@@ -993,7 +1023,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.6"
+                "value": "6.3.7"
               },
               {
                 "name": "check-type",
@@ -1003,12 +1033,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "a secondary source numbers peer review 6.3.7"
+                "value": "6.3.7 in the current text"
               },
               {
                 "name": "numbering-note-lang",
@@ -1035,7 +1065,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.7"
+                "value": "6.3.8"
               },
               {
                 "name": "check-type",
@@ -1045,7 +1075,17 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "falls between confirmed 6.3.7 and 6.3.10"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
               },
               {
                 "name": "review-status",
@@ -1067,7 +1107,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.8"
+                "value": "6.3.9"
               },
               {
                 "name": "check-type",
@@ -1077,7 +1117,17 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "falls between confirmed 6.3.7 and 6.3.10"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
               },
               {
                 "name": "review-status",
@@ -1099,7 +1149,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.9 (French draft only)"
+                "value": "6.3 (not in the current text)"
               },
               {
                 "name": "check-type",
@@ -1114,7 +1164,7 @@
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "the English draft drops this requirement; the French draft keeps it"
+                "value": "likely removed in 2025; the current text has no slot for it before security at 6.3.10"
               },
               {
                 "name": "numbering-note-lang",
@@ -1141,7 +1191,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.9 or 6.3.10"
+                "value": "6.3.10"
               },
               {
                 "name": "check-type",
@@ -1151,12 +1201,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "confirmed"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "6.3.9 in the English draft, 6.3.10 in the French draft"
+                "value": "6.3.10 in the current text"
               },
               {
                 "name": "numbering-note-lang",
@@ -1183,7 +1233,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.10 or 6.3.11"
+                "value": "6.3.11"
               },
               {
                 "name": "check-type",
@@ -1193,12 +1243,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "numbering differs between drafts"
+                "value": "follows confirmed 6.3.10"
               },
               {
                 "name": "numbering-note-lang",
@@ -1225,7 +1275,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.11 or 6.3.12"
+                "value": "6.3.12"
               },
               {
                 "name": "check-type",
@@ -1235,12 +1285,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "numbering differs between drafts"
+                "value": "follows confirmed 6.3.10"
               },
               {
                 "name": "numbering-note-lang",
@@ -1267,7 +1317,7 @@
             "props": [
               {
                 "name": "label",
-                "value": "6.3.12 or 6.3.13"
+                "value": "6.3.13"
               },
               {
                 "name": "check-type",
@@ -1277,12 +1327,12 @@
               {
                 "name": "numbering-status",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "verify"
+                "value": "likely"
               },
               {
                 "name": "numbering-note",
                 "ns": "https://egcsgroup.com/ns/oscal",
-                "value": "numbering differs between drafts"
+                "value": "follows confirmed 6.3.10"
               },
               {
                 "name": "numbering-note-lang",

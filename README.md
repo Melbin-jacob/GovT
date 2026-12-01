@@ -28,7 +28,7 @@ deploy/                      Milestone 8: Helm charts (hub + demo PostgreSQL), d
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 9
+## Status: Milestones 1 to 10
 
 | Done | Item |
 |---|---|
@@ -44,6 +44,7 @@ docs/                        design notes
 | ✅ | **M7** access control: OIDC sign-in (Keycloak tested in CI), internal tokens per service, roles per tenant enforced in every service (access matrix checked against the code), PostgreSQL row-level security on every tenant table, per-tenant decision chains, access logs, tenant data settings, break-glass grants, retention job; first-draft ITSG-33 matrix |
 | ✅ | **M8** Helm charts for Kubernetes/OpenShift (restricted pod security, any UID, migrations as Jobs, housekeeping CronJob, keys as Secrets with rotation, NetworkPolicies with default-deny egress), tested in CI on kind (not yet on a real OpenShift cluster); evaluator demo pack (`make demo-all`, walkthrough EN/FR, status of claims); `make real-run` for a local model |
 | ✅ | **M9** Monitoring (measures with baselines and thresholds per tenant and system, MLflow connector or upload, breaches become findings in the queue, impact report and POA&M); workflow (pre-publish preview, staged rollout and escalation to a governance lead, batch accept, weekly blind re-check, re-check after a fix with closure confirmed by a person); notifications from connector-hub only (signed webhooks, email, Teams; bilingual, logged); a second framework (illustrative, unverified NIST AI RMF subset) linked to DADM checks by an OSCAL crosswalk |
+| ✅ | **M10** The five Canadian frameworks as golden-set catalogs (DADM section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles; EN and FR); applicability by impact level, licence and department; a Canadian crosswalk with roll-up checks derived from linked checks and duplicates sharing evidence; accuracy harness and release gate per framework; pre-push gate |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -494,3 +495,18 @@ uv run python scripts/crosswalk.py # regenerate the crosswalk after editing its 
 - Other frameworks (screen 11): `data/frameworks/` holds an ILLUSTRATIVE, UNVERIFIED NIST AI
   RMF subset (IDs with paraphrased titles, no NIST wording) and an OSCAL 1.1.3 crosswalk to
   DADM checks, every mapping proposed and unverified.
+
+## Milestone 10: the five Canadian frameworks
+
+```bash
+make setup           # also enables the pre-push gate (.githooks/pre-push runs make check)
+make import-golden   # all five golden sets -> data/catalogs, crosswalks, framework profiles
+make accuracy        # includes data/accuracy/synthetic-canada, every framework required
+```
+
+- Golden sets: `data/golden/{dadm-section6,psd,aia,gc-ai-strategy,gc-ai-principles}.csv`
+  (DRAFT GOLDEN SET: the project owner's paraphrased checks). Profiles `<name>-all`.
+- Applicability ("Applies when" by plain code): `shared/src/govhub_shared/applicability.py`.
+- Links between frameworks for annotators to review: `data/golden/crosswalk-canada.csv`
+  (roll-ups and related checks, all proposed and unverified); screen 11 shows them.
+- How to contribute and what to run before pushing: `CONTRIBUTING.md`.

@@ -61,7 +61,7 @@ def test_french_obligation_change(golden_fr: dict[str, Any]) -> None:
 
 def test_label_change_added_and_removed(golden_en: dict[str, Any]) -> None:
     after = copy.deepcopy(golden_en)
-    set_label(after, "DADM-SECURITY", "6.3.10")
+    set_label(after, "DADM-SECURITY", "6.3.9 or 6.3.10")
     add_control(after, 0, "DADM-NEW", "A new synthetic check.")
     drop_control(after, "DADM-LEGAL")
     result = _diff(golden_en, after)
@@ -69,7 +69,7 @@ def test_label_change_added_and_removed(golden_en: dict[str, Any]) -> None:
     assert result.removed == ["DADM-LEGAL"]
     (change,) = result.changed
     assert change.flags == ["label-change"]
-    assert (change.changes[0].before, change.changes[0].after) == ("6.3.9 or 6.3.10", "6.3.10")
+    assert (change.changes[0].before, change.changes[0].after) == ("6.3.10", "6.3.9 or 6.3.10")
 
 
 def test_hub_props_are_compared(golden_en: dict[str, Any]) -> None:

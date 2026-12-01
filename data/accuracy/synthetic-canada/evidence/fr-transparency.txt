@@ -1,0 +1,5 @@
+PREUVE FICTIVE (données de démonstration synthétiques) : Assistant de triage des prestations d'exemple (fictif)
+
+Description publique
+La page Web du programme décrit l'assistant et indique qu'il trie les demandes selon leur urgence.
+Le ministère n'a pas encore publié les résultats de son évaluation d'impact pour ce système.

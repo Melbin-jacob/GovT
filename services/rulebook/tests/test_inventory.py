@@ -88,8 +88,12 @@ def test_profiles_api(client: TestClient) -> None:
     put_profiles(client)
     names = [p["name"] for p in client.get("/profiles").json()]
     assert names == [
+        "aia-all",
         "dadm-all",
         "dadm-level-ii-plus",
+        "gc-ai-principles-all",
+        "gc-ai-strategy-all",
+        "psd-all",
         "widgets-all",
         "widgets-calibration",
         "widgets-records",

@@ -40,7 +40,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
-from govhub_shared import OSCAL_NS
+from govhub_shared import OSCAL_NS, applicability
 from govhub_shared.oscal import (
     ControlView,
     ProfileResolutionError,
@@ -477,6 +477,10 @@ def _scope(
     return set(result.control_ids)
 
 
+def _prop_dicts(control: ControlView) -> list[dict[str, Any]]:
+    return [{"name": p.name, "ns": p.ns, "value": p.value} for p in control.props]
+
+
 def _sha(value: Any) -> str:
     canonical = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -599,6 +603,11 @@ def build_report(
         excluded.append(entry)
 
     retired_in_scope: dict[str, list[str]] = defaultdict(list)
+    # Applicability (govhub_shared.applicability, from the catalog's props): a check that
+    # does not apply at the system's known impact level is not in its scope; a check
+    # assessed once per tenant goes to the tenant's first system that has it in scope.
+    rules_by_id = {c.id: applicability.from_props(_prop_dicts(c)) for c in controls}
+    tenant_claims: dict[tuple[str, str], str] = {}
     for system in systems:
         if request.tenant and system.tenant != request.tenant:
             continue
@@ -625,6 +634,24 @@ def build_report(
         for cid in findings.retired:
             if cid in previous_scope:
                 retired_in_scope[cid].append(system.system_id)
+        level_code = applicability.level_name(system.impact_level)
+        not_applicable = sorted(
+            cid
+            for cid in in_scope
+            if cid in rules_by_id
+            and rules_by_id[cid].levels
+            and level_code is not None
+            and level_code not in rules_by_id[cid].levels
+        )
+        in_scope -= set(not_applicable)
+        once_per_tenant: list[dict[str, str]] = []
+        for cid in sorted(in_scope):
+            if cid not in rules_by_id or rules_by_id[cid].scope != "tenant":
+                continue
+            owner = tenant_claims.setdefault((system.tenant, cid), system.system_id)
+            if owner != system.system_id:
+                in_scope.discard(cid)
+                once_per_tenant.append({"control": cid, "system": owner})
         hits = sorted(in_scope & affected_ids)
         if findings.per_system is not None:
             hits = sorted(set(hits) & findings.per_system.get(system.system_id, set()))
@@ -632,7 +659,12 @@ def build_report(
                 exclude(system.system_id, "no-breach")
                 continue
         if not hits:
-            exclude(system.system_id, "no-affected-control")
+            if set(not_applicable) & affected_ids:
+                exclude(system.system_id, "not-applicable-level", level=level_code)
+            elif any(e["control"] in affected_ids for e in once_per_tenant):
+                exclude(system.system_id, "assessed-once-per-tenant")
+            else:
+                exclude(system.system_id, "no-affected-control")
             continue
         ranked.append(
             {
@@ -649,6 +681,20 @@ def build_report(
                     1 for c in affected_controls if c["id"] in hits and c["obligation_change"]
                 ),
                 "controls": hits,
+                **(
+                    {"not_applicable": [c for c in not_applicable if c in affected_ids]}
+                    if set(not_applicable) & affected_ids
+                    else {}
+                ),
+                **(
+                    {
+                        "assessed_once_per_tenant": [
+                            e for e in once_per_tenant if e["control"] in affected_ids
+                        ]
+                    }
+                    if any(e["control"] in affected_ids for e in once_per_tenant)
+                    else {}
+                ),
                 "_record": system,
             }
         )

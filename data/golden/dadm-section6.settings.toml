@@ -3,10 +3,10 @@
 # Becomes `metadata.last-modified` of both generated catalogs. ISO 8601 with a UTC offset.
 # The importer never uses the current time, so output is reproducible from a clean clone.
 # Bump this whenever dadm-section6.csv or dadm-section6.groups.csv changes.
-SOURCE_DATE = "2026-11-27T00:00:00Z"
+SOURCE_DATE = "2026-12-01T00:00:00Z"
 
 # Catalog semantic version written to metadata.version.
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # Group IDs are <GROUP_PREFIX>-<section>, e.g. dadm-6.1.
 GROUP_PREFIX = "dadm"

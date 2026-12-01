@@ -65,6 +65,18 @@ until the golden set is confirmed (`data/accuracy/status.toml`). The rules for
 rule-based checks (`data/rules/*.rules.toml`) are drafts for the annotators to confirm
 alongside the golden set.
 
+### The five Canadian frameworks (Milestone 10)
+
+Cases may use any of the five catalogs (`dadm-section6`, `psd`, `aia`, `gc-ai-strategy`,
+`gc-ai-principles`). Scores are also reported per framework (`catalogs.<name>.agreement`),
+and the gate compares each framework with its baseline. To make a release depend on every
+framework having human-labelled cases, add
+`--require-catalogs dadm-section6 psd aia gc-ai-strategy gc-ai-principles` to
+`accuracy gate`. For a roll-up check (PSD-ADM-01, STRAT-EXP-06, DADM-6.1.2), give the
+linked checks' verdicts in `facts_json` under `rollup`, e.g.
+`{"rollup": {"*": "met", "dadm-section6:DADM-6.4.1": "not-met"}}`. Synthetic examples:
+`data/accuracy/synthetic-canada/`.
+
 ## Expected drafts (drafting accuracy)
 
 The drafting harness measures how well the hub turns a policy change into control

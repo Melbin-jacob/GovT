@@ -24,6 +24,8 @@
 "excluded.lifecycle-retired" = "Système retiré"
 "excluded.no-profile" = "Aucun profil de ce système ne sélectionne de contrôles de {catalog}"
 "excluded.no-affected-control" = "Aucun contrôle touché ne fait partie de la portée de ce système"
+"excluded.not-applicable-level" = "Les contrôles touchés ne s'appliquent pas au niveau d'incidence {level}"
+"excluded.assessed-once-per-tenant" = "Les contrôles touchés sont évalués une seule fois par ministère, sur un autre de ses systèmes"
 "task.title" = "Réévaluer {n} contrôle(s) pour {system}"
 "task.intro" = "Changement de règle : {trigger}. Réévaluez les contrôles ci-dessous et joignez les preuves."
 "task.obligation" = "[OBLIGATION MODIFIÉE]"

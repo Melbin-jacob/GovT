@@ -34,13 +34,14 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Final
 
-from assessment_engine import rules
+from assessment_engine import rollup, rules
 from assessment_engine.controls import ControlSource
-from assessment_engine.engine import retrieval_query
+from assessment_engine.engine import applicability_outcome, retrieval_query
 from assessment_engine.extract import extract
 from assessment_engine.judgment import ControlText, EvidencePassage, assess_judgment
 from assessment_engine.passages import bm25, chunk, injection_flags, with_neighbours
 from assessment_engine.settings_file import AssessmentConfig
+from govhub_shared import crosswalk
 from govhub_shared.model_gateway import ChatGateway
 
 LABEL_SOURCES: Final = ("human", "synthetic-demo")
@@ -86,6 +87,9 @@ class Case:
     injection: bool
     annotator: str
     second_verdict: str | None
+    # Roll-up cases: the verdicts of the linked checks ("catalog:control" -> verdict; "*"
+    # for every other linked check; absent -> not yet assessed). From facts_json "rollup".
+    rollup: dict[str, str] = field(default_factory=dict)
 
 
 def load_cases(path: Path) -> list[Case]:
@@ -108,6 +112,9 @@ def load_cases(path: Path) -> list[Case]:
             if not row["expected_verdict"]:
                 raise CaseError(f"{where}: expected_verdict is required")
             facts_raw = json.loads(row["facts_json"]) if row["facts_json"].strip() else {}
+            rollup_raw = facts_raw.pop("rollup", {})
+            if any(v not in VERDICTS for v in rollup_raw.values()):
+                raise CaseError(f"{where}: rollup verdicts must be one of {VERDICTS}")
             files = [path.parent / p.strip() for p in row["evidence"].split(";") if p.strip()]
             for f in files:
                 if not f.is_file():
@@ -130,6 +137,7 @@ def load_cases(path: Path) -> list[Case]:
                     as_of=date.fromisoformat(row["as_of"]),
                     expected_verdict=row["expected_verdict"],
                     expected_passage=row["expected_passage"],
+                    rollup={str(k): str(v) for k, v in rollup_raw.items()},
                     injection=row["injection"].strip().lower() in ("yes", "true", "1"),
                     annotator=row["annotator"],
                     second_verdict=row["second_annotator_verdict"] or None,
@@ -186,6 +194,16 @@ def run_case(
             f"{case.case_id}: {case.control_id} is judged from monitoring results "
             "(plain code, tests in test_monitoring.py), not an evidence case"
         )
+    gate = applicability_outcome(info, case.control_id, case.facts)
+    if gate is not None:  # does not apply here, or cannot tell: plain code, as the engine
+        return CaseResult(case, "rule", str(gate["verdict"]))
+    if info.check_type == "rule-based-roll-up":
+        parts = crosswalk.components(source.links(), case.catalog, case.control_id)
+        if parts:
+            default = case.rollup.get("*")
+            given = {k: case.rollup.get(f"{k[0]}:{k[1]}", default) for k in parts}
+            verdict, _, _ = rollup.derive(parts, {k: v for k, v in given.items() if v})
+            return CaseResult(case, "rule", verdict)
     if info.check_type.startswith("rule-based"):
         ruleset = rules.load_rules(rules_dir, case.catalog)
         outcome = rules.assess_rule(ruleset, case.control_id, case.facts, case.as_of)
@@ -269,8 +287,19 @@ def measures(results: list[CaseResult]) -> dict[str, Any]:
     pairs = [r for r in results if r.case.second_verdict]
     latencies = sorted(r.latency for r in judged if r.latency)
     rates = [r.completion_tokens / r.latency for r in judged if r.completion_tokens and r.latency]
+    by_catalog: dict[str, list[CaseResult]] = defaultdict(list)
+    for r in results:
+        by_catalog[r.case.catalog].append(r)
     return {
         "cases": len(results),
+        # Per framework: every catalog in the run is reported (and gated) on its own.
+        "catalogs": {
+            name: {
+                "cases": len(rs),
+                "agreement": _rate(sum(r.verdict == r.case.expected_verdict for r in rs), len(rs)),
+            }
+            for name, rs in sorted(by_catalog.items())
+        },
         "verdict_agreement": _rate(
             sum(r.verdict == r.case.expected_verdict for r in results), len(results)
         ),
@@ -366,6 +395,7 @@ def report(results: list[CaseResult], info: RunInfo) -> dict[str, Any]:
             "case_id": r.case.case_id,
             "label_source": r.case.label_source,
             "language": r.case.language,
+            "catalog": r.case.catalog,
             "control_id": r.case.control_id,
             "method": r.method,
             "expected": r.case.expected_verdict,
@@ -382,6 +412,11 @@ def report(results: list[CaseResult], info: RunInfo) -> dict[str, Any]:
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _framework(m: dict[str, Any], name: str) -> str | None:
+    found = m.get("catalogs", {}).get(name)
+    return None if found is None else f"{_pct(found['agreement'])} ({found['cases']})"
 
 
 def _pct(value: float | None) -> str:
@@ -452,6 +487,10 @@ def markdown(run: dict[str, Any]) -> str:
             row("Median seconds per assessment", lambda m: m["speed"]["median_seconds"]),
             row("95th percentile seconds", lambda m: m["speed"]["p95_seconds"]),
             row("Tokens per second", lambda m: m["speed"]["tokens_per_second"]),
+            *(
+                row(f"Framework {name}: agreement (cases)", lambda m, n=name: _framework(m, n))
+                for name in sorted({n for m in by_lang.values() for n in m.get("catalogs", {})})
+            ),
             "",
         ]
         for lang, m in by_lang.items():

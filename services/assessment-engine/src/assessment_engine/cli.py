@@ -27,6 +27,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--status-file", default="data/accuracy/status.toml")
     run.add_argument("--catalogs", nargs="+", default=["data/catalogs", "data/demo/catalogs"])
     run.add_argument("--rules", default="data/rules")
+    run.add_argument("--crosswalks", default="data/frameworks/crosswalks")
     run.add_argument("--config", default="data/config/assessment.toml")
     run.add_argument("--write-latest", help="Also write the run JSON to this path")
     rcheck = acc_sub.add_parser(
@@ -51,6 +52,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         cmd = acc_sub.add_parser(name, help=text)
         cmd.add_argument("--run", required=True, help="Run JSON from 'accuracy run'")
         cmd.add_argument("--baseline", default="data/accuracy/baseline.json")
+        cmd.add_argument(
+            "--require-catalogs", nargs="*", default=[],
+            help="Frameworks that must each have at least one case of these scores",
+        )  # fmt: skip
         cmd.add_argument(
             "--scores",
             default="human",

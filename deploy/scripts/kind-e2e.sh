@@ -111,17 +111,19 @@ check_smoke() {
   auth="Authorization: Bearer $token"
   version=$(python3 -c 'import json; print(json.load(open("data/catalogs/dadm-section6.en.json"))["catalog"]["metadata"]["version"])')
   next=$(python3 -c "v='$version'.split('.'); print(f'{v[0]}.{int(v[1]) + 1}.0')")
-  store() {
-    for lang in en fr; do
-      curl --fail -sS -X POST localhost:8000/catalogs -H "$auth" -H 'content-type: application/json' \
-        --data-binary "@data/catalogs/dadm-section6.$lang.json" >/dev/null || return 1
+  store() {  # the five Canadian frameworks (Milestone 10), English and French
+    for name in dadm-section6 psd aia gc-ai-strategy gc-ai-principles; do
+      for lang in en fr; do
+        curl --fail -sS -X POST localhost:8000/catalogs -H "$auth" -H 'content-type: application/json' \
+          --data-binary "@data/catalogs/$name.$lang.json" >/dev/null || return 1
+      done
     done
   }
   if store \
      && curl --fail -sS -X POST -H "$auth" "localhost:8000/catalogs/dadm-section6/versions/$version/retire-control/DADM-6.3.5" >/dev/null \
      && curl --fail -sS -H "$auth" "localhost:8000/catalogs/dadm-section6/diff?from=$version&to=$next" \
        | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["retired"] == ["DADM-6.3.5"]'; then
-    record "API smoke test (store catalogs, retire, diff)" PASS "EN and FR stored; DADM-6.3.5 retired in $next"
+    record "API smoke test (store catalogs, retire, diff)" PASS "5 frameworks stored in EN and FR; DADM-6.3.5 retired in $next"
   else
     record "API smoke test (store catalogs, retire, diff)" FAIL "see the job log"
   fi

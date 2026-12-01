@@ -1,0 +1,770 @@
+{
+  "catalog": {
+    "uuid": "6217b95a-8e39-5499-8d6c-a1af9556b5b2",
+    "metadata": {
+      "title": "Guiding principles for the use of AI in government - checks (golden set)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "en"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "Guiding principles for the use of AI in government"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-09-15"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-pending-verification"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "gc-ai-principles"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "2026-09-15"
+        }
+      ],
+      "remarks": "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the principles. Principle numbers are as on the page modified 2026-09-15 (per the Numbering notes). Generated from gc-ai-principles.csv by the rulebook golden-set importer."
+    },
+    "groups": [
+      {
+        "id": "gp-principles",
+        "class": "section",
+        "title": "Guiding principles",
+        "props": [
+          {
+            "name": "label",
+            "value": "GP"
+          }
+        ],
+        "controls": [
+          {
+            "id": "GP-01",
+            "title": "GP-01",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-01_smt",
+                "name": "statement",
+                "prose": "The department is open about how, why and when the system uses AI."
+              },
+              {
+                "id": "GP-01_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-01_obj",
+                "name": "assessment-objective",
+                "prose": "Public description of the system and its use of AI"
+              }
+            ]
+          },
+          {
+            "id": "GP-02",
+            "title": "GP-02",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 2"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-02_smt",
+                "name": "statement",
+                "prose": "The system's design puts the needs of the people and communities it serves first, including Indigenous peoples, and weighs institutional and public benefits."
+              },
+              {
+                "id": "GP-02_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-02_obj",
+                "name": "assessment-objective",
+                "prose": "Needs analysis and benefits case"
+              }
+            ]
+          },
+          {
+            "id": "GP-03",
+            "title": "GP-03",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 3"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-03_smt",
+                "name": "statement",
+                "prose": "Risks to legal rights and democratic norms are identified and reduced early in development and again after launch."
+              },
+              {
+                "id": "GP-03_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-03_obj",
+                "name": "assessment-objective",
+                "prose": "Early risk assessment and post-launch review"
+              }
+            ]
+          },
+          {
+            "id": "GP-04",
+            "title": "GP-04",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 4"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-04_smt",
+                "name": "statement",
+                "prose": "The system's training and input data are lawfully collected, used and shared, respecting privacy and intellectual property."
+              },
+              {
+                "id": "GP-04_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-04_obj",
+                "name": "assessment-objective",
+                "prose": "Data provenance records; privacy review"
+              }
+            ]
+          },
+          {
+            "id": "GP-05-A",
+            "title": "GP-05-A",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 5"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-05-A_smt",
+                "name": "statement",
+                "prose": "The system's outputs are evaluated for bias and inaccuracy."
+              },
+              {
+                "id": "GP-05-A_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope, including generative tools"
+              },
+              {
+                "id": "GP-05-A_obj",
+                "name": "assessment-objective",
+                "prose": "Output evaluation or monitoring results"
+              }
+            ]
+          },
+          {
+            "id": "GP-05-B",
+            "title": "GP-05-B",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 5"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-05-B_smt",
+                "name": "statement",
+                "prose": "Users can tell the system's AI-generated outputs apart from human work."
+              },
+              {
+                "id": "GP-05-B_gdn",
+                "name": "guidance",
+                "prose": "Systems that produce content"
+              },
+              {
+                "id": "GP-05-B_obj",
+                "name": "assessment-objective",
+                "prose": "Labelling of AI-generated output"
+              }
+            ]
+          },
+          {
+            "id": "GP-06",
+            "title": "GP-06",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 6"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-06_smt",
+                "name": "statement",
+                "prose": "Relevant documentation about the system (such as impact assessments, source code, training data or audits) is published, while privacy, security and intellectual property are protected."
+              },
+              {
+                "id": "GP-06_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-06_obj",
+                "name": "assessment-objective",
+                "prose": "Published documents, or recorded reasons for withholding"
+              }
+            ]
+          },
+          {
+            "id": "GP-07",
+            "title": "GP-07",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 7"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-07_smt",
+                "name": "statement",
+                "prose": "People affected by the system's decisions receive an explanation and can contest a decision and seek remedies, with human review where appropriate."
+              },
+              {
+                "id": "GP-07_gdn",
+                "name": "guidance",
+                "prose": "Systems that make or support decisions about people"
+              },
+              {
+                "id": "GP-07_obj",
+                "name": "assessment-objective",
+                "prose": "Explanation, recourse process, human review path"
+              }
+            ]
+          },
+          {
+            "id": "GP-08",
+            "title": "GP-08",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 8"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-08_smt",
+                "name": "statement",
+                "prose": "The system was developed or tested in a controlled environment before wider use."
+              },
+              {
+                "id": "GP-08_gdn",
+                "name": "guidance",
+                "prose": "Systems developed or adapted by the department"
+              },
+              {
+                "id": "GP-08_obj",
+                "name": "assessment-objective",
+                "prose": "Test environment and test results"
+              }
+            ]
+          },
+          {
+            "id": "GP-09",
+            "title": "GP-09",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 9"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-09_smt",
+                "name": "statement",
+                "prose": "Oversight mechanisms ensure accountability for the system and monitor it throughout its life cycle."
+              },
+              {
+                "id": "GP-09_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-09_obj",
+                "name": "assessment-objective",
+                "prose": "Named accountable official; monitoring plan and results"
+              }
+            ]
+          },
+          {
+            "id": "GP-10",
+            "title": "GP-10",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 10"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-10_smt",
+                "name": "statement",
+                "prose": "The environmental impact of training and running the system is assessed and reduced, choosing zero-emission options where appropriate."
+              },
+              {
+                "id": "GP-10_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-10_obj",
+                "name": "assessment-objective",
+                "prose": "Environmental impact assessment"
+              }
+            ]
+          },
+          {
+            "id": "GP-11",
+            "title": "GP-11",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 11"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "rule-based"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-11_smt",
+                "name": "statement",
+                "prose": "Public servants who develop or use the system are trained on its legal, ethical, operational, privacy and security issues."
+              },
+              {
+                "id": "GP-11_gdn",
+                "name": "guidance",
+                "prose": "All AI systems in scope"
+              },
+              {
+                "id": "GP-11_obj",
+                "name": "assessment-objective",
+                "prose": "Training records by role"
+              }
+            ]
+          },
+          {
+            "id": "GP-12",
+            "title": "GP-12",
+            "props": [
+              {
+                "name": "label",
+                "value": "Principle 12"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "confirmed"
+              },
+              {
+                "name": "numbering-note",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "numbered on the page (modified 2026-09-15)"
+              },
+              {
+                "name": "numbering-note-lang",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "en"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GP-12_smt",
+                "name": "statement",
+                "prose": "Inclusive and meaningful public engagement took place on the system, to build awareness and trust and address digital divides."
+              },
+              {
+                "id": "GP-12_gdn",
+                "name": "guidance",
+                "prose": "Public-facing systems, where engagement is appropriate"
+              },
+              {
+                "id": "GP-12_obj",
+                "name": "assessment-objective",
+                "prose": "Engagement record"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "8680cb60-9230-5a63-b758-04e764ba6f0c",
+          "title": "Guiding principles for the use of AI in government (2026-09-15)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "gc-ai-principles"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "2026-09-15"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "en"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

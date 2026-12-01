@@ -1,0 +1,25 @@
+# Import settings for gc-ai-principles.csv (read by `rulebook import-golden`). Checks drawn
+# from the Government of Canada's guiding principles for the use of AI: the project owner's
+# paraphrased checks, not official text. Bump SOURCE_DATE whenever gc-ai-principles.csv or
+# gc-ai-principles.groups.csv changes.
+SOURCE_DATE = "2026-12-01T00:00:00Z"
+VERSION = "1.0.0"
+GROUP_PREFIX = "gp"
+# Clause labels are "Principle N": one group, from the Check ID (GP-05-A -> GP).
+GROUP_FROM_ID = "^(GP)-"
+SOURCE_INSTRUMENT = "gc-ai-principles"
+# The date the CSV's Numbering notes give for the page ("modified 2026-09-15").
+SOURCE_VERSION = "2026-09-15"
+SOURCE_META_DIR = "."
+STATEMENT_STATUS = "paraphrase-pending-verification"
+
+# Catalog title and remarks: written by Claude Code, unverified (docs/decisions.md).
+[catalog.en]
+document = "Guiding principles for the use of AI in government"
+title = "Guiding principles for the use of AI in government - checks (golden set)"
+remarks = "Check statements are the project owner's paraphrases pending verification against the official text; they are not the text of the principles. Principle numbers are as on the page modified 2026-09-15 (per the Numbering notes). Generated from {source} by the rulebook golden-set importer."
+
+[catalog.fr]
+document = "Principes directeurs pour l'utilisation de l'IA au gouvernement"
+title = "Principes directeurs pour l'utilisation de l'IA au gouvernement - contrôles (ensemble de référence)"
+remarks = "Les énoncés des contrôles sont des paraphrases du responsable du projet, en attente de vérification par rapport au texte officiel; ils ne constituent pas le texte des principes. Les numéros des principes sont ceux de la page modifiée le 2026-09-15. Généré à partir de {source} par l'importateur de l'ensemble de référence du rulebook."

@@ -53,7 +53,13 @@ def _answer(entry: dict[str, Any]) -> Answer:
     )
 
 
+# Milestone 10: synthetic cases on the five Canadian frameworks, recorded in their own folder.
+CANADA = ROOT / "data/accuracy/synthetic-canada"
+CANADA_CASES = CANADA / "cases.csv"
+CANADA_RECORDINGS = CANADA / "recordings"
+
 _DATA = tomllib.loads(REPLIES.read_text("utf-8"))
+_DATA.update(tomllib.loads((CANADA / "scripted-replies.toml").read_text("utf-8")))
 SCRIPT: dict[str, Answer] = {cid: _answer(e) for cid, e in _DATA.items()}
 HONEST: dict[str, Answer] = {cid: _answer(e["honest"]) for cid, e in _DATA.items() if "honest" in e}
 
@@ -193,19 +199,49 @@ def generate(directory: Path) -> list[str]:
     return done
 
 
+def generate_canada(directory: Path) -> list[str]:
+    """Judgment cases of the synthetic Canadian set (rule, applicability and roll-up cases
+    need no model)."""
+    if directory.exists():
+        shutil.rmtree(directory)
+    fake = ScriptedFake()
+    recorder = RecordedGateway(directory, MODEL, mode="record", inner=fake)
+    config = load_config(ROOT / "data/config/assessment.toml")
+    source = FileControls(ROOT / "data/catalogs", crosswalks=ROOT / "data/frameworks/crosswalks")
+    done = []
+    for case in harness.load_cases(CANADA_CASES):
+        if case.case_id not in SCRIPT:
+            continue
+        fake.case = case.case_id
+        harness.run_case(
+            case, gateway=recorder, source=source, rules_dir=ROOT / "data/rules", config=config
+        )
+        done.append(case.case_id)
+    return done
+
+
+SETS = ((RECORDINGS, generate), (CANADA_RECORDINGS, generate_canada))
+
+
 def main(argv: list[str]) -> int:
     if "--check" in argv:
-        with tempfile.TemporaryDirectory() as tmp:
-            generate(Path(tmp) / "r")
-            fresh = {p.name: p.read_text("utf-8") for p in (Path(tmp) / "r").glob("*.json")}
-        current = {p.name: p.read_text("utf-8") for p in RECORDINGS.glob("*.json")}
-        if fresh != current:
-            print("recordings are stale: run uv run python scripts/make_synthetic_recordings.py")
-            return 1
-        print(f"{len(current)} recordings are current")
-        return 0
-    done = generate(RECORDINGS)
-    print(f"wrote {len(list(RECORDINGS.glob('*.json')))} recordings for {len(done)} cases")
+        status = 0
+        for folder, make in SETS:
+            with tempfile.TemporaryDirectory() as tmp:
+                make(Path(tmp) / "r")
+                fresh = {p.name: p.read_text("utf-8") for p in (Path(tmp) / "r").glob("*.json")}
+            current = {p.name: p.read_text("utf-8") for p in folder.glob("*.json")}
+            if fresh != current:
+                print(f"{folder.relative_to(ROOT)}: recordings are stale: run "
+                      "uv run python scripts/make_synthetic_recordings.py")  # fmt: skip
+                status = 1
+            else:
+                print(f"{folder.relative_to(ROOT)}: {len(current)} recordings are current")
+        return status
+    for folder, make in SETS:
+        done = make(folder)
+        print(f"wrote {len(list(folder.glob('*.json')))} recordings for {len(done)} cases "
+              f"in {folder.relative_to(ROOT)}")  # fmt: skip
     return 0
 
 

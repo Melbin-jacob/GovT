@@ -121,7 +121,7 @@ def test_reusing_an_id_for_a_different_clause_label_warns(
 ) -> None:
     _post(client, golden_en)
     nxt = copy.deepcopy(golden_en)
-    set_label(nxt, "DADM-6.3.7", "6.3.8")
+    set_label(nxt, "DADM-6.3.7", "6.3.9")
     resp = _post(client, new_version(nxt, "1.0.1"))
     assert resp.status_code == 201
     (warning,) = resp.json()["warnings"]

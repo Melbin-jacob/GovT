@@ -1,0 +1,26 @@
+# Rule-based checks of the AI Strategy golden set (data/golden/gc-ai-strategy.csv), DRAFT GOLDEN SET.
+#
+# STATUS: unverified draft, written by Claude Code (Milestone 10); NOT yet reviewed by the
+# project owner. Annotators confirm or correct each rule alongside the golden set. These
+# are interpretations of the golden-set checks, never policy text. Rules are written only
+# for checks that duplicate a DADM check (data/golden/crosswalk-canada.csv) and reuse its
+# facts, so one recorded fact serves every linked check. Applicability by impact level is
+# not repeated here: it comes from the catalog (govhub_shared.applicability).
+#
+# Logic: see data/rules/example-widgets.rules.toml.
+
+[meta]
+catalog = "gc-ai-strategy"
+status = "unverified-draft"
+synthetic = false
+
+[facts]
+approved_tool_used = { type = "bool", en = "Employees use the system through a tool approved by the department", fr = "Les employés utilisent le système au moyen d'un outil approuvé par le ministère" }
+roles_trained_ratio = { type = "number", en = "Share of roles (develop, use, manage, decide) with training records (0 to 1)", fr = "Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1)" }
+
+[[rule]]
+control = "STRAT-EXP-03"
+en = "Needs both halves of the check: an approved tool, and training (the training fact is shared with DADM-6.3.8). Met when the tool is approved and every role using the system has training records; partially met when the tool is approved and some roles do."
+fr = "Exige les deux volets du contrôle : un outil approuvé et la formation (le fait sur la formation est commun avec DADM-6.3.8). Respecté lorsque l'outil est approuvé et que chaque rôle qui utilise le système a des dossiers de formation; partiellement respecté lorsque l'outil est approuvé et que certains rôles en ont."
+met = { all = [{ fact = "approved_tool_used", is_true = true }, { fact = "roles_trained_ratio", at_least = 1.0 }] }
+partial = { all = [{ fact = "approved_tool_used", is_true = true }, { fact = "roles_trained_ratio", at_least = 0.01 }] }
