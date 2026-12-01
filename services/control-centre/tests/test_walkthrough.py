@@ -46,6 +46,8 @@ def test_the_versions_named_exist_in_the_synthetic_sources() -> None:
 
 
 def test_what_is_not_built_is_said_in_both_languages() -> None:
+    """Every step the hub cannot do yet says so, in both languages (none left since M9)."""
     sections = _sections()
-    assert "**Not built:**" in sections["en"]
-    assert "**Pas encore construit :**" in sections["fr"]
+    assert sections["en"].count("**Not built:**") == sections["fr"].count(
+        "**Pas encore construit :**"
+    )

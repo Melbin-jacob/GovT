@@ -28,7 +28,7 @@ deploy/                      Milestone 8: Helm charts (hub + demo PostgreSQL), d
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 8
+## Status: Milestones 1 to 9
 
 | Done | Item |
 |---|---|
@@ -43,6 +43,7 @@ docs/                        design notes
 | ✅ | **M6** rulebook drafts: a policy change is planned into control changes by plain code, drafted per language by the self-hosted model with safeguards, edited/approved/rejected by people in the bilingual "Rulebook drafts" screen (governance officers approve; two-person rule), published as a new catalog version with provenance and a hash-chained approval log; drafting accuracy harness and release gate |
 | ✅ | **M7** access control: OIDC sign-in (Keycloak tested in CI), internal tokens per service, roles per tenant enforced in every service (access matrix checked against the code), PostgreSQL row-level security on every tenant table, per-tenant decision chains, access logs, tenant data settings, break-glass grants, retention job; first-draft ITSG-33 matrix |
 | ✅ | **M8** Helm charts for Kubernetes/OpenShift (restricted pod security, any UID, migrations as Jobs, housekeeping CronJob, keys as Secrets with rotation, NetworkPolicies with default-deny egress), tested in CI on kind (not yet on a real OpenShift cluster); evaluator demo pack (`make demo-all`, walkthrough EN/FR, status of claims); `make real-run` for a local model |
+| ✅ | **M9** Monitoring (measures with baselines and thresholds per tenant and system, MLflow connector or upload, breaches become findings in the queue, impact report and POA&M); workflow (pre-publish preview, staged rollout and escalation to a governance lead, batch accept, weekly blind re-check, re-check after a fix with closure confirmed by a person); notifications from connector-hub only (signed webhooks, email, Teams; bilingual, logged); a second framework (illustrative, unverified NIST AI RMF subset) linked to DADM checks by an OSCAL crosswalk |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -474,3 +475,22 @@ make real-run        # with a local model server: both accuracy harnesses on syn
 - Every claim of the proposal with its evidence and status (proven, pending real data,
   pending external review, not built): `docs/claims.md`.
 - `make real-run` setup: `docs/model-setup.md`.
+
+## Milestone 9: monitoring, workflow, notifications, a second framework
+
+```bash
+make demo-all                      # includes the monitoring demo (and its notifications)
+make demo-monitoring               # alone, after `make demo-review`
+uv run python scripts/crosswalk.py # regenerate the crosswalk after editing its CSV
+```
+
+- Monitoring (screen 10): `docs/monitoring.md`. Thresholds, mappings to DADM checks and
+  workflow values are PLACEHOLDERS; DADM mappings are proposed, unverified.
+- Notifications (webhooks, email, Teams), sent only by connector-hub to allowed hosts:
+  `docs/notifications.md`.
+- Review workflow: staged rollout plans and escalation (governance lead per group), batch
+  accept, blind re-check, closure after a fix; values in `data/config/workflow.toml`
+  (PLACEHOLDER). Nothing closes automatically.
+- Other frameworks (screen 11): `data/frameworks/` holds an ILLUSTRATIVE, UNVERIFIED NIST AI
+  RMF subset (IDs with paraphrased titles, no NIST wording) and an OSCAL 1.1.3 crosswalk to
+  DADM checks, every mapping proposed and unverified.
