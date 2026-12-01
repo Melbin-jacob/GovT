@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-797 strings: 3 provided by the project owner, 794 unverified.
+804 strings: 3 provided by the project owner, 801 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -87,6 +87,11 @@ strings before any use outside the demo.
 | `assessment.run_hint` | Le moteur d'évaluation propose un verdict à partir des preuves; la constatation reste ouverte pour votre décision. | The assessment engine drafts a verdict from the evidence; the finding stays open for your decision. | Unverified, written by Claude Code |
 | `banner.demo` | Mode démo : utilisateurs fictifs, sans connexion. | Demo mode: fictional users, no sign-in. | Unverified, written by Claude Code |
 | `banner.detail` | Réservé aux démonstrations pour les évaluateurs, sur des données synthétiques. Il refuse de démarrer sur une adresse publique ou avec un locataire réel. Ne l'exposez pas. | For evaluator walkthroughs on synthetic data only. It refuses to start on a public address or with any real tenant. Do not expose it. | Unverified, written by Claude Code |
+| `batch.accept` | Accepter les constatations sélectionnées | Accept the selected findings | Unverified, written by Claude Code |
+| `batch.note` | Note pour le registre (facultatif) | Note for the log (optional) | Unverified, written by Claude Code |
+| `batch.pick` | Sélectionner {system} {control} pour l'acceptation par lot | Select {system} {control} for batch accept | Unverified, written by Claude Code |
+| `batch.rule` | Seules les constatations respectées avec une confiance d'au moins {confidence} aux niveaux d'incidence {levels} peuvent être acceptées ensemble. Chacune est vérifiée séparément et a son propre enregistrement au registre. | Only met findings with confidence of at least {confidence} at impact levels {levels} can be accepted together. Each is checked on its own and gets its own log record. | Unverified, written by Claude Code |
+| `batch.select` | Lot | Batch | Unverified, written by Claude Code |
 | `breakglass.actions` | Actions | Actions | Unverified, written by Claude Code |
 | `breakglass.approve` | Approuver | Approve | Unverified, written by Claude Code |
 | `breakglass.banner` | Accès d'urgence : vous consultez les données de {tenant} (lecture seule) jusqu'à {until} UTC. Chaque lecture est consignée. | Break-glass access: you are reading the data of {tenant} (read only) until {until} UTC. Every read is recorded. | Unverified, written by Claude Code |
@@ -625,6 +630,8 @@ strings before any use outside the demo.
 | `rollout.confirm` | Confirmer ce plan | Confirm this plan | Unverified, written by Claude Code |
 | `rollout.confirm_hint` | Seul le responsable de la gouvernance du groupe peut confirmer; les échéances ne changent qu'à ce moment. | Only the group's governance lead can confirm; due dates change only then. | Unverified, written by Claude Code |
 | `rollout.heading` | Déploiement échelonné proposé | Staged rollout proposed | Unverified, written by Claude Code |
+| `rollout.notice.batch-accepted` | {accepted} constatation(s) acceptée(s), chacune avec son propre enregistrement; {skipped} écartée(s) (non admissible ou conflit d'intérêts). | {accepted} finding(s) accepted, each with its own log record; {skipped} skipped (not eligible, or a conflict of interest). | Unverified, written by Claude Code |
+| `rollout.notice.batch-failed` | Rien n'a été accepté : sélectionnez au moins une constatation admissible. | Nothing was accepted: select at least one eligible finding. | Unverified, written by Claude Code |
 | `rollout.notice.plan-confirmed` | Le plan est confirmé : échéances des vagues suivantes reportées, notes ajoutées aux tâches ServiceNow, registre des décisions mis à jour. | The plan is confirmed: later waves' due dates moved, ServiceNow tasks noted, the decision log updated. | Unverified, written by Claude Code |
 | `rollout.notice.plan-refused` | Le plan n'a pas été confirmé : seul le responsable de la gouvernance du groupe peut confirmer un plan proposé. | The plan was not confirmed: only the group's governance lead can confirm a proposed plan. | Unverified, written by Claude Code |
 | `rollout.summary` | {tenant} : {findings} constatation(s) ouverte(s) demandent {hours} heures d'examen, plus que la capacité hebdomadaire de {capacity} heures. Proposition : {waves} vague(s), incidence la plus élevée d'abord. | {tenant}: {findings} open finding(s) need {hours} reviewer hours, more than the weekly capacity of {capacity} hours. Proposed: {waves} wave(s), highest impact first. | Unverified, written by Claude Code |

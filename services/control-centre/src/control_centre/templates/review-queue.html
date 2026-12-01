@@ -5,7 +5,7 @@
 {% endblock %}
 {% block content %}
 <p class="lead">{{ t('review.intro') }}</p>
-{% if notice %}<div class="alert {{ 'alert-error' if notice.endswith('refused') else 'alert-ok' }}" role="status" id="notice" data-notice="{{ notice }}"><p>{{ t('rollout.notice.' ~ notice) }}</p></div>{% endif %}
+{% if notice %}<div class="alert {{ 'alert-error' if notice.endswith('refused') or notice.endswith('failed') else 'alert-ok' }}" role="status" id="notice" data-notice="{{ notice }}"><p>{{ t('rollout.notice.' ~ notice, accepted=accepted, skipped=skipped) if notice.startswith('batch') else t('rollout.notice.' ~ notice) }}</p></div>{% endif %}
 {% if plans %}
 <section id="rollout" aria-labelledby="rollout-heading">
   <h2 id="rollout-heading">{{ t('rollout.heading') }}</h2>
@@ -20,9 +20,11 @@
 {% endif %}
 <p>{{ t('review.total', n=queue.total) }}</p>
 {% if queue.findings %}
+{% if eligible %}<form method="post" action="/{{ lang }}/review/batch-accept" id="batch">{% endif %}
 <table data-table="queue">
   <caption>{{ t('review.caption') }}</caption>
   <thead><tr>
+    {% if eligible %}<th scope="col">{{ t('batch.select') }}</th>{% endif %}
     <th scope="col">{{ t('impact.rank') }}</th>
     <th scope="col">{{ t('impact.system') }}</th>
     <th scope="col">{{ t('impact.control') }}</th>
@@ -36,6 +38,7 @@
   <tbody>
   {% for f in queue.findings %}
     <tr{% if f.obligation_change %} class="highlight"{% endif %}>
+      {% if eligible %}<td>{% if f.id in eligible %}<input type="checkbox" name="finding_id" value="{{ f.id }}" id="pick-{{ f.id }}" aria-label="{{ t('batch.pick', system=f.system_id, control=f.control_id) }}">{% endif %}</td>{% endif %}
       <td class="num">{{ f.rank }}</td>
       <th scope="row"><a href="/{{ lang }}/review/{{ f.id }}">{{ f.system_name }}<span class="visually-hidden">, {{ f.control_id }}</span></a><br><span class="muted">{{ f.system_id }}</span></th>
       <td>{{ f.control_id }}{% if f.obligation_change %}<br>{{ m.badge('obligation-change', t) }}{% endif %}</td>
@@ -49,6 +52,15 @@
   {% endfor %}
   </tbody>
 </table>
+{% if eligible %}
+<div class="field">
+  <p class="hint">{{ t('batch.rule', confidence=batch_rule.min_confidence, levels=batch_rule.impact_levels|join(', ')) }} {{ m.placeholder(t) }}</p>
+  <label for="batch-note">{{ t('batch.note') }}</label>
+  <input id="batch-note" name="annotation" type="text" maxlength="2000">
+</div>
+<button type="submit">{{ t('batch.accept') }}</button>
+</form>
+{% endif %}
 <details>
   <summary>{{ t('review.ranking') }}</summary>
   <p>{{ t('review.ranking_text') }}</p>

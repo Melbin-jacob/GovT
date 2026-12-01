@@ -33,21 +33,50 @@ NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict"
 
 @router.get("/{lang}/review", response_class=HTMLResponse)
 def review_queue(
-    request: Request, lang: LangDep, backends: BackendsDep, notice: str | None = None
-) -> HTMLResponse:
+    request: Request, lang: LangDep, backends: BackendsDep, notice: str | None = None,
+    accepted: int = 0, skipped: int = 0,
+) -> HTMLResponse:  # fmt: skip
     queue = backends.desk.get("/queue", limit=1000)
     try:  # staged rollout plans waiting for a governance lead (reviewers' tenants)
         plans = [p for p in backends.desk.get("/rollout/plans")["plans"]
                  if p["status"] == "proposed"]  # fmt: skip
     except BackendError:
         plans = []
+    try:  # met, high-confidence, low-impact findings a reviewer may accept together
+        eligible = backends.desk.get("/batch-accept/eligible")
+    except BackendError:
+        eligible = {"findings": [], "rule": None}
     return render(
         request, lang, "review-queue.html", title_key="review.title", screen="review",
         queue=queue, plans=plans, notice=notice if notice in QUEUE_NOTICES else None,
+        eligible=set(eligible["findings"]), batch_rule=eligible.get("rule"),
+        accepted=accepted, skipped=skipped,
     )  # fmt: skip
 
 
-QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused")
+QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused", "batch-accepted", "batch-failed")
+
+
+@router.post("/{lang}/review/batch-accept")
+def batch_accept(
+    lang: LangDep,
+    backends: BackendsDep,
+    finding_id: Annotated[list[str] | None, Form()] = None,
+    annotation: Annotated[str, Form()] = "",
+) -> RedirectResponse:
+    """Accept the ticked findings in one action (review-desk checks each one: eligibility,
+    the reviewer's role, conflict of interest; one log record per finding)."""
+    if not finding_id:
+        return RedirectResponse(f"/{lang}/review?notice=batch-failed#batch", status_code=303)
+    try:
+        body = {"finding_ids": finding_id, "annotation": annotation[:2000]}
+        out = backends.desk.post("/batch-accept", body)
+    except BackendError:
+        return RedirectResponse(f"/{lang}/review?notice=batch-failed#batch", status_code=303)
+    return RedirectResponse(
+        f"/{lang}/review?notice=batch-accepted&accepted={len(out['accepted'])}"
+        f"&skipped={len(out['skipped'])}#batch", status_code=303,
+    )  # fmt: skip
 
 
 @router.post("/{lang}/review/rollout/{plan_id}/confirm")

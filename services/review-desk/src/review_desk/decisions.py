@@ -110,6 +110,7 @@ def decide(
     *,
     sink: TaskSink | None = None,
     now: datetime | None = None,
+    batch_id: str | None = None,
 ) -> TenantDecisionRecord:
     """Apply the decision, perform its side effects (POA&M item, ServiceNow tasks through
     connector-hub) and append one log record with their outcomes, in the caller's
@@ -140,8 +141,13 @@ def decide(
         "reviewer": reviewer.as_record(),
         "timestamp": now.isoformat(),
         "annotation": request.annotation,
-        "review-seconds": _review_seconds(session, finding, reviewer, request.session_id, now),
-    }
+        # A batch decision is not timed per finding: it never feeds the measured rate.
+        "review-seconds": (
+            None if batch_id else
+            _review_seconds(session, finding, reviewer, request.session_id, now)
+        ),
+        **({"batch-id": batch_id} if batch_id else {}),
+    }  # fmt: skip
     if request.remediation is not None:
         record["remediation"] = request.remediation.model_dump(mode="json")
     record["side-effects"] = _side_effects(

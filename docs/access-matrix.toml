@@ -357,6 +357,24 @@ note = "probe"
 [[route]]
 service = "review-desk"
 method = "GET"
+path = "/batch-accept/eligible"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/batch-accept"
+gate = "require"
+roles = ["reviewer"]
+scope = "tenant"
+note = "each finding checked on its own (eligibility, role in its tenant, conflict of interest); one log record each"
+
+[[route]]
+service = "review-desk"
+method = "GET"
 path = "/governance-leads"
 gate = "require"
 roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
@@ -1199,6 +1217,15 @@ gate = "session"
 roles = ["tenant-admin"]
 scope = "tenant"
 note = "review-desk checks the role and logs the lead"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/batch-accept"
+gate = "session"
+roles = ["reviewer"]
+scope = "tenant"
+note = "review-desk checks each finding"
 
 [[route]]
 service = "control-centre"

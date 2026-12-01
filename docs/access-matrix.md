@@ -62,6 +62,8 @@ the services behind them check the user's token again), `public`.
 |---|---|---|---|---|---|---|
 | GET | `/health` | public | - | - | public | probe |
 | GET | `/ready` | public | - | - | public | probe |
+| GET | `/batch-accept/eligible` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
+| POST | `/batch-accept` | require | RV | - | tenant | each finding checked on its own (eligibility, role in its tenant, conflict of interest); one log record each |
 | GET | `/governance-leads` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
 | PUT | `/governance-leads/{tenant}` | code | TA | - | tenant | names the tenant's governance lead; logged in the tenant's decision chain |
 | GET | `/rollout/plans` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
@@ -175,6 +177,7 @@ the services behind them check the user's token again), `public`.
 | POST | `/{lang}/monitoring/{system}/upload` | session | SO | - | tenant | CSV results, forwarded to the engine (which checks the role) |
 | POST | `/{lang}/monitoring/mlflow-sync` | session | GO | - | platform | connector-hub checks the role |
 | POST | `/{lang}/settings/{tenant}/lead` | session | TA | - | tenant | review-desk checks the role and logs the lead |
+| POST | `/{lang}/review/batch-accept` | session | RV | - | tenant | review-desk checks each finding |
 | POST | `/{lang}/review/rollout/{plan_id}/confirm` | session | RV, TA | - | tenant | review-desk accepts only the tenant's governance lead |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
 | POST | `/{lang}/review/{finding_id}/evidence/{document_id}/delete` | session | TA | - | tenant | the engine checks the tenant-admin role again; recorded in the access log |

@@ -62,3 +62,22 @@ def test_the_lead_is_named_by_the_tenant_admin(
     assert "saved=office-fictional-permits" in resp.headers["location"]
     sent: dict[str, Any] = json.loads(hub.desk.requests[-1].content)
     assert sent == {"person": "demo-reviewer-02"}
+
+
+def test_eligible_findings_get_a_checkbox_and_one_button(ui: TestClient, hub: FakeHub) -> None:
+    stub_review(hub)
+    queue = hub.desk.routes[("GET", "/queue")]
+    first = queue["findings"][0]["id"]
+    hub.desk.on("GET", "/batch-accept/eligible", {
+        "findings": [first], "rule": {"min_confidence": 0.9, "impact_levels": ["I", "II"],
+                                      "status": "PLACEHOLDER"}})  # fmt: skip
+    html = ui.get("/fr/review").text
+    assert f'name="finding_id" value="{first}"' in html and html.count('name="finding_id"') == 1
+    hub.desk.on("POST", "/batch-accept", {"batch_id": "b1", "accepted": [first], "skipped": []})
+    resp = ui.post("/en/review/batch-accept", data={"finding_id": [first], "annotation": "ok"},
+                   follow_redirects=False)  # fmt: skip
+    assert "notice=batch-accepted&accepted=1&skipped=0" in resp.headers["location"]
+    sent = json.loads(hub.desk.requests[-1].content)
+    assert sent == {"finding_ids": [first], "annotation": "ok"}
+    nothing = ui.post("/en/review/batch-accept", data={}, follow_redirects=False)
+    assert "notice=batch-failed" in nothing.headers["location"]

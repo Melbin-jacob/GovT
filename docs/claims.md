@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 41 |
+| Proven | 42 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 7 |
+| Not built | 6 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -90,7 +90,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | TR-5 | A bilingual terminology list built from the official French texts | Not built | `data/golden` | No terminology list; French catalog fields come only from the golden set's French columns. |
 | TR-6 | French accuracy reported separately; French findings below the threshold go to human review | Proven | `services/assessment-engine/tests`<br>`data/accuracy/synthetic-demo` | Every finding goes to human review anyway. |
 | TR-7 | Queue ranked by impact, severity and uncertainty; reviewer-hours forecast; nothing closes without a human | Proven | `services/review-desk/tests/test_queue.py`<br>`services/review-desk/tests/test_forecast.py` |  |
-| TR-8 | Batch-approve high-confidence, low-impact Met findings, one audit record per item | Not built | `services/review-desk/src/review_desk/app.py` | Decisions are one at a time. |
+| TR-8 | Batch-approve high-confidence, low-impact Met findings, one audit record per item | Proven | `services/review-desk/tests/test_batch_accept.py`<br>`services/control-centre/tests/test_workflow_screens.py` | Met, confidence at least 0.90 and impact level I or II (PLACEHOLDER values); conflict of interest checked per finding; one log record per finding with the batch ID; batch decisions never feed the measured review rate. |
 | TR-9 | Model metrics and output samples (MLflow and an upload endpoint) checked against team-set thresholds | Pending real data | `services/connector-hub/tests/test_mlflow.py`<br>`services/assessment-engine/tests/test_monitoring.py` | Upload (JSON or CSV) and MLflow both record results judged against group thresholds; MLflow tested against a mock only. |
 | TR-10 | Tenant ID on every record with row-level security; separate profiles, queues and reports; master rulebook read-only | Proven | `services/rulebook/tests/test_tenant_isolation.py`<br>`services/review-desk/tests/test_tenant_isolation.py`<br>`services/assessment-engine/tests/test_tenant_isolation.py` |  |
 | TR-11 | The golden set runs on two or three model sizes; speed, accuracy and hardware published for each | Pending real data | `docs/model-setup.md`<br>`Makefile` | make real-run produces the report for one model at a time. |
@@ -108,7 +108,6 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 - **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
 - **TR-2** A weekly blind human re-check of a sample of approved findings. No sampling or blind re-check workflow in the review desk.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
-- **TR-8** Batch-approve high-confidence, low-impact Met findings, one audit record per item. Decisions are one at a time.
 - **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
 
 ## Cut (to be removed from the proposal)

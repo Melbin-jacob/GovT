@@ -414,9 +414,9 @@ evidence = ["services/review-desk/tests/test_queue.py", "services/review-desk/te
 [[claim]]
 id = "TR-8"
 claim = "Batch-approve high-confidence, low-impact Met findings, one audit record per item"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/app.py"]
-note = "Decisions are one at a time."
+status = "proven"
+evidence = ["services/review-desk/tests/test_batch_accept.py", "services/control-centre/tests/test_workflow_screens.py"]
+note = "Met, confidence at least 0.90 and impact level I or II (PLACEHOLDER values); conflict of interest checked per finding; one log record per finding with the batch ID; batch decisions never feed the measured review rate."
 
 [[claim]]
 id = "TR-9"

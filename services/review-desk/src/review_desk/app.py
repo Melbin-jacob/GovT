@@ -8,11 +8,13 @@ The few platform-wide reads widen that scope explicitly below (``tenancy.widened
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -54,6 +56,7 @@ from review_desk.tasks import (
     NullTaskSink,
     TaskSink,
 )
+from review_desk.workflow import WorkflowConfig
 
 RANKING = "impact level, verdict severity, uncertainty (lowest confidence first), due date"
 app = FastAPI(title="Canadian AI Governance Hub - Review desk", version="0.1.0")
@@ -505,3 +508,82 @@ def forecast_queue(session: ReadSession, user: ForecastReader) -> dict[str, Any]
     tenants = None if user.has(GOVERNANCE_OFFICER) else visible_tenants(user)
     with tenancy.widened(session, tenants):  # a governance officer: totals, no findings
         return forecast.from_queue(session, _rate_config(), tenants)
+
+
+# --- batch accept (TR-8) ---------------------------------------------------------------
+
+
+def batch_eligible(finding: Finding, config: WorkflowConfig) -> str | None:
+    """None when a reviewer may accept the finding in a batch; else why not."""
+    if finding.state != "open":
+        return "not-open"
+    if finding.placeholder or finding.verdict != "met":
+        return "not-met"
+    if finding.confidence is None or finding.confidence < config.batch_min_confidence:
+        return "low-confidence"
+    if finding.impact_level not in config.batch_levels:
+        return "impact-level"
+    return None
+
+
+@app.get("/batch-accept/eligible", tags=["decisions"])
+def get_batch_eligible(
+    session: ReadSession, user: TenantReader, config: workflow_api.Config
+) -> dict[str, Any]:
+    """Open findings a reviewer may accept together: met, high confidence, low impact."""
+    rows = queue.ranked_queue(session, states=("open",), tenants=visible_tenants(user))
+    return {
+        "rule": {"verdict": "met", "min_confidence": config.batch_min_confidence,
+                 "impact_levels": list(config.batch_levels), "status": config.status},
+        "findings": [f.id for f in rows if batch_eligible(f, config) is None],
+    }  # fmt: skip
+
+
+class BatchAccept(BaseModel):
+    finding_ids: list[str] = Field(min_length=1, max_length=200)
+    annotation: str = Field(default="", max_length=2000)
+
+
+@app.post("/batch-accept", tags=["decisions"])
+def post_batch_accept(
+    body: BatchAccept,
+    session: Tx,
+    who: ReviewerAnywhere,
+    sink: Sink,
+    source: Provenance,
+    config: workflow_api.Config,
+) -> dict[str, Any]:
+    """Accept many met, high-confidence, low-impact findings in one action. Each finding
+    is checked on its own (eligibility, the reviewer's role in its tenant, conflict of
+    interest) and gets its own hash-chained log record carrying the batch ID; the others
+    are listed as skipped, with why."""
+    batch_id = str(uuid.uuid4())
+    accepted, skipped, heads = [], [], {}
+    for fid in dict.fromkeys(body.finding_ids):
+        finding = session.get(Finding, fid)
+        if finding is None or (who.kind == "user" and finding.tenant not in who.tenants):
+            skipped.append({"id": fid, "reason": "not-found"})
+            continue
+        reason = batch_eligible(finding, config)
+        try:
+            reviewer = reviewer_in(who, finding.tenant)
+            if reason is None:
+                check_conflict(source, finding, reviewer.id)
+        except HTTPException as exc:
+            detail: dict[str, Any] = exc.detail if isinstance(exc.detail, dict) else {}
+            reason = str(detail.get("code") or ("role" if exc.status_code == 403 else "refused"))
+        if reason is not None:
+            skipped.append({"id": fid, "reason": reason})
+            continue
+        note = f"Batch accept {batch_id}" + (f": {body.annotation}" if body.annotation else "")
+        row = decide(session, finding, DecisionRequest(action="accept", annotation=note),
+                     reviewer, sink=sink, batch_id=batch_id)  # fmt: skip
+        heads[row.tenant] = (row, finding.task_id)
+        accepted.append(fid)
+    session.commit()  # checkpoints describe committed logs
+    settings = get_settings()
+    for row, task_id in heads.values():
+        checkpoints.write(tenant=row.tenant, seq=row.seq, head_hash=row.record_hash,
+                          every=settings.checkpoint_every, file_path=settings.checkpoint_file,
+                          sink=sink, task_correlation_id=task_id)  # fmt: skip
+    return {"batch_id": batch_id, "accepted": accepted, "skipped": skipped}
