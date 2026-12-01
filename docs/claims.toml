@@ -374,9 +374,9 @@ note = "Release gates run in CI on recordings; the golden set is a draft until a
 [[claim]]
 id = "TR-2"
 claim = "A weekly blind human re-check of a sample of approved findings"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk"]
-note = "No sampling or blind re-check workflow in the review desk."
+status = "proven"
+evidence = ["services/review-desk/tests/test_recheck.py", "services/assessment-engine/tests/test_recheck_scores.py", "services/review-desk/src/review_desk/recheck.py"]
+note = "A reproducible sample (5%, at least 1: PLACEHOLDER) of each group's accepted findings per week goes to a second reviewer who does not see the first decision; agreement is a separate human-vs-human score; disagreements are flagged, never auto-corrected."
 
 [[claim]]
 id = "TR-3"

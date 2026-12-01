@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -14,11 +14,11 @@ from sqlalchemy.orm import Session
 from govhub_shared import tenancy
 from govhub_shared.auth import GOVERNANCE_OFFICER, REVIEWER, TENANT_ADMIN, Principal
 from govhub_shared.auth.web import require, require_in_tenant
-from review_desk import forecast, workflow
+from review_desk import forecast, provenance, recheck, workflow
 from review_desk.config import get_settings
 from review_desk.deps import ReadSession, TenantReader, Tx
 from review_desk.identity import PrincipalDep, visible_tenants
-from review_desk.models import GovernanceLead, RolloutPlan
+from review_desk.models import Finding, GovernanceLead, RecheckItem, RolloutPlan
 from review_desk.tasks import (
     HttpNotifier,
     HttpTaskSink,
@@ -145,3 +145,96 @@ def run_escalations(
         params = {"count": entry["count"], "oldest": entry["oldest"]}
         notifier.event(tenant, "finding.past-due", params, "/en/review")
     return {"as_of": as_of.isoformat(), "escalated": by_tenant}
+
+
+# --- weekly blind re-check (TR-2) ------------------------------------------------------
+
+
+def get_recheck_provenance() -> provenance.ProvenanceSource:
+    url = get_settings().assessment_engine_url
+    return provenance.HttpProvenance(url) if url else provenance.NoProvenance()
+
+
+ProvenanceDep = Annotated[provenance.ProvenanceSource, Depends(get_recheck_provenance)]
+
+
+@router.post("/rechecks/sample")
+def sample_rechecks(
+    session: Tx, who: JobCaller, config: Config, notifier: NotifierDep,
+    week_start: Annotated[date, Body(embed=True)],
+) -> dict[str, Any]:  # fmt: skip
+    """The weekly job: sample each tenant's accepted findings of that week for a blind
+    second review (reproducible), log each, and tell each tenant."""
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        sampled = recheck.sample(session, config, week_start)
+        session.commit()
+    week = recheck.iso_week(week_start)
+    for tenant, items in sampled.items():
+        notifier.event(
+            tenant, "recheck.assigned", {"count": len(items), "week": week}, "/en/review"
+        )
+    return {"week": week, "sampled": {t: len(i) for t, i in sampled.items()}}
+
+
+@router.get("/rechecks")
+def list_rechecks(session: ReadSession, who: TenantReader) -> dict[str, Any]:
+    """Open re-checks of the caller's tenants, without the first decision; never the
+    caller's own decisions."""
+    rows = session.scalars(select(RecheckItem).where(RecheckItem.status == "open")
+                           .order_by(RecheckItem.created_at))  # fmt: skip
+    out = []
+    for item in rows:
+        finding = session.get(Finding, item.finding_id)
+        if finding is not None and item.first_reviewer != who.id:
+            out.append(recheck.blind_view(item, finding))
+    return {"rechecks": out}
+
+
+class RecheckBody(BaseModel):
+    verdict: Literal["met", "partially-met", "not-met", "not-applicable", "unable-to-determine"]
+    annotation: str = Field(default="", max_length=2000)
+
+
+@router.post("/rechecks/{item_id}")
+def decide_recheck(
+    item_id: str, body: RecheckBody, session: Tx, who: PrincipalDep, source: ProvenanceDep,
+    notifier: NotifierDep,
+) -> dict[str, Any]:  # fmt: skip
+    """The second reviewer's verdict (a reviewer of the tenant, not the first decider, no
+    conflict of interest). Returns whether it agrees, now that it is recorded."""
+    item = session.get(RecheckItem, item_id)
+    if item is None:
+        raise HTTPException(404, "re-check not found")
+    _member(who, item.tenant, REVIEWER)
+    finding = session.get(Finding, item.finding_id)
+    try:
+        record = source.of(finding.system_id) if finding is not None else {}
+    except provenance.ProvenanceUnavailableError as exc:
+        raise HTTPException(503, {"code": "provenance-unavailable", "message": str(exc)}) from exc
+    if provenance.conflicts(record, who.id):
+        message = f"{who.id} supplied this system's evidence or facts"
+        raise HTTPException(409, {"code": "conflict-of-interest", "message": message})
+    try:
+        done = recheck.decide(session, item, who.id, body.verdict, body.annotation)
+    except recheck.RecheckError as exc:
+        raise HTTPException(exc.status, {"code": exc.code, "message": str(exc)}) from exc
+    session.commit()
+    if not done.agrees:
+        notifier.event(done.tenant, "recheck.disagreement", {"week": done.week}, "/en/review")
+    return {"id": done.id, "agrees": done.agrees, "first_verdict": done.first_verdict,
+            "second_verdict": done.second_verdict}  # fmt: skip
+
+
+@router.get("/rechecks/pairs")
+def recheck_pairs(
+    session: ReadSession, who: TenantReader, tenant: Annotated[str | None, Query()] = None
+) -> dict[str, Any]:
+    """Done re-checks as human-vs-human pairs (IDs and verdicts only) for the accuracy
+    harness: ``assessment-engine accuracy recheck``."""
+    query = select(RecheckItem).where(RecheckItem.status == "done")
+    if tenant:
+        query = query.where(RecheckItem.tenant == tenant)
+    items = list(session.scalars(query.order_by(RecheckItem.done_at)))
+    findings = {f.id: f for f in session.scalars(
+        select(Finding).where(Finding.id.in_([i.finding_id for i in items])))}  # fmt: skip
+    return {"label_source": "human-recheck", "pairs": recheck.pairs(items, findings)}

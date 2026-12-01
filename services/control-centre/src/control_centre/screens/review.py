@@ -42,6 +42,10 @@ def review_queue(
                  if p["status"] == "proposed"]  # fmt: skip
     except BackendError:
         plans = []
+    try:  # blind re-checks waiting for a second reviewer (never the caller's own decisions)
+        rechecks = backends.desk.get("/rechecks")["rechecks"]
+    except BackendError:
+        rechecks = []
     try:  # met, high-confidence, low-impact findings a reviewer may accept together
         eligible = backends.desk.get("/batch-accept/eligible")
     except BackendError:
@@ -50,11 +54,27 @@ def review_queue(
         request, lang, "review-queue.html", title_key="review.title", screen="review",
         queue=queue, plans=plans, notice=notice if notice in QUEUE_NOTICES else None,
         eligible=set(eligible["findings"]), batch_rule=eligible.get("rule"),
-        accepted=accepted, skipped=skipped,
+        accepted=accepted, skipped=skipped, rechecks=rechecks, verdicts=VERDICTS,
     )  # fmt: skip
 
 
-QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused", "batch-accepted", "batch-failed")
+QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused", "batch-accepted", "batch-failed",
+                         "recheck-agrees", "recheck-differs", "recheck-refused")  # fmt: skip
+
+
+@router.post("/{lang}/review/recheck/{item_id}")
+def decide_recheck(
+    lang: LangDep, backends: BackendsDep, item_id: str,
+    verdict: Annotated[str, Form()] = "", annotation: Annotated[str, Form()] = "",
+) -> RedirectResponse:  # fmt: skip
+    """The second, blind verdict (review-desk refuses the first decider and conflicts)."""
+    try:
+        out = backends.desk.post(f"/rechecks/{item_id}",
+                                 {"verdict": verdict, "annotation": annotation[:2000]})  # fmt: skip
+        notice = "recheck-agrees" if out["agrees"] else "recheck-differs"
+    except BackendError:
+        notice = "recheck-refused"
+    return RedirectResponse(f"/{lang}/review?notice={notice}#recheck", status_code=303)
 
 
 @router.post("/{lang}/review/batch-accept")

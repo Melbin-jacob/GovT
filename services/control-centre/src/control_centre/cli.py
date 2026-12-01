@@ -48,7 +48,7 @@ def _monitoring_sweep(as_of: str | None = None, mlflow: bool = True) -> dict[str
     """Breaches become findings (monitoring_sweep.py), as control-centre's service. A
     failure is reported in the job's output, never stops the other housekeeping.
     ``as_of``: the date checks are judged on (default today; the demo uses a fixed date)."""
-    from datetime import UTC, date, datetime
+    from datetime import UTC, date, datetime, timedelta
 
     import httpx
 
@@ -82,6 +82,11 @@ def _monitoring_sweep(as_of: str | None = None, mlflow: bool = True) -> dict[str
         out["escalations"] = hub.desk.post("/escalations/run", {"as_of": day.isoformat()})
     except (BackendError, httpx.HTTPError) as exc:
         out["escalations"] = {"failed": exc.__class__.__name__}
+    try:  # last week's blind re-check sample (once per tenant and week)
+        last_monday = day - timedelta(days=day.weekday() + 7)
+        out["rechecks"] = hub.desk.post("/rechecks/sample", {"week_start": last_monday.isoformat()})
+    except (BackendError, httpx.HTTPError) as exc:
+        out["rechecks"] = {"failed": exc.__class__.__name__}
     try:  # notifications that could not be sent at once are retried here
         out["notifications"] = hub.connector.post("/notifications/deliver", {})
     except (BackendError, httpx.HTTPError) as exc:

@@ -19,3 +19,5 @@
 "recheck.assigned.body" = "{count} accepted finding(s) from week {week} were sampled for a second, blind review."
 "test.title" = "Test notification"
 "test.body" = "This subscription works."
+"recheck.disagreement.title" = "Blind re-check disagrees"
+"recheck.disagreement.body" = "A second reviewer's blind verdict differs from the first decision (week {week}). For the governance lead: the first decision stands until a person reviews it."

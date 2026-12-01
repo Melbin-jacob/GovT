@@ -374,6 +374,45 @@ note = "each finding checked on its own (eligibility, role in its tenant, confli
 
 [[route]]
 service = "review-desk"
+method = "POST"
+path = "/rechecks/sample"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "the weekly blind re-check sample of every tenant (once per tenant and week); logged"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rechecks"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+note = "open re-checks without the first decision; never the caller's own decisions"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/rechecks/{item_id}"
+gate = "code"
+roles = ["reviewer"]
+scope = "tenant"
+note = "not the first decider; conflict of interest checked; logged; a disagreement is flagged"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rechecks/pairs"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+note = "human-vs-human pairs (IDs and verdicts) for the accuracy harness"
+
+[[route]]
+service = "review-desk"
 method = "GET"
 path = "/governance-leads"
 gate = "require"
@@ -1221,6 +1260,15 @@ note = "review-desk checks the role and logs the lead"
 [[route]]
 service = "control-centre"
 method = "POST"
+path = "/{lang}/review/recheck/{item_id}"
+gate = "session"
+roles = ["reviewer"]
+scope = "tenant"
+note = "review-desk checks the reviewer"
+
+[[route]]
+service = "control-centre"
+method = "POST"
 path = "/{lang}/review/batch-accept"
 gate = "session"
 roles = ["reviewer"]
@@ -1403,3 +1451,10 @@ functions = ["review_desk/workflow_api.py:run_escalations"]
 reads = "open findings of every tenant (due dates and states)"
 returns = "per tenant: how many were escalated, the oldest due date, the lead"
 why = "The housekeeping job escalates every tenant's past-due findings; each escalation is logged in that tenant's chain."
+
+[[exception]]
+service = "review-desk"
+functions = ["review_desk/workflow_api.py:sample_rechecks"]
+reads = "the week's accept decisions of every tenant"
+returns = "how many findings each tenant had sampled"
+why = "The weekly job samples every tenant; each sampled finding is a record in that tenant's chain."

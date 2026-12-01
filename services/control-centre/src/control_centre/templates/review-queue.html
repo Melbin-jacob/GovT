@@ -61,6 +61,24 @@
 <button type="submit">{{ t('batch.accept') }}</button>
 </form>
 {% endif %}
+{% if rechecks %}
+<section id="recheck" aria-labelledby="recheck-heading">
+  <h2 id="recheck-heading">{{ t('recheck.heading') }}</h2>
+  <p class="muted">{{ t('recheck.intro') }}</p>
+  {% for r in rechecks %}
+  <form method="post" action="/{{ lang }}/review/recheck/{{ r.id }}" class="card" data-recheck="{{ r.id }}">
+    <p><strong>{{ r.system_name }}</strong> ({{ r.system_id }}) · <code>{{ r.control_id }}</code> · {{ t('recheck.week', week=r.week) }}</p>
+    {% if r.evidence_requested %}<p class="muted">{{ t('recheck.evidence', what=r.evidence_requested) }}</p>{% endif %}
+    <div class="field">
+      <label for="recheck-verdict-{{ r.id }}">{{ t('recheck.verdict') }}</label>
+      <select id="recheck-verdict-{{ r.id }}" name="verdict" required>{% for v in verdicts %}<option value="{{ v }}">{{ t('verdict.' ~ v) }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label for="recheck-note-{{ r.id }}">{{ t('batch.note') }}</label><input id="recheck-note-{{ r.id }}" name="annotation" type="text" maxlength="2000"></div>
+    <button type="submit">{{ t('recheck.record') }}</button>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
 <details>
   <summary>{{ t('review.ranking') }}</summary>
   <p>{{ t('review.ranking_text') }}</p>

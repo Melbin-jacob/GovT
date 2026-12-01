@@ -53,6 +53,7 @@ EVENTS: Final = (
     "finding.past-due",
     "closure.proposed",
     "recheck.assigned",
+    "recheck.disagreement",
     "test",
 )
 CHANNELS: Final = ("webhook", "email", "teams")

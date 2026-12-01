@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -18,7 +19,7 @@ from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session, sessionmaker
 
 from govhub_shared import tenancy
-from govhub_shared.auth.testing import headers, user
+from govhub_shared.auth.testing import headers, service, user
 from govhub_shared.rls_testing import (
     app_role_engine,
     owner_tenants,
@@ -93,6 +94,12 @@ def populated(
         body = {**REMEDIATE, "session_id": opened.json()["session_id"]}
         done = desk_rls.post(f"/findings/{finding['id']}/decisions", json=body, headers=who)
         assert done.status_code == 200, done.text
+    # The weekly blind re-check samples each tenant's accepted finding.
+    today = datetime.now(UTC).date()
+    week = (today - timedelta(days=today.weekday())).isoformat()
+    job = headers(service("control-centre-service", all_tenants=True), "review-desk")
+    sampled = desk_rls.post("/rechecks/sample", json={"week_start": week}, headers=job)
+    assert sampled.status_code == 200, sampled.text
     return findings
 
 
@@ -178,20 +185,20 @@ def test_the_api_through_the_app_role_keeps_tenants_apart(
 def test_each_chain_verifies_through_the_app_role(
     populated: list[dict[str, Any]], desk_rls: TestClient, review_engine: Engine
 ) -> None:
-    """Each tenant's records (its rollout proposal, its governance lead, its decision) are
+    """Each tenant's records (rollout proposal, governance lead, decision, re-check) are
     in its own chain, appended without reading any other tenant's records; the closed
     legacy log still verifies whole (counts and hashes)."""
     with review_engine.connect() as conn:
         heads = dict(conn.execute(text("SELECT tenant, max(seq) FROM tenant_decision_log "
                                        "GROUP BY tenant")).all())  # fmt: skip
-    assert heads == dict.fromkeys(DEMO_TENANTS, 3)
+    assert heads == dict.fromkeys(DEMO_TENANTS, 4)
     permits = reviewer_of(PERMITS)
     verified = desk_rls.get("/decision-log/verify", headers=permits,
                             params={"tenant": PERMITS}).json()  # fmt: skip
-    assert verified["ok"] is True and verified["records"] == 3
+    assert verified["ok"] is True and verified["records"] == 4
     head = desk_rls.get("/decision-log/checkpoint", headers=permits,
                         params={"tenant": PERMITS}).json()  # fmt: skip
-    assert head["head_seq"] == 3 and set(head) == {"tenant", "head_seq", "head_hash", "records"}
+    assert head["head_seq"] == 4 and set(head) == {"tenant", "head_seq", "head_hash", "records"}
     legacy = desk_rls.get("/decision-log/legacy", headers=permits).json()
     assert legacy["ok"] is True and legacy["records"] == len(DEMO_TENANTS)
     assert set(legacy) == {"closure", "ok", "checkpoints_checked", "records", "head_seq",

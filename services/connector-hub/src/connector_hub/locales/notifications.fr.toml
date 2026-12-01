@@ -18,3 +18,5 @@
 "recheck.assigned.body" = "{count} constatation(s) acceptée(s) de la semaine {week} ont été tirées pour un second examen, à l'aveugle."
 "test.title" = "Notification d'essai"
 "test.body" = "Cet abonnement fonctionne."
+"recheck.disagreement.title" = "Désaccord au nouvel examen à l'aveugle"
+"recheck.disagreement.body" = "Le verdict à l'aveugle d'un second réviseur diffère de la première décision (semaine {week}). Pour le responsable de la gouvernance : la première décision demeure jusqu'à ce qu'une personne l'examine."

@@ -64,6 +64,10 @@ the services behind them check the user's token again), `public`.
 | GET | `/ready` | public | - | - | public | probe |
 | GET | `/batch-accept/eligible` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
 | POST | `/batch-accept` | require | RV | - | tenant | each finding checked on its own (eligibility, role in its tenant, conflict of interest); one log record each |
+| POST | `/rechecks/sample` | require | GO | control-centre-service | platform | the weekly blind re-check sample of every tenant (once per tenant and week); logged |
+| GET | `/rechecks` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant | open re-checks without the first decision; never the caller's own decisions |
+| POST | `/rechecks/{item_id}` | code | RV | - | tenant | not the first decider; conflict of interest checked; logged; a disagreement is flagged |
+| GET | `/rechecks/pairs` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant | human-vs-human pairs (IDs and verdicts) for the accuracy harness |
 | GET | `/governance-leads` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
 | PUT | `/governance-leads/{tenant}` | code | TA | - | tenant | names the tenant's governance lead; logged in the tenant's decision chain |
 | GET | `/rollout/plans` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
@@ -177,6 +181,7 @@ the services behind them check the user's token again), `public`.
 | POST | `/{lang}/monitoring/{system}/upload` | session | SO | - | tenant | CSV results, forwarded to the engine (which checks the role) |
 | POST | `/{lang}/monitoring/mlflow-sync` | session | GO | - | platform | connector-hub checks the role |
 | POST | `/{lang}/settings/{tenant}/lead` | session | TA | - | tenant | review-desk checks the role and logs the lead |
+| POST | `/{lang}/review/recheck/{item_id}` | session | RV | - | tenant | review-desk checks the reviewer |
 | POST | `/{lang}/review/batch-accept` | session | RV | - | tenant | review-desk checks each finding |
 | POST | `/{lang}/review/rollout/{plan_id}/confirm` | session | RV, TA | - | tenant | review-desk accepts only the tenant's governance lead |
 | POST | `/{lang}/settings/{tenant}` | session | TA | - | tenant | a tenant-admin of that tenant only; recorded in its access log |
@@ -212,3 +217,4 @@ fails if any other function widens the scope.
 | 10 | connector-hub | `connector_hub/notify_api.py:deliver_due` | pending notification deliveries of every tenant | counts only (attempted, sent) | The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows. |
 | 11 | rulebook | `rulebook/approval.py:preview` | the inventory of every tenant (systems, impact levels, profiles) | the would-be impact report: affected systems by impact level and their tasks | A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings. |
 | 12 | review-desk | `review_desk/workflow_api.py:run_escalations` | open findings of every tenant (due dates and states) | per tenant: how many were escalated, the oldest due date, the lead | The housekeeping job escalates every tenant's past-due findings; each escalation is logged in that tenant's chain. |
+| 13 | review-desk | `review_desk/workflow_api.py:sample_rechecks` | the week's accept decisions of every tenant | how many findings each tenant had sampled | The weekly job samples every tenant; each sampled finding is a record in that tenant's chain. |

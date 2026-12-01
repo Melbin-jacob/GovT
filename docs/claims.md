@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 42 |
+| Proven | 43 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 6 |
+| Not built | 5 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -84,7 +84,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | RT-21 | Multiple departments with independent governance | Proven | `services/review-desk/tests/test_tenant_isolation.py`<br>`services/control-centre/tests/test_tenant_data.py` | Three fictional departments; row-level security on every tenant table. |
 | RT-22 | Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks) | Pending real data | `services/connector-hub/tests/test_notifications.py`<br>`services/connector-hub/tests/test_task_sync.py`<br>`docs/notifications.md` | ServiceNow tasks, webhooks, email and Teams are built; tested against mocks only (no real ServiceNow, relay or Teams). |
 | TR-1 | A hand-mapped golden set is a permanent test suite, re-run on every model, prompt or policy change; three accuracy numbers published each sprint | Pending external review | `data/golden/dadm-section6.csv`<br>`.github/workflows/ci.yml`<br>`Makefile` | Release gates run in CI on recordings; the golden set is a draft until annotators confirm it. |
-| TR-2 | A weekly blind human re-check of a sample of approved findings | Not built | `services/review-desk/src/review_desk` | No sampling or blind re-check workflow in the review desk. |
+| TR-2 | A weekly blind human re-check of a sample of approved findings | Proven | `services/review-desk/tests/test_recheck.py`<br>`services/assessment-engine/tests/test_recheck_scores.py`<br>`services/review-desk/src/review_desk/recheck.py` | A reproducible sample (5%, at least 1: PLACEHOLDER) of each group's accepted findings per week goes to a second reviewer who does not see the first decision; agreement is a separate human-vs-human score; disagreements are flagged, never auto-corrected. |
 | TR-3 | Plain code, not AI, extracts obligation words; disagreeing drafts flagged; check IDs frozen | Proven | `services/rulebook/src/rulebook/obligations.py`<br>`services/rulebook/tests` |  |
 | TR-4 | Low-confidence findings default to Can't tell, each with a named owner and a due date | Proven | `services/assessment-engine/tests`<br>`services/rulebook/tests/test_impact.py` | Due dates are PLACEHOLDERS. |
 | TR-5 | A bilingual terminology list built from the official French texts | Not built | `data/golden` | No terminology list; French catalog fields come only from the golden set's French columns. |
@@ -106,7 +106,6 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 - **ES-6** Loaded with the five Canadian frameworks the challenge names. Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded.
 - **RT-10** The five Canadian frameworks. Same as ES-6: Directive section 6 only.
 - **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
-- **TR-2** A weekly blind human re-check of a sample of approved findings. No sampling or blind re-check workflow in the review desk.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
 - **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
 

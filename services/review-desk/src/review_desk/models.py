@@ -110,6 +110,27 @@ class RolloutPlan(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class RecheckItem(Base):
+    """One accepted finding sampled for a blind second review. The first decision is kept
+    here for the comparison and never shown to the second reviewer."""
+
+    __tablename__ = "recheck_items"
+    __table_args__ = (UniqueConstraint("finding_id", "week"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    finding_id: Mapped[str] = mapped_column(String(36), index=True)
+    week: Mapped[str] = mapped_column(String(10))  # ISO week, e.g. 2026-W49
+    first_reviewer: Mapped[str] = mapped_column(String(200))
+    first_verdict: Mapped[str] = mapped_column(String(30))
+    status: Mapped[str] = mapped_column(String(10))  # open | done
+    second_reviewer: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    second_verdict: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    agrees: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class ReviewSession(Base):
     """A reviewer opened a finding. Decision time - opened_at = time spent (server clock,
     so a reviewer cannot report their own timing)."""

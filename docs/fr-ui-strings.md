@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-804 strings: 3 provided by the project owner, 801 unverified.
+813 strings: 3 provided by the project owner, 810 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -610,6 +610,12 @@ strings before any use outside the demo.
 | `problem.previous-hash-mismatch` | Enregistrement {seq} : son lien avec l'enregistrement {previous} ne concorde pas. | Record {seq}: its link to record {previous} does not match. | Unverified, written by Claude Code |
 | `problem.sequence-gap` | Enregistrement {seq} : l'enregistrement {expected} était attendu (un enregistrement manque ou est dans le désordre). | Record {seq}: record {expected} was expected (a record is missing or out of order). | Unverified, written by Claude Code |
 | `problem.truncated` | Le registre se termine à l'enregistrement {head}, mais le point de contrôle dans {source} ({source_name}) indique {checkpoint} : des enregistrements ont été supprimés à la fin. | The log ends at record {head}, but the checkpoint in {source} ({source_name}) says {checkpoint}: records were removed from the end. | Unverified, written by Claude Code |
+| `recheck.evidence` | Preuves demandées : {what} | Evidence asked for: {what} | Unverified, written by Claude Code |
+| `recheck.heading` | Nouvel examen à l'aveugle | Blind re-check | Unverified, written by Claude Code |
+| `recheck.intro` | Un échantillon des constatations acceptées la semaine dernière, pour un second avis. Vous ne voyez pas la première décision; votre verdict y est comparé et consigné. Un nouvel examen ne change jamais la première décision. | A sample of last week's accepted findings, for a second opinion. You do not see the first decision; your verdict is compared with it and recorded. A re-check never changes the first decision. | Unverified, written by Claude Code |
+| `recheck.record` | Consigner mon verdict à l'aveugle | Record my blind verdict | Unverified, written by Claude Code |
+| `recheck.verdict` | Votre verdict | Your verdict | Unverified, written by Claude Code |
+| `recheck.week` | semaine {week} | week {week} | Unverified, written by Claude Code |
 | `residency.ca-only` | Canada seulement | Canada only | Unverified, written by Claude Code |
 | `residency.ca-protected-b` | Canada, Protégé B | Canada, Protected B | Unverified, written by Claude Code |
 | `residency.unrestricted-synthetic` | Données synthétiques seulement (sans restriction) | Synthetic data only (no restriction) | Unverified, written by Claude Code |
@@ -634,6 +640,9 @@ strings before any use outside the demo.
 | `rollout.notice.batch-failed` | Rien n'a été accepté : sélectionnez au moins une constatation admissible. | Nothing was accepted: select at least one eligible finding. | Unverified, written by Claude Code |
 | `rollout.notice.plan-confirmed` | Le plan est confirmé : échéances des vagues suivantes reportées, notes ajoutées aux tâches ServiceNow, registre des décisions mis à jour. | The plan is confirmed: later waves' due dates moved, ServiceNow tasks noted, the decision log updated. | Unverified, written by Claude Code |
 | `rollout.notice.plan-refused` | Le plan n'a pas été confirmé : seul le responsable de la gouvernance du groupe peut confirmer un plan proposé. | The plan was not confirmed: only the group's governance lead can confirm a proposed plan. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-agrees` | Consigné : votre verdict concorde avec la première décision. | Recorded: your verdict agrees with the first decision. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-differs` | Consigné : votre verdict diffère de la première décision. Le désaccord est signalé au responsable de la gouvernance; la première décision demeure. | Recorded: your verdict differs from the first decision. It is flagged for the governance lead; the first decision stands. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-refused` | Non consigné : vous avez pris la première décision, ou fourni les preuves de ce système, ou le nouvel examen est déjà fait. | Not recorded: you made the first decision, or supplied this system's evidence, or the re-check is already done. | Unverified, written by Claude Code |
 | `rollout.summary` | {tenant} : {findings} constatation(s) ouverte(s) demandent {hours} heures d'examen, plus que la capacité hebdomadaire de {capacity} heures. Proposition : {waves} vague(s), incidence la plus élevée d'abord. | {tenant}: {findings} open finding(s) need {hours} reviewer hours, more than the weekly capacity of {capacity} hours. Proposed: {waves} wave(s), highest impact first. | Unverified, written by Claude Code |
 | `rollout.wave` | Vague {n} : {count} constatation(s) (niveaux d'incidence {levels}); échéances reportées de {days} jour(s) | Wave {n}: {count} finding(s) (impact levels {levels}); due dates later by {days} day(s) | Unverified, written by Claude Code |
 | `service.assessment-engine` | Moteur d'évaluation | Assessment engine | Unverified, written by Claude Code |

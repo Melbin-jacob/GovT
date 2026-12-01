@@ -81,3 +81,21 @@ def test_eligible_findings_get_a_checkbox_and_one_button(ui: TestClient, hub: Fa
     assert sent == {"finding_ids": [first], "annotation": "ok"}
     nothing = ui.post("/en/review/batch-accept", data={}, follow_redirects=False)
     assert "notice=batch-failed" in nothing.headers["location"]
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_a_blind_recheck_hides_the_first_decision(ui: TestClient, hub: FakeHub, lang: str) -> None:
+    stub_review(hub)
+    item = {"id": "rc-1", "week": "2026-W48", "tenant": "office-fictional-permits",
+            "system_id": "SYS-002", "system_name": "Example Permit Eligibility Screener",
+            "catalog": "example-widgets", "catalog_version": "1.0.0", "control_id": "WID-6.1.2",
+            "statement": "s", "evidence_requested": "Register fields populated",
+            "status": "open"}  # fmt: skip
+    hub.desk.on("GET", "/rechecks", {"rechecks": [item]})
+    html = ui.get(f"/{lang}/review").text
+    section = html.split('id="recheck"')[1].split("</section>")[0]
+    assert 'data-recheck="rc-1"' in section and "first_verdict" not in section
+    hub.desk.on("POST", "/rechecks/rc-1", {"id": "rc-1", "agrees": False})
+    resp = ui.post(f"/{lang}/review/recheck/rc-1", data={"verdict": "not-met"},
+                   follow_redirects=False)  # fmt: skip
+    assert "notice=recheck-differs" in resp.headers["location"]

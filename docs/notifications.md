@@ -15,6 +15,7 @@ policy wording or model output. Free text is refused when an event is posted.
 | `finding.past-due` | the housekeeping job | findings passed their due date (escalation) |
 | `closure.proposed` | review-desk | a re-check after a fix came back met |
 | `recheck.assigned` | review-desk | the weekly blind re-check sample is ready |
+| `recheck.disagreement` | review-desk | a blind re-check verdict differs from the first decision |
 | `test` | - | testing a subscription |
 
 The text is in `services/connector-hub/src/connector_hub/locales/notifications.{en,fr}.toml`.
