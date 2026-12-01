@@ -24,7 +24,7 @@
   <h2 id="h-{{ row.tenant }}">{{ names.get(row.tenant, row.tenant) }}</h2>
   <p class="muted">{{ t('settings.updated', who=row.updated_by, when=row.updated_at[:19]|replace('T', ' ')) }}</p>
   {% if row.editable %}
-  <form method="post" action="/{{ lang }}/settings/{{ row.tenant }}">
+  <form method="post" action="/{{ lang }}/settings/{{ row.tenant }}" data-form="data-settings">
     <div class="field">
       <label for="residency-{{ row.tenant }}">{{ t('settings.residency') }}</label>
       <span id="residency-hint-{{ row.tenant }}" class="hint">{{ t('settings.residency_hint') }}</span>
