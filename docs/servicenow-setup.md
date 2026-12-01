@@ -1,5 +1,10 @@
 # ServiceNow setup (Personal Developer Instance)
 
+> **Start with the plain-language guide, `docs/servicenow-pdi-setup.md`.** It imports steps
+> 1 to 4 below in one go (`integrations/servicenow/govhub-update-set.xml`). This page is the
+> manual way to create the same records, and the fallback if the update set's preview
+> reports problems.
+
 The connector uses only the Table API, one custom table, two custom fields and one custom
 role. Everything below is done as an administrator on **your developer instance**; the hub
 itself never gets `admin`. All demo records are **fictional**.
