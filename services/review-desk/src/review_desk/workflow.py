@@ -42,6 +42,7 @@ class WorkflowConfig:
     recheck_share: float
     recheck_minimum: int
     status: str
+    closure_min_confidence: float = 0.8
 
 
 def load_workflow_config(path: Path) -> WorkflowConfig:
@@ -54,6 +55,7 @@ def load_workflow_config(path: Path) -> WorkflowConfig:
         recheck_share=float(data["recheck"]["share"]),
         recheck_minimum=int(data["recheck"]["minimum"]),
         status=str(data["rollout"].get("status", "UNSPECIFIED")),
+        closure_min_confidence=float(data.get("closure", {}).get("min_confidence", 0.8)),
     )
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -131,7 +131,8 @@ def get_queue(
     limit: Annotated[int, Query(ge=1, le=1000)] = 100,
 ) -> dict[str, Any]:
     """Open findings ranked by impact level, verdict severity, uncertainty, due date."""
-    ranked = queue.ranked_queue(session, tenant=tenant, tenants=visible_tenants(user))
+    ranked = queue.ranked_queue(session, tenant=tenant, tenants=visible_tenants(user),
+                                states=(*queue.OPEN_STATES, "closure-proposed"))  # fmt: skip
     return {
         "total": len(ranked),
         "ranking": RANKING,
@@ -587,3 +588,54 @@ def post_batch_accept(
                           every=settings.checkpoint_every, file_path=settings.checkpoint_file,
                           sink=sink, task_correlation_id=task_id)  # fmt: skip
     return {"batch_id": batch_id, "accepted": accepted, "skipped": skipped}
+
+
+# --- re-check after a fix (HW-1) -------------------------------------------------------
+
+AWAITING_FIX: Final = ("awaiting-evidence", "accepted-with-remediation")
+
+
+@app.get("/fixes/awaiting", tags=["findings"])
+def awaiting_fix(
+    session: ReadSession, who: EngineOnly, system_id: Annotated[str, Query()]
+) -> dict[str, Any]:
+    """The system's findings waiting for remediation evidence (the engine re-checks them
+    when evidence arrives)."""
+    rows = session.scalars(select(Finding).where(
+        Finding.system_id == system_id, Finding.state.in_(AWAITING_FIX)))  # fmt: skip
+    return {"findings": [queue.finding_view(f) for f in rows]}
+
+
+@app.put("/findings/{finding_id}/recheck", tags=["findings"])
+def put_recheck(
+    finding_id: str, result: assessments.AssessmentResult, session: Tx, who: EngineOnly,
+    config: workflow_api.Config, notifier: Annotated[Notifier, Depends(get_notifier)],
+) -> dict[str, Any]:  # fmt: skip
+    """The engine's re-check after a fix. Met with enough confidence: closure is proposed
+    (logged, notified); a person confirms or rejects it. Otherwise nothing changes but the
+    re-check is kept and logged. Nothing ever closes automatically."""
+    finding = session.get(Finding, finding_id)
+    if finding is None:
+        raise HTTPException(404, "finding not found")
+    if finding.state not in AWAITING_FIX:
+        raise HTTPException(409, f"finding is {finding.state}: nothing waits for a fix")
+    now = datetime.now(UTC)
+    met = (result.verdict == "met" and result.confidence is not None
+           and result.confidence >= config.closure_min_confidence)  # fmt: skip
+    finding.recheck = {"draft": result.model_dump(mode="json"), "state_before": finding.state,
+                       "at": now.isoformat(), "proposes_closure": met}  # fmt: skip
+    decision_log.append(session, {
+        "uuid": str(uuid.uuid4()), "finding-uuid": finding.id, "tenant": finding.tenant,
+        "action": "closure-proposed" if met else "recheck-after-fix",
+        "timestamp": now.isoformat(), "assessment-id": result.assessment_id,
+        "verdict": result.verdict, "confidence": result.confidence,
+        "min-confidence": config.closure_min_confidence, "state-before": finding.state,
+    })  # fmt: skip
+    if met:
+        finding.state = "closure-proposed"
+    session.commit()
+    if met:
+        notifier.event(finding.tenant, "closure.proposed",
+                       {"system": finding.system_id, "check": finding.control_id},
+                       f"/en/review/{finding.id}")  # fmt: skip
+    return {"finding": queue.finding_view(finding), "closure_proposed": met}

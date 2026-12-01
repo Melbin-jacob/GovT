@@ -474,6 +474,6 @@ evidence = ["services/connector-hub/tests", "data/config"]
 [[claim]]
 id = "HW-1"
 claim = "When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/poam.py"]
-note = "Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will."
+status = "proven"
+evidence = ["services/review-desk/tests/test_closure.py", "services/assessment-engine/tests/test_recheck_fixes.py", "services/control-centre/tests/test_workflow_screens.py"]
+note = "Uploading remediation evidence re-checks the finding at once; met with confidence at least 0.80 (PLACEHOLDER) proposes closure; a person confirms (the POA&M risk closes) or rejects it. Nothing closes automatically."

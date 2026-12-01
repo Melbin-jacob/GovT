@@ -99,3 +99,33 @@ def test_a_blind_recheck_hides_the_first_decision(ui: TestClient, hub: FakeHub, 
     resp = ui.post(f"/{lang}/review/recheck/rc-1", data={"verdict": "not-met"},
                    follow_redirects=False)  # fmt: skip
     assert "notice=recheck-differs" in resp.headers["location"]
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_a_proposed_closure_needs_a_person(ui: TestClient, hub: FakeHub, lang: str) -> None:
+    finding = stub_review(hub)
+    proposed = {**finding, "state": "closure-proposed", "recheck": {
+        "proposes_closure": True, "at": "2026-12-01T00:00:00+00:00",
+        "state_before": "accepted-with-remediation",
+        "draft": {"verdict": "met", "confidence": 0.95, "method": "rule",
+                  "rationale": {"en": "Re-checked: met.", "fr": "Revérifié : respecté."}}}}  # fmt: skip
+    hub.desk.on("GET", f"/findings/{finding['id']}", proposed)
+    hub.desk.on("POST", f"/findings/{finding['id']}/open", {"session_id": 7})
+    html = ui.get(f"/{lang}/review/{finding['id']}?session=7").text
+    assert 'data-closure-proposed="yes"' in html
+    assert 'value="confirm-closure"' in html and 'value="reject-closure"' in html
+    assert 'value="accept"' not in html  # only closure actions now
+
+
+def test_uploading_a_fix_rechecks_the_finding(ui: TestClient, hub: FakeHub) -> None:
+    finding = stub_review(hub)
+    waiting = {**finding, "state": "accepted-with-remediation"}
+    hub.desk.on("GET", f"/findings/{finding['id']}", waiting)
+    hub.engine.on("POST", f"/systems/{finding['system_id']}/evidence", {"id": "d1"})
+    hub.engine.on("POST", f"/systems/{finding['system_id']}/recheck-fixes", {"rechecked": []})
+    resp = ui.post(f"/en/review/{finding['id']}/evidence",
+                   files={"file": ("fix.txt", b"The register now has every field.")},
+                   follow_redirects=False)  # fmt: skip
+    assert "notice=rechecked" in resp.headers["location"]
+    (call,) = [r for r in hub.engine.requests if r.url.path.endswith("/recheck-fixes")]
+    assert json.loads(call.content) == {"as_of": "2026-12-01"}

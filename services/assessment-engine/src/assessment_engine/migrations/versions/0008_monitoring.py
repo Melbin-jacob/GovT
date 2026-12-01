@@ -77,7 +77,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.alter_column("assessments", "method", type_=sa.String(8), existing_type=sa.String(16))
+    # Older code knows rule and model only; monitoring rows keep a truncated method.
+    op.alter_column("assessments", "method", type_=sa.String(8), existing_type=sa.String(16),
+                    postgresql_using="left(method, 8)")  # fmt: skip
     for table in TABLES:
         for statement in drop_policy_sql(table):
             op.execute(statement)

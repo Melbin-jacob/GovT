@@ -31,6 +31,9 @@ STATES = (
     "accepted-with-remediation",
     "rejected",
     "overridden",
+    # Milestone 9: after a fix, the engine proposes closure; a person confirms.
+    "closure-proposed",
+    "closed",
 )
 
 
@@ -80,6 +83,9 @@ class Finding(Base):
     # Past its due date without a decision: escalated once to the tenant's governance lead.
     escalated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     escalated_to: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # The engine's re-check after a fix (HW-1): its draft, and the state before a proposed
+    # closure (a rejected closure goes back to it).
+    recheck: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
 
 class GovernanceLead(Base):

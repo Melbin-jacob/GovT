@@ -26,9 +26,12 @@ ACTIONS: Final = (
     "request-more-evidence",
     "override-verdict",
 )
+# After a fix, the engine's re-check can propose closure; a person confirms or rejects it.
+CLOSURE_ACTIONS: Final = ("confirm-closure", "reject-closure")
 VERDICTS: Final = ("met", "partially-met", "not-met", "not-applicable", "unable-to-determine")
 OPEN_STATES: Final = ("open", "awaiting-evidence")
-NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict")
+AWAITING_FIX: Final = ("awaiting-evidence", "accepted-with-remediation")
+NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict", "reject-closure")
 
 
 @router.get("/{lang}/review", response_class=HTMLResponse)
@@ -164,12 +167,13 @@ def _detail(
         finding=finding,
         catalog_text=control_text(backends, finding["control_id"], lang),
         history=history,
-        decidable=finding["state"] in OPEN_STATES,
+        decidable=finding["state"] in (*OPEN_STATES, "closure-proposed"),
+        takes_evidence=finding["state"] in (*OPEN_STATES, *AWAITING_FIX),
         session_id=session_id,
         decided=decided,
         errors=errors or [],
         form=form or {},
-        actions=ACTIONS,
+        actions=CLOSURE_ACTIONS if finding["state"] == "closure-proposed" else ACTIONS,
         verdicts=VERDICTS,
         evidence=engine_evidence(backends, finding),
         notice=notice,
@@ -178,7 +182,7 @@ def _detail(
 
 
 NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed", "deleted",
-                  "delete-failed")  # fmt: skip
+                  "delete-failed", "rechecked", "recheck-failed")  # fmt: skip
 
 
 def _can_delete(request: Request, finding: dict[str, Any]) -> bool:
@@ -212,10 +216,13 @@ def finding_detail(
 async def upload_evidence(
     lang: LangDep,
     backends: BackendsDep,
+    settings: SettingsDep,
     finding_id: str,
     file: Annotated[UploadFile, File()],
 ) -> RedirectResponse:
-    """Forward an evidence file to the assessment engine for the finding's system."""
+    """Forward an evidence file to the assessment engine for the finding's system. For a
+    finding waiting for a fix, the engine re-checks it at once (it may propose closure;
+    a person confirms)."""
     finding = backends.desk.get(f"/findings/{finding_id}")
     data = await file.read()
     try:
@@ -225,6 +232,13 @@ async def upload_evidence(
         notice = "uploaded"
     except BackendError:
         notice = "upload-failed"
+    if notice == "uploaded" and finding["state"] in AWAITING_FIX:
+        try:
+            backends.engine.post(f"/systems/{finding['system_id']}/recheck-fixes",
+                                 {"as_of": settings.default_as_of})  # fmt: skip
+            notice = "rechecked"
+        except BackendError:
+            notice = "recheck-failed"
     return RedirectResponse(
         f"/{lang}/review/{finding_id}?notice={notice}#evidence", status_code=303
     )
@@ -294,7 +308,7 @@ def decision_body(form: dict[str, str], t: Translator) -> tuple[dict[str, Any], 
     action = form.get("action", "")
     annotation = form.get("annotation", "").strip()
     errors: list[str] = []
-    if action not in ACTIONS:
+    if action not in (*ACTIONS, *CLOSURE_ACTIONS):
         return {}, [t("decide.error_action")]
     body: dict[str, Any] = {"action": action, "annotation": annotation}
     if form.get("session_id", "").isdigit():

@@ -414,6 +414,24 @@ note = "human-vs-human pairs (IDs and verdicts) for the accuracy harness"
 [[route]]
 service = "review-desk"
 method = "GET"
+path = "/fixes/awaiting"
+gate = "require"
+services = ["assessment-engine"]
+scope = "tenant"
+note = "a system's findings waiting for remediation evidence"
+
+[[route]]
+service = "review-desk"
+method = "PUT"
+path = "/findings/{finding_id}/recheck"
+gate = "require"
+services = ["assessment-engine"]
+scope = "tenant"
+note = "the re-check after a fix; met with enough confidence proposes closure (a person confirms)"
+
+[[route]]
+service = "review-desk"
+method = "GET"
 path = "/governance-leads"
 gate = "require"
 roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
@@ -1093,6 +1111,15 @@ path = "/{lang}/"
 gate = "session"
 scope = "tenant"
 note = "signed-in user; the services check the user's token again"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/recheck-fixes"
+gate = "code"
+roles = ["reviewer", "system-owner"]
+scope = "tenant"
+note = "re-assesses findings waiting for a fix; drafts only, never closes"
 
 [[route]]
 service = "assessment-engine"

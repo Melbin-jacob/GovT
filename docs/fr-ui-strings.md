@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-813 strings: 3 provided by the project owner, 810 unverified.
+825 strings: 3 provided by the project owner, 822 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -63,9 +63,13 @@ strings before any use outside the demo.
 | `action.accept-with-remediation` | Accepter avec mesures correctives | Accept with remediation | Unverified, written by Claude Code |
 | `action.accept-with-remediation.hint` | La constatation est exacte; ajoute un élément au plan d'action et une tâche de mesures correctives. | The finding is correct; adds a plan-of-action item and a remediation task. | Unverified, written by Claude Code |
 | `action.accept.hint` | La constatation est exacte; rien d'autre à faire. | The finding is correct; nothing more to do. | Unverified, written by Claude Code |
+| `action.confirm-closure` | Confirmer la fermeture | Confirm the closure | Unverified, written by Claude Code |
+| `action.confirm-closure.hint` | La correction est vérifiée : la constatation est fermée et son élément du POA&M est terminé. | The fix is verified: the finding closes and its POA&M item is completed. | Unverified, written by Claude Code |
 | `action.override-verdict` | Remplacer le verdict | Override the verdict | Unverified, written by Claude Code |
 | `action.override-verdict.hint` | Remplacez le verdict par le vôtre. | Replace the verdict with your own. | Unverified, written by Claude Code |
 | `action.reject` | Rejeter | Reject | Unverified, written by Claude Code |
+| `action.reject-closure` | Refuser la fermeture | Reject the closure | Unverified, written by Claude Code |
+| `action.reject-closure.hint` | La correction ne suffit pas : la constatation attend de nouveau une correction (expliquez pourquoi). | The fix is not enough: the finding goes back to waiting for a fix (say why). | Unverified, written by Claude Code |
 | `action.reject.hint` | La constatation est erronée ou ne s'applique pas. | The finding is wrong or does not apply. | Unverified, written by Claude Code |
 | `action.request-more-evidence` | Demander d'autres preuves | Request more evidence | Unverified, written by Claude Code |
 | `action.request-more-evidence.hint` | Envoie une demande de preuves au responsable du système; la constatation reste dans la file. | Sends an evidence request to the system owner; the finding stays in the queue. | Unverified, written by Claude Code |
@@ -339,6 +343,10 @@ strings before any use outside the demo.
 | `finding.statement` | Exigence | Requirement | Unverified, written by Claude Code |
 | `finding.title` | Constatation | Finding | Unverified, written by Claude Code |
 | `finding.verdict` | Verdict | Verdict | Unverified, written by Claude Code |
+| `fix.heading` | Nouvelle vérification après la correction | Re-check after the fix | Unverified, written by Claude Code |
+| `fix.not_proposed` | Aucune fermeture n'est proposée : la nouvelle vérification n'est pas respectée avec une confiance suffisante. | No closure is proposed: the re-check is not met with enough confidence. | Unverified, written by Claude Code |
+| `fix.proposed` | La fermeture est proposée. Rien ne se ferme avant qu'une personne la confirme. | Closure is proposed. Nothing closes until a person confirms it. | Unverified, written by Claude Code |
+| `fix.result` | Le moteur d'évaluation a revérifié cette constatation après les preuves de correction : {verdict} (confiance {confidence}). | The assessment engine re-checked this finding after the remediation evidence: {verdict} (confidence {confidence}). | Unverified, written by Claude Code |
 | `flag.added` | Ajoutée | Added | Unverified, written by Claude Code |
 | `flag.draft-rule` | Règle provisoire, non vérifiée | Draft rule, unverified | Unverified, written by Claude Code |
 | `flag.flagged-evidence` | Texte ressemblant à des instructions | Instruction-like text | Unverified, written by Claude Code |
@@ -573,6 +581,8 @@ strings before any use outside the demo.
 | `notice.assessed` | Le moteur d'évaluation a fourni une ébauche. | The assessment engine returned a draft. | Unverified, written by Claude Code |
 | `notice.delete-failed` | Le fichier de preuves n'a pas pu être supprimé. | The evidence file could not be deleted. | Unverified, written by Claude Code |
 | `notice.deleted` | Le fichier de preuves a été supprimé. La suppression est consignée dans le journal des accès du groupe. | The evidence file was deleted. The deletion is recorded in the group's access log. | Unverified, written by Claude Code |
+| `notice.recheck-failed` | Preuves téléversées; la nouvelle vérification n'a pas pu s'exécuter (réessayez plus tard). | Evidence uploaded; the re-check could not run (try again later). | Unverified, written by Claude Code |
+| `notice.rechecked` | Preuves téléversées et constatation revérifiée. | Evidence uploaded and the finding re-checked. | Unverified, written by Claude Code |
 | `notice.upload-failed` | Le fichier de preuve n'a pas pu être enregistré. | The evidence file could not be stored. | Unverified, written by Claude Code |
 | `notice.uploaded` | Le fichier de preuve a été enregistré. | The evidence file was stored. | Unverified, written by Claude Code |
 | `obligation.may` | peut | may | Unverified, written by Claude Code |
@@ -682,6 +692,8 @@ strings before any use outside the demo.
 | `state.accepted` | Acceptée | Accepted | Unverified, written by Claude Code |
 | `state.accepted-with-remediation` | Acceptée avec mesures correctives | Accepted with remediation | Unverified, written by Claude Code |
 | `state.awaiting-evidence` | En attente de preuves | Awaiting evidence | Unverified, written by Claude Code |
+| `state.closed` | Fermée | Closed | Unverified, written by Claude Code |
+| `state.closure-proposed` | Fermeture proposée | Closure proposed | Unverified, written by Claude Code |
 | `state.open` | Ouverte | Open | Unverified, written by Claude Code |
 | `state.overridden` | Verdict remplacé | Verdict overridden | Unverified, written by Claude Code |
 | `state.rejected` | Rejetée | Rejected | Unverified, written by Claude Code |

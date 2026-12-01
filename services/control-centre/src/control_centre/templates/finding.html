@@ -108,7 +108,7 @@
 {% else %}
 <p>{{ t('evidence.none') }}</p>
 {% endif %}
-{% if decidable %}
+{% if takes_evidence %}
 <form method="post" action="/{{ lang }}/review/{{ finding.id }}/evidence" enctype="multipart/form-data" class="inline-form">
   <div class="field">
     <label for="evidence-file">{{ t('evidence.upload_label') }}</label>
@@ -117,11 +117,22 @@
   </div>
   <div class="field"><button type="submit" class="secondary">{{ t('evidence.upload') }}</button></div>
 </form>
+{% endif %}
+{% if decidable %}
 <form method="post" action="/{{ lang }}/review/{{ finding.id }}/assess">
   <p>{{ t('assessment.run_hint') }}</p>
   <button type="submit" class="secondary">{{ t('assessment.run') }}</button>
 </form>
 {% endif %}
+{% endif %}
+
+{% if finding.get('recheck') %}
+<section id="recheck-after-fix" data-closure-proposed="{{ 'yes' if finding.recheck.proposes_closure else 'no' }}">
+  <h2>{{ t('fix.heading') }}</h2>
+  <p>{{ t('fix.result', verdict=t('verdict.' ~ finding.recheck.draft.verdict), confidence=finding.recheck.draft.confidence if finding.recheck.draft.confidence is not none else t('finding.no_confidence')) }}</p>
+  <p>{{ finding.recheck.draft.rationale[lang] }}</p>
+  <p class="muted">{{ t('fix.proposed') if finding.recheck.proposes_closure else t('fix.not_proposed') }}</p>
+</section>
 {% endif %}
 
 {% if decidable %}

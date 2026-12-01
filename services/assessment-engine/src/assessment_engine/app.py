@@ -47,7 +47,7 @@ from assessment_engine.review_desk import HttpReviewDesk, ReviewDesk, draft_of
 from assessment_engine.rulebook_drafts import HttpRulebookDrafts, RulebookDrafts, draft_batch
 from assessment_engine.settings_file import AssessmentConfig, load_config
 from govhub_shared import accesslog, tenancy
-from govhub_shared.auth import TENANT_ADMIN, Principal
+from govhub_shared.auth import REVIEWER, SYSTEM_OWNER, TENANT_ADMIN, Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
 from govhub_shared.model_gateway import ChatGateway, gateway_from_env
@@ -512,6 +512,52 @@ def assess_open_findings(
             }
         )
     return {"system_id": system_id, "findings": len(findings), "runs": runs}
+
+
+@app.post("/systems/{system_id}/recheck-fixes", tags=["assessments"])
+def recheck_fixes(
+    system_id: str,
+    body: SystemRunBody,
+    session: ReadSession,
+    gateway: Annotated[ChatGateway, Depends(get_gateway)],
+    source: Annotated[ControlSource, Depends(get_controls)],
+    config: Annotated[AssessmentConfig, Depends(get_config)],
+    desk: Annotated[ReviewDesk, Depends(get_review_desk)],
+    who: PrincipalDep,
+    systems: Systems,
+    monitoring_config: monitoring_api.Config,
+) -> dict[str, Any]:
+    """Remediation evidence arrived: re-assess the system's findings that wait for a fix
+    and send each draft to review-desk, which proposes closure when it is met with enough
+    confidence. A person confirms; nothing closes automatically (HW-1)."""
+    tenant = check_system(systems, who, system_id, REVIEWER, SYSTEM_OWNER)
+    findings = desk.awaiting_fix(system_id)
+    groups: dict[tuple[str, str, bool], dict[str, str]] = {}
+    for f in findings:
+        key = (f["catalog"], f["catalog_version"], is_monitoring_finding(f))
+        groups.setdefault(key, {})[f["control_id"]] = f["id"]
+    out = []
+    for (catalog, version, by_monitoring), by_control in sorted(groups.items()):
+        request = engine.RunRequest(
+            system_id=system_id, catalog=catalog, catalog_version=version,
+            control_ids=sorted(by_control), as_of=body.as_of, findings=by_control,
+            tenant=tenant,
+            monitoring_controls=frozenset(by_control) if by_monitoring else frozenset(),
+        )  # fmt: skip
+        try:
+            _run_id, rows, _doc = engine.run(
+                session, request, gateway=gateway, source=source,
+                rules_dir=Path(get_settings().rules_dir), config=config,
+                monitoring_config=monitoring_config,
+            )  # fmt: skip
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        session.commit()
+        for r in rows:
+            sent = desk.push_recheck(str(r.finding_id), draft_of(r))
+            out.append({"finding_id": r.finding_id, "control_id": r.control_id,
+                        "verdict": r.verdict, "confidence": r.confidence, **sent})  # fmt: skip
+    return {"system_id": system_id, "rechecked": out}
 
 
 # --- drafting control changes ----------------------------------------------------------

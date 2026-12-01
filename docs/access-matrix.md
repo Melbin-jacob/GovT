@@ -68,6 +68,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/rechecks` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant | open re-checks without the first decision; never the caller's own decisions |
 | POST | `/rechecks/{item_id}` | code | RV | - | tenant | not the first decider; conflict of interest checked; logged; a disagreement is flagged |
 | GET | `/rechecks/pairs` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant | human-vs-human pairs (IDs and verdicts) for the accuracy harness |
+| GET | `/fixes/awaiting` | require | - | assessment-engine | tenant | a system's findings waiting for remediation evidence |
+| PUT | `/findings/{finding_id}/recheck` | require | - | assessment-engine | tenant | the re-check after a fix; met with enough confidence proposes closure (a person confirms) |
 | GET | `/governance-leads` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
 | PUT | `/governance-leads/{tenant}` | code | TA | - | tenant | names the tenant's governance lead; logged in the tenant's decision chain |
 | GET | `/rollout/plans` | require | SO, RV, TA, AU | assessment-engine, control-centre-service | tenant |  |
@@ -112,6 +114,7 @@ the services behind them check the user's token again), `public`.
 | GET | `/runs/{run_id}/assessment-results` | code | SO, RV, AU | - | tenant | OSCAL assessment-results |
 | POST | `/systems/{system_id}/assess-open-findings` | code | RV | - | tenant | drafts go to review-desk |
 | POST | `/drafting/batches/{batch_id}/draft` | require | GO | - | tenant |  |
+| POST | `/systems/{system_id}/recheck-fixes` | code | RV, SO | - | tenant | re-assesses findings waiting for a fix; drafts only, never closes |
 | GET | `/monitoring/config` | require | SO, RV, TA, AU, GO, PA | control-centre-service, review-desk | shared | measures, default thresholds (PLACEHOLDER), measure-to-check mappings |
 | GET | `/systems/{system_id}/monitoring` | code | SO, RV, TA, AU | - | tenant | thresholds in force, latest results, monitoring checks |
 | GET | `/systems/{system_id}/monitoring/history` | code | SO, RV, TA, AU | - | tenant |  |

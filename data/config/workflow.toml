@@ -28,3 +28,9 @@ status = "PLACEHOLDER"
 share = 0.05
 minimum = 1
 status = "PLACEHOLDER"
+
+[closure]
+# After remediation evidence arrives, the engine re-checks the finding; a met verdict with
+# at least this confidence proposes closure. A person confirms; nothing closes by itself.
+min_confidence = 0.80
+status = "PLACEHOLDER"

@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 43 |
+| Proven | 44 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 5 |
+| Not built | 4 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -99,7 +99,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | TR-14 | Review rate measured from the department's own timed reviews | Proven | `services/review-desk/tests/test_forecast.py` |  |
 | TR-15 | Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead | Proven | `services/review-desk/tests/test_workflow.py`<br>`data/config/workflow.toml` | Staged rollout as in DEMO-5; past-due findings are escalated once to the governance lead (logged, notified, ServiceNow work note). Values are PLACEHOLDERS. |
 | TR-16 | Missing inventory fields never block: Can't tell plus a data-gap task; non-standard ServiceNow fields mapped in configuration | Proven | `services/connector-hub/tests`<br>`data/config` |  |
-| HW-1 | When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms | Not built | `services/review-desk/src/review_desk/poam.py` | Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will. |
+| HW-1 | When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms | Proven | `services/review-desk/tests/test_closure.py`<br>`services/assessment-engine/tests/test_recheck_fixes.py`<br>`services/control-centre/tests/test_workflow_screens.py` | Uploading remediation evidence re-checks the finding at once; met with confidence at least 0.80 (PLACEHOLDER) proposes closure; a person confirms (the POA&M risk closes) or rejects it. Nothing closes automatically. |
 
 ## Not built (for decision)
 
@@ -107,7 +107,6 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 - **RT-10** The five Canadian frameworks. Same as ES-6: Directive section 6 only.
 - **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
-- **HW-1** When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms. Not built yet (Milestone 9). Re-checks are requested by a person today; nothing closes a POA&M item automatically, and never will.
 
 ## Cut (to be removed from the proposal)
 

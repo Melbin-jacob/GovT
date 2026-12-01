@@ -37,8 +37,16 @@ from review_desk.queue import OPEN_STATES
 from review_desk.tasks import NullTaskSink, TaskSink
 
 Action = Literal[
-    "accept", "accept-with-remediation", "reject", "request-more-evidence", "override-verdict"
+    "accept",
+    "accept-with-remediation",
+    "reject",
+    "request-more-evidence",
+    "override-verdict",
+    "confirm-closure",
+    "reject-closure",
 ]
+# After a fix, the engine's re-check can propose closure; only a person closes (HW-1).
+CLOSURE_ACTIONS = ("confirm-closure", "reject-closure")
 Verdict = Literal["met", "partially-met", "not-met", "not-applicable", "unable-to-determine"]
 NEXT_STATE: dict[str, str] = {
     "accept": "accepted",
@@ -46,6 +54,7 @@ NEXT_STATE: dict[str, str] = {
     "reject": "rejected",
     "request-more-evidence": "awaiting-evidence",
     "override-verdict": "overridden",
+    "confirm-closure": "closed",
 }
 
 
@@ -64,9 +73,10 @@ class DecisionRequest(BaseModel):
     @model_validator(mode="after")
     def _check(self) -> DecisionRequest:
         if (
-            self.action in ("reject", "request-more-evidence", "override-verdict")
+            self.action in ("reject", "request-more-evidence", "override-verdict",
+                            "reject-closure")
             and not self.annotation.strip()
-        ):
+        ):  # fmt: skip
             raise ValueError(f"{self.action} needs an annotation (the reason)")
         if self.action == "override-verdict" and self.verdict is None:
             raise ValueError("override-verdict needs the new verdict")
@@ -115,7 +125,10 @@ def decide(
     """Apply the decision, perform its side effects (POA&M item, ServiceNow tasks through
     connector-hub) and append one log record with their outcomes, in the caller's
     transaction."""
-    if finding.state not in OPEN_STATES:
+    if request.action in CLOSURE_ACTIONS:
+        if finding.state != "closure-proposed":
+            raise DecisionError(409, f"no closure is proposed: the finding is {finding.state}")
+    elif finding.state not in OPEN_STATES:
         raise DecisionError(409, f"finding is already {finding.state}")
     now = now or datetime.now(UTC)
     verdict_before = finding.verdict
@@ -154,7 +167,10 @@ def decide(
         session, finding, request, reviewer, record, sink or NullTaskSink(), now
     )
     finding.verdict = verdict_after
-    finding.state = NEXT_STATE[request.action]
+    if request.action == "reject-closure":  # back where it was before the re-check
+        finding.state = (finding.recheck or {}).get("state_before", "awaiting-evidence")
+    else:
+        finding.state = NEXT_STATE[request.action]
     return decision_log.append(session, record)
 
 
@@ -234,6 +250,12 @@ def _side_effects(
             }
         )
         effects["evidence-task"] = _task_outcome(task)
+    if request.action == "confirm-closure":
+        closed = poam.close_items(session, finding, decided_at=now, reviewer=reviewer.id,
+                                  decision_uuid=record["uuid"])  # fmt: skip
+        if closed is not None:
+            effects["poam"] = {"system-id": finding.system_id, "version": closed.version,
+                               "closed": True, "document-hash": closed.content_hash}  # fmt: skip
     if finding.task_id:
         note = sink.note(
             finding.task_id,
