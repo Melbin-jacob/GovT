@@ -76,6 +76,10 @@ jobs:
           uv run python scripts/access_matrix.py --check
           python3 scripts/itsg33.py --check
           python3 scripts/claims.py --check
+      - name: Second-framework catalogs and crosswalk are current (illustrative NIST AI RMF subset)
+        run: |
+          uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv --check --out-dir data/frameworks/nist-ai-rmf/catalogs
+          uv run python scripts/crosswalk.py --check
       - name: Committed source metadata matches the synthetic source files
         run: uv run rulebook import-source --check data/demo/sources/*.txt data/demo/sources/*.html
 

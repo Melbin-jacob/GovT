@@ -55,6 +55,8 @@ the services behind them check the user's token again), `public`.
 | GET | `/controls/{control_id}` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared |  |
 | GET | `/access-log` | require | AU, TA | - | tenant | the tenant's access-log records (admin actions) |
 | GET | `/access-log/verify` | require | AU, TA | - | tenant | recomputes the tenant's access-log chain |
+| GET | `/crosswalks` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared | crosswalks between frameworks (shared reference data, links only) |
+| GET | `/crosswalks/{name}` | require | AU, GO, RV, SO, TA | assessment-engine, connector-hub, control-centre-service, review-desk | shared | one crosswalk with its OSCAL profile document |
 
 ## review-desk
 
@@ -194,6 +196,7 @@ the services behind them check the user's token again), `public`.
 | POST | `/{lang}/break-glass/{grant_id}/decide` | session | TA | - | tenant | a tenant-admin of the grant's tenant, never the requester |
 | POST | `/{lang}/break-glass/{grant_id}/revoke` | session | PA, TA | - | tenant | a tenant-admin of the grant's tenant, or the requester |
 | GET | `/{lang}/access-log` | session | AU, TA | - | tenant | the tenant's access-log records of control-centre, the engine and the rulebook; also a platform-admin with an active grant (read-only) |
+| GET | `/{lang}/frameworks` | session | SO, RV, TA, AU, GO | - | shared | other frameworks and their crosswalks to the Canadian checks |
 
 platform-admin holds no tenant role: it reaches no tenant data, except read-only
 (auditor) in one tenant while a break-glass grant approved by that tenant's

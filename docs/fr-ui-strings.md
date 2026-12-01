@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-825 strings: 3 provided by the project owner, 822 unverified.
+843 strings: 3 provided by the project owner, 840 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -361,6 +361,21 @@ strings before any use outside the demo.
 | `flag.text-changed` | Libellé modifié | Wording changed | Unverified, written by Claude Code |
 | `flag.unchanged` | Inchangée | Unchanged | Unverified, written by Claude Code |
 | `footer.notice` | Prototype par Envision Global Consultancy Services Inc. Ce n'est pas un site Web du gouvernement du Canada. | Prototype by Envision Global Consultancy Services Inc. Not a Government of Canada website. | Provided by the project owner |
+| `frameworks.both_stored` | Les deux catalogues sont enregistrés dans le recueil de règles. | Both catalogs are stored in the rulebook. | Unverified, written by Claude Code |
+| `frameworks.caption` | Correspondance de {source} vers {target} | Crosswalk from {source} to {target} | Unverified, written by Claude Code |
+| `frameworks.col.relationship` | Relation | Relationship | Unverified, written by Claude Code |
+| `frameworks.col.source` | Contrôle | Control | Unverified, written by Claude Code |
+| `frameworks.col.status` | Statut | Status | Unverified, written by Claude Code |
+| `frameworks.col.target` | Contrôle canadien | Canadian check | Unverified, written by Claude Code |
+| `frameworks.crosswalk` | {source} vers {target} | {source} to {target} | Unverified, written by Claude Code |
+| `frameworks.intro` | Un second cadre est chargé comme n'importe quel catalogue. Une table de correspondance indique quel contrôle se rattache à quel contrôle canadien, et comment. Elle ne montre que des liens : elle ne modifie jamais un contrôle ni une constatation. | A second framework is loaded like any catalog. A crosswalk says which of its controls relates to which Canadian check, and how. It shows links only: it never changes a check or a finding. | Unverified, written by Claude Code |
+| `frameworks.none` | Aucune correspondance n'est configurée. | No crosswalk is configured. | Unverified, written by Claude Code |
+| `frameworks.not_stored` | Un catalogue de cette correspondance n'est pas encore enregistré dans le recueil de règles. | A catalog of this crosswalk is not stored in the rulebook yet. | Unverified, written by Claude Code |
+| `frameworks.relationship.equivalent` | équivalent à | equivalent to | Unverified, written by Claude Code |
+| `frameworks.relationship.intersects` | recoupe | overlaps | Unverified, written by Claude Code |
+| `frameworks.relationship.subset` | partie de | part of | Unverified, written by Claude Code |
+| `frameworks.relationship.superset` | comprend | includes | Unverified, written by Claude Code |
+| `frameworks.title` | Autres cadres et correspondances | Other frameworks and crosswalks | Unverified, written by Claude Code |
 | `gap.department` | ministère | department | Unverified, written by Claude Code |
 | `gap.impact_level` | niveau d'incidence | impact level | Unverified, written by Claude Code |
 | `gap.lifecycle` | cycle de vie | lifecycle | Unverified, written by Claude Code |
@@ -373,6 +388,7 @@ strings before any use outside the demo.
 | `home.ai` | Aucun modèle d'IA n'est encore utilisé : les constatations sont provisoires jusqu'à ce que le moteur d'évaluation existe. | No AI model is used yet: findings are placeholders until the assessment engine exists. | Unverified, written by Claude Code |
 | `home.break-glass` | demander, approuver et suivre l'accès en lecture seule, limité dans le temps, des administrateurs de la plateforme | ask for, approve and follow time-limited read-only access by platform administrators | Unverified, written by Claude Code |
 | `home.drafts` | faire rédiger par un modèle d'IA les modifications des contrôles après un changement de politique, puis les approuver dans une nouvelle version du catalogue | draft control changes with an AI model after a policy change, and approve them into a new catalog version | Unverified, written by Claude Code |
+| `home.frameworks` | voir comment un second cadre (un sous-ensemble illustratif du NIST AI RMF) se rattache aux contrôles canadiens | see how a second framework (an illustrative NIST AI RMF subset) links to the Canadian checks | Unverified, written by Claude Code |
 | `home.impact` | voir les contrôles et les systèmes touchés par le changement, et l'effort d'examen | see which controls and systems the change affects, and the review effort | Unverified, written by Claude Code |
 | `home.intro` | Suivez un changement de règle, du texte de la politique jusqu'à une décision humaine consignée, en six écrans. | Follow one rule change from the policy text to a recorded human decision, in six screens. | Unverified, written by Claude Code |
 | `home.inventory` | voir les systèmes d'IA et les lacunes dans leurs dossiers | see the AI systems and the gaps in their records | Unverified, written by Claude Code |
@@ -561,6 +577,7 @@ strings before any use outside the demo.
 | `nav.access-log` | Journal des accès | Access log | Unverified, written by Claude Code |
 | `nav.break-glass` | Accès d'urgence | Break-glass access | Unverified, written by Claude Code |
 | `nav.drafts` | Ébauches du recueil de règles | Rulebook drafts | Unverified, written by Claude Code |
+| `nav.frameworks` | Autres cadres | Other frameworks | Unverified, written by Claude Code |
 | `nav.impact` | Rapport d'incidence | Impact report | Unverified, written by Claude Code |
 | `nav.inventory` | Inventaire des systèmes | System inventory | Unverified, written by Claude Code |
 | `nav.label` | Écrans de la démo | Demo screens | Unverified, written by Claude Code |
@@ -571,6 +588,7 @@ strings before any use outside the demo.
 | `nav.settings` | Paramètres des données | Data settings | Unverified, written by Claude Code |
 | `nav.skip` | Passer au contenu principal | Skip to main content | Unverified, written by Claude Code |
 | `note.fictional` | Systèmes et responsables fictifs | Fictional systems and owners | Provided by the project owner |
+| `note.frameworks` | Le sous-ensemble du NIST AI RMF est ILLUSTRATIF et NON VÉRIFIÉ : les identifiants suivent le NIST AI 100-1, les titres sont des paraphrases, pas le libellé du NIST. Chaque correspondance est proposée et non vérifiée. | The NIST AI RMF subset is ILLUSTRATIVE and UNVERIFIED: the IDs follow NIST AI 100-1, the titles are paraphrases, not NIST wording. Every mapping is proposed and unverified. | Unverified, written by Claude Code |
 | `note.label` | Remarque : | Note: | Unverified, written by Claude Code |
 | `note.monitoring-mapping` | L'association des mesures aux contrôles de la DPAD est proposée et n'est pas encore confirmée par les annotateurs. | Which measures support which DADM checks is proposed and not yet confirmed by the annotators. | Unverified, written by Claude Code |
 | `note.placeholder-break-glass` | La durée de 4 heures de l'accès d'urgence est une valeur PROVISOIRE, pas une politique. | The 4-hour length of break-glass access is a PLACEHOLDER value, not policy. | Unverified, written by Claude Code |

@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     migration_database_url: str = ""
     # Relative paths resolve against the working directory (/app in the container).
     due_dates_path: str = "data/config/due-dates.toml"
+    # Crosswalks between frameworks (OSCAL 1.1.3 profiles with links; scripts/crosswalk.py).
+    crosswalk_dir: str = "data/frameworks/crosswalks"
     # Approval-log checkpoints outside the database (empty disables).
     approval_checkpoint_file: str = "var/checkpoints/approval-log.jsonl"
 

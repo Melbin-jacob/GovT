@@ -1,0 +1,24 @@
+# ILLUSTRATIVE SUBSET, UNVERIFIED: eight NIST AI RMF 1.0 subcategories, to show a second
+# framework loading and linking without code changes (Milestone 9). The IDs follow
+# NIST AI 100-1; every title is a short paraphrase written by Claude Code (the official
+# text was not available), labelled as such. Check IDs, titles and numbering against
+# NIST AI 100-1 before any use.
+SOURCE_DATE = "2026-12-01T00:00:00Z"
+VERSION = "1.0.0"
+GROUP_PREFIX = "nist"
+SOURCE_INSTRUMENT = "nist-ai-rmf"
+SOURCE_VERSION = "1.0"
+SOURCE_META_DIR = "."
+STATEMENT_STATUS = "paraphrase-unverified"
+
+[catalog.en]
+document = "NIST AI Risk Management Framework 1.0 (NIST AI 100-1): illustrative subset"
+href = "https://doi.org/10.6028/NIST.AI.100-1"
+title = "NIST AI RMF 1.0 - illustrative subset, unverified (paraphrased titles)"
+remarks = "ILLUSTRATIVE SUBSET, UNVERIFIED. IDs from NIST AI 100-1; titles are paraphrases by Claude Code, not NIST wording. Generated from {source} by the rulebook golden-set importer."
+
+[catalog.fr]
+document = "Cadre de gestion des risques liés à l'IA du NIST 1.0 (NIST AI 100-1) : sous-ensemble illustratif"
+href = "https://doi.org/10.6028/NIST.AI.100-1"
+title = "NIST AI RMF 1.0 - sous-ensemble illustratif, non vérifié (titres paraphrasés)"
+remarks = "SOUS-ENSEMBLE ILLUSTRATIF, NON VÉRIFIÉ. Identifiants du NIST AI 100-1; les titres sont des paraphrases de Claude Code, pas le libellé du NIST. Généré à partir de {source} par l'importateur de l'ensemble de référence du rulebook."

@@ -18,10 +18,10 @@ not yet tested on a real OpenShift cluster.
 
 | Status | Claims |
 |---|---|
-| Proven | 44 |
+| Proven | 45 |
 | Pending real data | 12 |
 | Pending external review | 8 |
-| Not built | 4 |
+| Not built | 3 |
 | Cut (to be removed from the proposal) | 2 |
 | **Total** | **70** |
 
@@ -71,7 +71,7 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 | RT-08 | Assess and reassess; turn requirements into checks; find non-conformities | Pending real data | `services/assessment-engine/tests`<br>`data/accuracy/synthetic-demo` | Works on synthetic evidence with recorded model replies; accuracy on real evidence not yet measured. |
 | RT-09 | Add, change, version, replace and retire rules; assign them by use or risk | Proven | `services/rulebook/tests/test_api.py`<br>`data/profiles` |  |
 | RT-10 | The five Canadian frameworks | Not built | `data/golden/dadm-section6.csv` | Same as ES-6: Directive section 6 only. |
-| RT-11 | Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo | Not built | `services/rulebook/tests/test_api.py` | Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists. |
+| RT-11 | Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo | Proven | `services/rulebook/tests/test_second_framework.py`<br>`services/control-centre/tests/test_frameworks_screen.py`<br>`data/frameworks/crosswalks/nist-ai-rmf-to-dadm.json` | A second framework loads and links without code changes: an ILLUSTRATIVE, UNVERIFIED NIST AI RMF subset (8 subcategory IDs, paraphrased titles, no NIST wording) is imported from a golden-set CSV, stored like any catalog, and linked to DADM checks by an OSCAL 1.1.3 crosswalk (7 mappings, all proposed and unverified), shown on screen 11. ISO and EU AI Act catalogs are not supplied; OSCAL 1.2's mapping model is for later. |
 | RT-12 | Findings give the requirement, evidence, result and confidence | Proven | `services/assessment-engine/tests`<br>`services/assessment-engine/src/assessment_engine/oscal_ar.py` |  |
 | RT-13 | Link and keep assurance artifacts; record who provided each | Proven | `services/assessment-engine/tests/test_access.py` |  |
 | RT-14 | Met / Partially met / Not met / Not applicable / Unable to determine | Proven | `services/review-desk/tests/test_decisions.py` |  |
@@ -105,7 +105,6 @@ RT requirement traceability, TR trustworthiness, HW how it works.
 
 - **ES-6** Loaded with the five Canadian frameworks the challenge names. Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded.
 - **RT-10** The five Canadian frameworks. Same as ES-6: Directive section 6 only.
-- **RT-11** Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo. Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists.
 - **TR-5** A bilingual terminology list built from the official French texts. No terminology list; French catalog fields come only from the golden set's French columns.
 
 ## Cut (to be removed from the proposal)

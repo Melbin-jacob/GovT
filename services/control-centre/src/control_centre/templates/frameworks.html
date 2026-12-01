@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block notes %}
+{{ m.note('frameworks', t) }}
+{% endblock %}
+{% block content %}
+<p class="lead">{{ t('frameworks.intro') }}</p>
+{% for cw in crosswalks %}
+<section class="card" data-crosswalk="{{ cw.name }}" aria-labelledby="cw-{{ cw.name }}">
+  <h2 id="cw-{{ cw.name }}">{{ t('frameworks.crosswalk', source=cw.source, target=cw.target) }}</h2>
+  <p>{% if cw.source_catalog_stored and cw.target_catalog_stored %}{{ t('frameworks.both_stored') }}{% else %}{{ t('frameworks.not_stored') }}{% endif %}
+    <span class="badge badge-mapping-proposed-unverified">{{ t('monitoring.mapping.proposed-unverified') }}</span></p>
+  <table data-table="crosswalk">
+    <caption>{{ t('frameworks.caption', source=cw.source, target=cw.target) }}</caption>
+    <thead><tr><th scope="col">{{ t('frameworks.col.source') }}</th><th scope="col">{{ t('frameworks.col.relationship') }}</th><th scope="col">{{ t('frameworks.col.target') }}</th><th scope="col">{{ t('frameworks.col.status') }}</th></tr></thead>
+    <tbody>
+    {% for mp in cw.mappings %}
+    <tr data-source="{{ mp.source_control }}" data-target="{{ mp.target_control }}" data-stored="{{ 'yes' if mp.source_stored and mp.target_stored else 'no' }}">
+      <th scope="row"><code>{{ mp.source_control }}</code><br><span class="muted">{{ cw.source_titles.get(mp.source_control, '') }}</span></th>
+      <td>{{ t('frameworks.relationship.' ~ mp.relationship) }}</td>
+      <td><code>{{ mp.target_control }}</code><br><span class="muted">{{ cw.target_titles.get(mp.target_control, '') }}</span></td>
+      <td>{{ t('monitoring.mapping.' ~ mp.status) if mp.status in ('proposed-unverified', 'confirmed') else mp.status }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<p>{{ t('frameworks.none') }}</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,183 @@
+{
+  "profile": {
+    "uuid": "3aa61c08-f5a6-59d2-baf5-a23186881886",
+    "metadata": {
+      "title": "Crosswalk: NIST AI RMF 1.0 (illustrative subset) to DADM section 6 checks",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "crosswalk-source",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "nist-ai-rmf-demo"
+        },
+        {
+          "name": "crosswalk-target",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "dadm-section6"
+        },
+        {
+          "name": "crosswalk-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "proposed-unverified"
+        }
+      ],
+      "remarks": "Every mapping is proposed and unverified (written by Claude Code at the project owner's request); annotators confirm them. OSCAL 1.1.3 has no mapping model: links and properties stand in until the move to OSCAL 1.2."
+    },
+    "imports": [
+      {
+        "href": "../../catalogs/dadm-section6.en.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "DADM-6.3.1-B",
+              "DADM-6.3.2-A",
+              "DADM-6.3.2-B",
+              "DADM-6.3.4-A"
+            ]
+          }
+        ]
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "modify": {
+      "alters": [
+        {
+          "control-id": "DADM-6.3.1-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MEASURE-2.3",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both test performance before or in deployment-like conditions."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MEASURE-2.11",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both evaluate bias before production."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MEASURE-2.3",
+                  "rel": "related",
+                  "text": "MEASURE-2.3 (intersects)"
+                },
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MEASURE-2.11",
+                  "rel": "related",
+                  "text": "MEASURE-2.11 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.2-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MEASURE-2.11",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both look for unfair outcomes."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MEASURE-2.4",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both monitor outcomes in production."
+                },
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MANAGE-4.1",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both call for scheduled monitoring after deployment."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MEASURE-2.11",
+                  "rel": "related",
+                  "text": "MEASURE-2.11 (intersects)"
+                },
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MEASURE-2.4",
+                  "rel": "related",
+                  "text": "MEASURE-2.4 (intersects)"
+                },
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MANAGE-4.1",
+                  "rel": "related",
+                  "text": "MANAGE-4.1 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.2-B",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:GOVERN-1.1",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both concern legal and regulatory obligations."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#GOVERN-1.1",
+                  "rel": "related",
+                  "text": "GOVERN-1.1 (intersects)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control-id": "DADM-6.3.4-A",
+          "adds": [
+            {
+              "position": "ending",
+              "props": [
+                {
+                  "name": "crosswalk",
+                  "ns": "https://egcsgroup.com/ns/oscal",
+                  "value": "nist-ai-rmf-demo:MAP-2.3",
+                  "class": "intersects",
+                  "remarks": "proposed-unverified: Both cover the quality of training data."
+                }
+              ],
+              "links": [
+                {
+                  "href": "../nist-ai-rmf/catalogs/nist-ai-rmf-demo.en.json#MAP-2.3",
+                  "rel": "related",
+                  "text": "MAP-2.3 (intersects)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -25,6 +25,9 @@ down:  ## Stop the stack
 import-golden:  ## Regenerate catalogs from the golden-set CSVs (real and synthetic demo)
 	uv run rulebook import-golden data/golden/dadm-section6.csv
 	uv run rulebook import-golden data/demo/golden/example-widgets.csv --out-dir data/demo/catalogs
+	uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv \
+		--out-dir data/frameworks/nist-ai-rmf/catalogs
+	uv run python scripts/crosswalk.py
 
 migrate:  ## Apply database migrations to RULEBOOK_DATABASE_URL
 	uv run rulebook migrate

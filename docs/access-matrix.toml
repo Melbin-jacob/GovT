@@ -1485,3 +1485,32 @@ functions = ["review_desk/workflow_api.py:sample_rechecks"]
 reads = "the week's accept decisions of every tenant"
 returns = "how many findings each tenant had sampled"
 why = "The weekly job samples every tenant; each sampled finding is a record in that tenant's chain."
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/crosswalks"
+gate = "require"
+roles = ["auditor", "governance-officer", "reviewer", "system-owner", "tenant-admin"]
+services = ["assessment-engine", "connector-hub", "control-centre-service", "review-desk"]
+scope = "shared"
+note = "crosswalks between frameworks (shared reference data, links only)"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/crosswalks/{name}"
+gate = "require"
+roles = ["auditor", "governance-officer", "reviewer", "system-owner", "tenant-admin"]
+services = ["assessment-engine", "connector-hub", "control-centre-service", "review-desk"]
+scope = "shared"
+note = "one crosswalk with its OSCAL profile document"
+
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/frameworks"
+gate = "session"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer"]
+scope = "shared"
+note = "other frameworks and their crosswalks to the Canadian checks"

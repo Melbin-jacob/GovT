@@ -287,9 +287,9 @@ note = "Same as ES-6: Directive section 6 only."
 [[claim]]
 id = "RT-11"
 claim = "Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo"
-status = "not-built"
-evidence = ["services/rulebook/tests/test_api.py"]
-note = "Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists."
+status = "proven"
+evidence = ["services/rulebook/tests/test_second_framework.py", "services/control-centre/tests/test_frameworks_screen.py", "data/frameworks/crosswalks/nist-ai-rmf-to-dadm.json"]
+note = "A second framework loads and links without code changes: an ILLUSTRATIVE, UNVERIFIED NIST AI RMF subset (8 subcategory IDs, paraphrased titles, no NIST wording) is imported from a golden-set CSV, stored like any catalog, and linked to DADM checks by an OSCAL 1.1.3 crosswalk (7 mappings, all proposed and unverified), shown on screen 11. ISO and EU AI Act catalogs are not supplied; OSCAL 1.2's mapping model is for later."
 
 [[claim]]
 id = "RT-12"
