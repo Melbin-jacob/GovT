@@ -36,6 +36,13 @@ def measures_for(run: dict[str, Any]) -> tuple[tuple[str, bool], ...]:
     return DRAFTING_MEASURES if run.get("kind") == "drafting" else MEASURES
 
 
+def catalog_measures(scores: dict[str, Any]) -> tuple[tuple[str, bool], ...]:
+    """Per-framework agreement paths present in one language's scores."""
+    return tuple(
+        (f"catalogs.{name}.agreement", True) for name in sorted(scores.get("catalogs", {}))
+    )
+
+
 def _get(scores: dict[str, Any], path: str) -> float | None:
     value: Any = scores
     for part in path.split("."):
@@ -56,7 +63,10 @@ def baseline_from(run: dict[str, Any], source: str) -> dict[str, Any]:
         "run": run["run"],
         "set_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "measures": {
-            lang: {path: _get(by_lang, path) for path, _ in measures_for(run)}
+            lang: {
+                path: _get(by_lang, path)
+                for path, _ in (*measures_for(run), *catalog_measures(by_lang))
+            }
             for lang, by_lang in scores.items()
         },
     }
@@ -69,8 +79,30 @@ def new_baseline_file(current: dict[str, Any] | None, baseline: dict[str, Any]) 
     return {"format": "govhub-accuracy-baseline/1", "current": baseline, "history": history}
 
 
-def check(run: dict[str, Any], baseline_file: dict[str, Any] | None, source: str) -> dict[str, Any]:
-    """Compare the run with the current baseline. Missing baseline: passes, says so."""
+def missing_catalogs(run: dict[str, Any], source: str, required: list[str]) -> list[str]:
+    """Required frameworks with no case of this label source in the run (any language)."""
+    scores = run["scores"].get(source) or {}
+    present = {name for by_lang in scores.values() for name in by_lang.get("catalogs", {})}
+    return [name for name in required if name not in present]
+
+
+def check(
+    run: dict[str, Any],
+    baseline_file: dict[str, Any] | None,
+    source: str,
+    required_catalogs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Compare the run with the current baseline. Missing baseline: passes, says so,
+    unless a required framework has no case at all."""
+    absent = missing_catalogs(run, source, required_catalogs or [])
+    if absent:
+        return {
+            "passed": False,
+            "baseline": None,
+            "failures": [f"no {source} case for framework {name}" for name in absent],
+            "checked": 0,
+            "golden_set_status": run["golden_set_status"],
+        }
     base = (baseline_file or {}).get("current")
     if not base:
         return {
@@ -91,7 +123,8 @@ def check(run: dict[str, Any], baseline_file: dict[str, Any] | None, source: str
         if current is None:
             failures.append(f"{lang}: no {source} cases in this run")
             continue
-        for path, higher in measures_for(run):
+        paths = (*measures_for(run), *((p, True) for p in measures if p.startswith("catalogs.")))
+        for path, higher in paths:
             was, now = measures.get(path), _get(current, path)
             if was is None:
                 continue

@@ -58,6 +58,12 @@ accuracy:  ## Accuracy harness on the synthetic cases (recorded replies, no mode
 		--out accuracy-output --hardware "recorded replies, no model" --write-latest accuracy-output/latest-drafting.json
 	uv run assessment-engine accuracy gate --run accuracy-output/latest-drafting.json \
 		--baseline data/accuracy/synthetic-demo/drafting/baseline.json --scores synthetic-demo
+	MODEL_GATEWAY_RECORDINGS=data/accuracy/synthetic-canada/recordings MODEL_GATEWAY_MODEL=scripted-fake-v1 \
+		uv run assessment-engine accuracy run --cases data/accuracy/synthetic-canada/cases.csv \
+		--out accuracy-output --hardware "recorded replies, no model" --write-latest accuracy-output/latest-frameworks.json
+	uv run assessment-engine accuracy gate --run accuracy-output/latest-frameworks.json \
+		--baseline data/accuracy/synthetic-canada/baseline.json --scores synthetic-demo \
+		--require-catalogs $(CANADIAN_FRAMEWORKS)
 
 real-run:  ## Both accuracy harnesses on the synthetic cases with a real local model server; writes real-run-output/report.md (no evidence text)
 	uv run python scripts/real_run.py

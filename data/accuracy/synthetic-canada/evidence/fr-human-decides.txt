@@ -1,0 +1,5 @@
+PREUVE FICTIVE (données de démonstration synthétiques) : Outil de présélection des permis d'exemple (fictif)
+
+Conception du processus
+L'outil recommande un résultat; il ne rend jamais de décision.
+Un agent des permis examine chaque recommandation à deux points fixes et prend la décision finale.

@@ -1,0 +1,8 @@
+FICTIONAL EVIDENCE (synthetic demo data): Example Benefits Triage Assistant (fictional)
+
+Decision letters
+Every decision letter explains how the decision was made and the main factors that led to it.
+
+Recourse
+Clients can ask for a review of any decision by phone, by mail or online within 90 days.
+An officer who was not involved in the first decision reviews the file and decides.

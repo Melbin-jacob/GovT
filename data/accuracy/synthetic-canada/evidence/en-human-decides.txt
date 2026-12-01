@@ -1,0 +1,5 @@
+FICTIONAL EVIDENCE (synthetic demo data): Example Permit Eligibility Screener (fictional)
+
+Process design
+The screener recommends an outcome; it never issues a decision.
+A permit officer reviews every recommendation at two set points and makes the final decision.

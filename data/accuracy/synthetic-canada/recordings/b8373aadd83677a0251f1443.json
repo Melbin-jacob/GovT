@@ -1,0 +1,28 @@
+{
+ "task": "assess-judgment-check",
+ "response": {
+  "content": "{\"verdict\": \"met\", \"confidence\": 0.87, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Les clients peuvent demander la révision de toute décision par téléphone, par la poste ou en ligne dans un délai de 90 jours.\", \"reasoning_en\": \"Clients are told how to ask for a review of the decision.\", \"reasoning_fr\": \"Les clients savent comment demander la révision de la décision.\"}",
+  "model_id": "scripted-fake-v1",
+  "logprobs": [
+   {
+    "token": "{\"verdict\": \"",
+    "logprob": 0.0,
+    "top": []
+   },
+   {
+    "token": "met",
+    "logprob": -0.09431067947124129,
+    "top": []
+   },
+   {
+    "token": "\", \"confidence\": 0.87, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Les clients peuvent demander la révision de toute décision par téléphone, par la poste ou en ligne dans un délai de 90 jours.\", \"reasoning_en\": \"Clients are told how to ask for a review of the decision.\", \"reasoning_fr\": \"Les clients savent comment demander la révision de la décision.\"}",
+    "logprob": 0.0,
+    "top": []
+   }
+  ],
+  "prompt_tokens": 189,
+  "completion_tokens": 92,
+  "latency_seconds": 0.0,
+  "recorded": false
+ }
+}

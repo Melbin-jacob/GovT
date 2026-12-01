@@ -1,0 +1,5 @@
+PREUVE FICTIVE (données de démonstration synthétiques) : Classificateur de dossiers d'exemple (fictif)
+
+Communications
+Le personnel et les clients ne sont pas informés que le classificateur utilise l'IA pour trier les dossiers.
+Aucun avis interne ou public concernant le classificateur n'a été diffusé.

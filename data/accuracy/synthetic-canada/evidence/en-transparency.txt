@@ -1,0 +1,5 @@
+FICTIONAL EVIDENCE (synthetic demo data): Example Benefits Triage Assistant (fictional)
+
+Public description
+The program's web page describes the assistant and says that it sorts applications by urgency.
+The department has not yet published the results of its impact assessment for this system.

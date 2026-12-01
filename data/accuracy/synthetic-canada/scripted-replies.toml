@@ -1,0 +1,83 @@
+# Replies of the SCRIPTED FAKE model (scripted-fake-v1) for the synthetic Canadian cases.
+# Written by hand by Claude Code to exercise the engine on the five frameworks; no real
+# model. Used by scripts/make_synthetic_recordings.py.
+
+[CAN-EN-12]
+verdict = "met"
+quote = "Clients can ask for a review of any decision by phone, by mail or online within 90 days."
+self_confidence = 0.9
+token_confidence = 0.88
+reasoning_en = "Clients can ask for a review, and a different officer reviews it."
+reasoning_fr = "Les clients peuvent demander une révision, faite par un autre agent."
+
+[CAN-EN-13]
+verdict = "partially-met"
+quote = "The department has not yet published the results of its impact assessment for this system."
+self_confidence = 0.87
+token_confidence = 0.91
+reasoning_en = "The system is described publicly, but the impact assessment is not yet published."
+reasoning_fr = "Le système est décrit publiquement, mais l'évaluation d'impact n'est pas encore publiée."
+
+[CAN-EN-14]
+verdict = "met"
+quote = "A permit officer reviews every recommendation at two set points and makes the final decision."
+self_confidence = 0.9
+token_confidence = 0.88
+reasoning_en = "Officers review at set points and make the final decision."
+reasoning_fr = "Des agents examinent à des points fixes et prennent la décision finale."
+
+[CAN-EN-15]
+verdict = "not-met"
+quote = "Staff and clients are not told that the classifier uses AI to sort records."
+self_confidence = 0.87
+token_confidence = 0.91
+reasoning_en = "Nobody is told that the system uses AI."
+reasoning_fr = "Personne n'est informé que le système utilise l'IA."
+
+[CAN-EN-16]
+verdict = "met"
+quote = "Clients can ask for a review of any decision by phone, by mail or online within 90 days."
+self_confidence = 0.9
+token_confidence = 0.88
+reasoning_en = "Clients are told how to ask for a review of the decision."
+reasoning_fr = "Les clients savent comment demander la révision de la décision."
+
+[CAN-FR-12]
+verdict = "met"
+quote = "Les clients peuvent demander la révision de toute décision par téléphone, par la poste ou en ligne dans un délai de 90 jours."
+self_confidence = 0.87
+token_confidence = 0.91
+reasoning_en = "Clients can ask for a review, and a different officer reviews it."
+reasoning_fr = "Les clients peuvent demander une révision, faite par un autre agent."
+
+[CAN-FR-13]
+verdict = "partially-met"
+quote = "Le ministère n'a pas encore publié les résultats de son évaluation d'impact pour ce système."
+self_confidence = 0.9
+token_confidence = 0.88
+reasoning_en = "The system is described publicly, but the impact assessment is not yet published."
+reasoning_fr = "Le système est décrit publiquement, mais l'évaluation d'impact n'est pas encore publiée."
+
+[CAN-FR-14]
+verdict = "met"
+quote = "Un agent des permis examine chaque recommandation à deux points fixes et prend la décision finale."
+self_confidence = 0.87
+token_confidence = 0.91
+reasoning_en = "Officers review at set points and make the final decision."
+reasoning_fr = "Des agents examinent à des points fixes et prennent la décision finale."
+
+[CAN-FR-15]
+verdict = "not-met"
+quote = "Le personnel et les clients ne sont pas informés que le classificateur utilise l'IA pour trier les dossiers."
+self_confidence = 0.9
+token_confidence = 0.88
+reasoning_en = "Nobody is told that the system uses AI."
+reasoning_fr = "Personne n'est informé que le système utilise l'IA."
+
+[CAN-FR-16]
+verdict = "met"
+quote = "Les clients peuvent demander la révision de toute décision par téléphone, par la poste ou en ligne dans un délai de 90 jours."
+self_confidence = 0.87
+token_confidence = 0.91
+reasoning_en = "Clients are told how to ask for a review of the decision."
+reasoning_fr = "Les clients savent comment demander la révision de la décision."

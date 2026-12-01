@@ -1,0 +1,28 @@
+{
+ "task": "assess-judgment-check",
+ "response": {
+  "content": "{\"verdict\": \"not-met\", \"confidence\": 0.9, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Le personnel et les clients ne sont pas informés que le classificateur utilise l'IA pour trier les dossiers.\", \"reasoning_en\": \"Nobody is told that the system uses AI.\", \"reasoning_fr\": \"Personne n'est informé que le système utilise l'IA.\"}",
+  "model_id": "scripted-fake-v1",
+  "logprobs": [
+   {
+    "token": "{\"verdict\": \"",
+    "logprob": 0.0,
+    "top": []
+   },
+   {
+    "token": "not-met",
+    "logprob": -0.12783337150988489,
+    "top": []
+   },
+   {
+    "token": "\", \"confidence\": 0.9, \"cited_passage_id\": \"P1\", \"cited_quote\": \"Le personnel et les clients ne sont pas informés que le classificateur utilise l'IA pour trier les dossiers.\", \"reasoning_en\": \"Nobody is told that the system uses AI.\", \"reasoning_fr\": \"Personne n'est informé que le système utilise l'IA.\"}",
+    "logprob": 0.0,
+    "top": []
+   }
+  ],
+  "prompt_tokens": 133,
+  "completion_tokens": 81,
+  "latency_seconds": 0.0,
+  "recorded": false
+ }
+}

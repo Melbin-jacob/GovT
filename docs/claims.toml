@@ -46,9 +46,9 @@ note = "Plain containers, no cloud-specific service; tested on kind only. Hostin
 [[claim]]
 id = "ES-6"
 claim = "Loaded with the five Canadian frameworks the challenge names"
-status = "not-built"
-evidence = ["data/golden/dadm-section6.csv"]
-note = "Only Directive on Automated Decision-Making section 6 (draft golden set). The other four frameworks and the rest of the Directive are not loaded."
+status = "proven"
+evidence = ["data/golden", "services/rulebook/tests/test_canadian_frameworks.py", "shared/tests/test_applicability.py", "services/rulebook/tests/test_impact_applicability.py", "shared/tests/test_crosswalk_canada.py", "services/assessment-engine/tests/test_rollup.py", "services/assessment-engine/tests/test_frameworks_harness.py", ".github/workflows/ci.yml", "deploy/scripts/kind-e2e.sh"]
+note = "Five golden-set catalogs in English and French (Milestone 10): Directive on Automated Decision-Making section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles (83 checks). Each imports deterministically, stores through the API, links through the Canadian crosswalk and is assessed and gated per framework. Limits: DRAFT GOLDEN SET (check wording is the project owner's paraphrase pending verification; annotator columns empty); only DADM section 6 and the selected clauses of the others; crosswalk links and new rules are unverified."
 
 [[claim]]
 id = "ES-7"
@@ -280,9 +280,9 @@ evidence = ["services/rulebook/tests/test_api.py", "data/profiles"]
 [[claim]]
 id = "RT-10"
 claim = "The five Canadian frameworks"
-status = "not-built"
-evidence = ["data/golden/dadm-section6.csv"]
-note = "Same as ES-6: Directive section 6 only."
+status = "proven"
+evidence = ["data/golden", "services/rulebook/tests/test_canadian_frameworks.py", "shared/tests/test_applicability.py", "services/rulebook/tests/test_impact_applicability.py", "shared/tests/test_crosswalk_canada.py", "services/assessment-engine/tests/test_rollup.py", "services/assessment-engine/tests/test_frameworks_harness.py", ".github/workflows/ci.yml", "deploy/scripts/kind-e2e.sh"]
+note = "Same as ES-6: all five loaded and tested (draft golden set; DADM section 6 only)."
 
 [[claim]]
 id = "RT-11"

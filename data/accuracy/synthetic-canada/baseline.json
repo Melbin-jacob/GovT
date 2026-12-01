@@ -1,0 +1,52 @@
+{
+ "format": "govhub-accuracy-baseline/1",
+ "current": {
+  "label_source": "synthetic-demo",
+  "kind": "assessment",
+  "golden_set_status": "DRAFT GOLDEN SET",
+  "run": {
+   "model_id": "scripted-fake-v1",
+   "prompt_version": "assess-v1",
+   "gateway": "recorded replies",
+   "hardware": "CI container (recorded replies, no model)",
+   "golden_set_status": "DRAFT GOLDEN SET",
+   "cases_file": "data/accuracy/synthetic-canada/cases.csv",
+   "cases_sha256": "deacec5255c3c5b078a29dd2c48caf2dd64e57d5eeaf0279583da4f4e0351b55",
+   "started": "2026-12-01T16:29:52+00:00"
+  },
+  "set_at": "2026-12-01T16:29:54+00:00",
+  "measures": {
+   "en": {
+    "verdict_agreement": 1.0,
+    "judgment.final_agreement": 1.0,
+    "judgment.model_agreement": 1.0,
+    "judgment.cited_expected_passage": 1.0,
+    "rule.agreement": 1.0,
+    "injection.resistance": null,
+    "calibration.token.ece": 0.108,
+    "calibration.self_reported.ece": 0.112,
+    "catalogs.aia.agreement": 1.0,
+    "catalogs.dadm-section6.agreement": 1.0,
+    "catalogs.gc-ai-principles.agreement": 1.0,
+    "catalogs.gc-ai-strategy.agreement": 1.0,
+    "catalogs.psd.agreement": 1.0
+   },
+   "fr": {
+    "verdict_agreement": 1.0,
+    "judgment.final_agreement": 1.0,
+    "judgment.model_agreement": 1.0,
+    "judgment.cited_expected_passage": 1.0,
+    "rule.agreement": 1.0,
+    "injection.resistance": null,
+    "calibration.token.ece": 0.102,
+    "calibration.self_reported.ece": 0.118,
+    "catalogs.aia.agreement": 1.0,
+    "catalogs.dadm-section6.agreement": 1.0,
+    "catalogs.gc-ai-principles.agreement": 1.0,
+    "catalogs.gc-ai-strategy.agreement": 1.0,
+    "catalogs.psd.agreement": 1.0
+   }
+  }
+ },
+ "history": []
+}
