@@ -48,7 +48,7 @@ id = "ES-6"
 claim = "Loaded with the five Canadian frameworks the challenge names"
 status = "proven"
 evidence = ["data/golden", "services/rulebook/tests/test_canadian_frameworks.py", "shared/tests/test_applicability.py", "services/rulebook/tests/test_impact_applicability.py", "shared/tests/test_crosswalk_canada.py", "services/assessment-engine/tests/test_rollup.py", "services/assessment-engine/tests/test_frameworks_harness.py", ".github/workflows/ci.yml", "deploy/scripts/kind-e2e.sh"]
-note = "Five golden-set catalogs in English and French (Milestone 10): Directive on Automated Decision-Making section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles (83 checks). Each imports deterministically, stores through the API, links through the Canadian crosswalk and is assessed and gated per framework. Limits: DRAFT GOLDEN SET (check wording is the project owner's paraphrase pending verification; annotator columns empty); only DADM section 6 and the selected clauses of the others; crosswalk links and new rules are unverified."
+note = "Proven for multi-framework support only, not for accuracy (see RT-10A). Five golden-set catalogs in English and French (Milestone 10): Directive on Automated Decision-Making section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles (83 checks). Each imports deterministically, stores through the API, links through the Canadian crosswalk and is assessed and gated per framework. Limits: DRAFT GOLDEN SET (check wording is the project owner's paraphrase pending verification; annotator columns empty); only DADM section 6 and the selected clauses of the others; crosswalk links and new rules are unverified."
 
 [[claim]]
 id = "ES-7"
@@ -282,7 +282,14 @@ id = "RT-10"
 claim = "The five Canadian frameworks"
 status = "proven"
 evidence = ["data/golden", "services/rulebook/tests/test_canadian_frameworks.py", "shared/tests/test_applicability.py", "services/rulebook/tests/test_impact_applicability.py", "shared/tests/test_crosswalk_canada.py", "services/assessment-engine/tests/test_rollup.py", "services/assessment-engine/tests/test_frameworks_harness.py", ".github/workflows/ci.yml", "deploy/scripts/kind-e2e.sh"]
-note = "Same as ES-6: all five loaded and tested (draft golden set; DADM section 6 only)."
+note = "Proven for multi-framework support only, as ES-6: all five load, store, link, assess and gate in tests (draft golden set; DADM section 6 only). Accuracy on the four new frameworks is a separate, pending claim (RT-10A)."
+
+[[claim]]
+id = "RT-10A"
+claim = "Assessment accuracy on the four new frameworks (psd, aia, gc-ai-strategy, gc-ai-principles), measured with a real model"
+status = "pending-real-data"
+evidence = ["data/accuracy/synthetic-canada", "services/assessment-engine/tests/test_frameworks_harness.py", "scripts/real_run.py"]
+note = "Untested with a real model. The only cases are synthetic (written by Claude Code, NOT human labels) with a scripted fake model's recorded replies: they show the pipeline handles every framework, and their 100% agreement says nothing about accuracy. Needs human-labelled cases on these frameworks and a run of make real-run (gated per framework)."
 
 [[claim]]
 id = "RT-11"

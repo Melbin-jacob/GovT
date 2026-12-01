@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-876 strings: 3 provided by the project owner, 873 unverified.
+880 strings: 3 provided by the project owner, 877 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -372,6 +372,9 @@ strings before any use outside the demo.
 | `frameworks.crosswalk` | {source} vers {target} | {source} to {target} | Unverified, written by Claude Code |
 | `frameworks.crosswalk_many` | Liens entre {count} cadres | Links between {count} frameworks | Unverified, written by Claude Code |
 | `frameworks.intro` | Un second cadre est chargé comme n'importe quel catalogue. Une table de correspondance indique quel contrôle se rattache à quel contrôle canadien, et comment. Elle ne montre que des liens : elle ne modifie jamais un contrôle ni une constatation. | A second framework is loaded like any catalog. A crosswalk says which of its controls relates to which Canadian check, and how. It shows links only: it never changes a check or a finding. | Unverified, written by Claude Code |
+| `frameworks.link.confirmed` | Lien confirmé par les annotateurs | Link confirmed by annotators | Unverified, written by Claude Code |
+| `frameworks.link.proposed-unverified` | Lien proposé, non vérifié | Proposed link, unverified | Unverified, written by Claude Code |
+| `frameworks.links_unverified` | Chaque lien est une proposition, non vérifiée tant que les annotateurs ne l'ont pas confirmée | Every link is a proposal, unverified until annotators confirm it | Unverified, written by Claude Code |
 | `frameworks.none` | Aucune correspondance n'est configurée. | No crosswalk is configured. | Unverified, written by Claude Code |
 | `frameworks.not_stored` | Un catalogue de cette correspondance n'est pas encore enregistré dans le recueil de règles. | A catalog of this crosswalk is not stored in the rulebook yet. | Unverified, written by Claude Code |
 | `frameworks.related` | Contrôles liés : une même preuve peut servir aux deux | Related checks: one piece of evidence can serve both | Unverified, written by Claude Code |
@@ -908,5 +911,6 @@ them alongside the golden set.
 | `example-widgets rule WID-6.4.2` | Respecté lorsqu'un rapport annuel sur les widgets en service a été publié au cours des 365 derniers jours. | Met when an annual report on widgets in service was published within the last 365 days. | Unverified, written by Claude Code |
 | `gc-ai-principles fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
 | `gc-ai-principles rule GP-11` | Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle a des dossiers de formation; partiellement respecté lorsque certains rôles en ont. | Same facts as DADM-6.3.8. Met when every role has training records; partially met when some roles do. | Unverified, written by Claude Code |
+| `gc-ai-strategy fact approved_tool_used` | Les employés utilisent le système au moyen d'un outil approuvé par le ministère | Employees use the system through a tool approved by the department | Unverified, written by Claude Code |
 | `gc-ai-strategy fact roles_trained_ratio` | Proportion des rôles (développer, utiliser, gérer, décider) ayant des dossiers de formation (0 à 1) | Share of roles (develop, use, manage, decide) with training records (0 to 1) | Unverified, written by Claude Code |
-| `gc-ai-strategy rule STRAT-EXP-03` | Mêmes faits que DADM-6.3.8. Respecté lorsque chaque rôle qui utilise le système a des dossiers de formation; partiellement respecté lorsque certains en ont. | Same facts as DADM-6.3.8. Met when every role using the system has training records; partially met when some do. | Unverified, written by Claude Code |
+| `gc-ai-strategy rule STRAT-EXP-03` | Exige les deux volets du contrôle : un outil approuvé et la formation (le fait sur la formation est commun avec DADM-6.3.8). Respecté lorsque l'outil est approuvé et que chaque rôle qui utilise le système a des dossiers de formation; partiellement respecté lorsque l'outil est approuvé et que certains rôles en ont. | Needs both halves of the check: an approved tool, and training (the training fact is shared with DADM-6.3.8). Met when the tool is approved and every role using the system has training records; partially met when the tool is approved and some roles do. | Unverified, written by Claude Code |

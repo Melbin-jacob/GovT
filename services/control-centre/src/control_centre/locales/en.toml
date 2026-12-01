@@ -731,3 +731,6 @@
 "frameworks.rollup_targets" = "{count} check(s) of {catalog}"
 "frameworks.related" = "Related checks: one piece of evidence can serve both"
 "frameworks.relationship.rolls-up" = "rolls up"
+"frameworks.link.proposed-unverified" = "Proposed link, unverified"
+"frameworks.link.confirmed" = "Link confirmed by annotators"
+"frameworks.links_unverified" = "Every link is a proposal, unverified until annotators confirm it"

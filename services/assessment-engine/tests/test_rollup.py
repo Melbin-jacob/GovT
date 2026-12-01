@@ -118,6 +118,10 @@ def test_one_fact_serves_every_duplicate_training_check(ae_db: Session) -> None:
     ae_db.add(SystemFact(system_id=SYSTEM, tenant=None, name="roles_trained_ratio", value=1.0,
                          source="training register", recorded_by="test",
                          recorded_at=T0))  # fmt: skip
+    # STRAT-EXP-03 also needs its own approved-tool fact (test_strategy_rules.py).
+    ae_db.add(SystemFact(system_id=SYSTEM, tenant=None, name="approved_tool_used", value=True,
+                         source="tool register", recorded_by="test",
+                         recorded_at=T0))  # fmt: skip
     ae_db.add(SystemFact(system_id=SYSTEM, tenant=None, name="impact_level", value=3,
                          source="AIA", recorded_by="test", recorded_at=T0))  # fmt: skip
     ae_db.flush()
@@ -128,7 +132,7 @@ def test_one_fact_serves_every_duplicate_training_check(ae_db: Session) -> None:
     for catalog, cid in checks.items():
         row = _run(ae_db, catalog, [cid])[cid]
         assert (row.method, row.verdict) == ("rule", "met"), (catalog, row.detail)
-        assert row.detail["facts_used"] == {"roles_trained_ratio": 1.0}
+        assert row.detail["facts_used"]["roles_trained_ratio"] == 1.0  # the one shared fact
         related = {(r["catalog"], r["control"]) for r in row.detail["related"]}
         assert related == RELATED_TRAINING[cid], cid
         assert all(r["status"] == "proposed-unverified" for r in row.detail["related"])
