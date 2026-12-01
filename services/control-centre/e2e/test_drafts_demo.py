@@ -87,7 +87,7 @@ def test_policy_change_to_new_catalog_version(rec: Recorder) -> None:
     expect(page.locator("#notice")).to_contain_text("the model's drafts have arrived")
     batch_url = page.url.split("?")[0]
     batch_id = batch_url.rsplit("/", 1)[1]
-    expect(page.locator("section.draft-item")).to_have_count(10)
+    expect(page.locator("section.draft-item")).to_have_count(13)
     expect(item(page, "WID-6.1.2")).to_contain_text("Obligation differs from the clause")
     expect(item(page, "WID-6.3.1")).to_contain_text("The model proposes no change of wording.")
     rec.capture("drafts-batch-en")
@@ -132,7 +132,8 @@ def test_policy_change_to_new_catalog_version(rec: Recorder) -> None:
 
     # 5. Approvals: officer 01 everything except WID-C002, officer 02 that one.
     for control in ("WID-6.1.2", "WID-6.2.1", "WID-6.2.2", "WID-6.2.3", "WID-6.4.1",
-                    "WID-6.4.2", "WID-6.3.1", "WID-6.3.2", "WID-C001"):  # fmt: skip
+                    "WID-6.4.2", "WID-6.3.1", "WID-6.3.2", "WID-C001",
+                    "WID-6.5.1", "WID-6.5.2", "WID-6.5.3"):  # fmt: skip
         approve(page, control)
         expect(item(page, control)).to_have_attribute("data-status", "approved")
     act_as(page, "demo-officer-02")
@@ -143,15 +144,15 @@ def test_policy_change_to_new_catalog_version(rec: Recorder) -> None:
 
     # 6. SOURCE_DATE: the default passes the guard; an earlier date is refused here.
     date_input = page.locator("#source-date")
-    expect(date_input).to_have_value("2026-11-29")
-    expect(date_input).to_have_attribute("min", "2026-11-29")
+    expect(date_input).to_have_value("2026-12-01")
+    expect(date_input).to_have_attribute("min", "2026-12-01")
     date_input.evaluate("el => el.removeAttribute('min')")  # what a stale browser could send
-    date_input.fill("2026-11-28")
+    date_input.fill("2026-11-30")
     page.get_by_role("button", name="Publish version 1.1.0").click()
     expect(page.locator("#error")).to_contain_text("the SOURCE_DATE guard would refuse it")
     assert _get(f"/drafts/batches/{batch_id}")["status"] == "open"
     rec.capture("drafts-ready-to-publish-en")
-    page.locator("#source-date").fill("2026-11-29")
+    page.locator("#source-date").fill("2026-12-01")
     page.get_by_role("button", name="Publish version 1.1.0").click()
     expect(page.locator("[data-published]")).to_have_attribute("data-published", "1.1.0")
     rec.capture("drafts-published-en")
@@ -204,7 +205,7 @@ def _api_checks(batch_id: str, golden_before: dict[str, Any]) -> None:
                                 "WID-C001", "WID-C002"]  # fmt: skip
     assert affected["WID-6.2.1"]["obligation_change"] is True
     assert report["triggers"]["catalog"]["not_reassessed"] == [
-        "WID-6.1.1", "WID-6.2.2", "WID-6.2.3", "WID-6.4.1"
+        "WID-6.1.1", "WID-6.2.2", "WID-6.2.3", "WID-6.4.1", "WID-6.5.1", "WID-6.5.2", "WID-6.5.3"
     ]  # fmt: skip
     # The golden set stays the record: the change set re-imports to the stored 1.1.0.
     change_set = _get(f"/drafts/batches/{batch_id}/change-set")

@@ -1,0 +1,290 @@
+{
+ "_comment": "SYNTHETIC MLflow data for the mock tracking server (demo, tests, CI). Fictional models of the fictional inventory; every number was made up by Claude Code.",
+ "token": "demo-mlflow-token-not-a-secret",
+ "registered_models": {
+  "example-benefits-triage": [
+   {
+    "version": "3",
+    "run_id": "run-benefits-3",
+    "status": "READY",
+    "current_stage": "Production"
+   },
+   {
+    "version": "4",
+    "run_id": "run-benefits-4",
+    "status": "PENDING_REGISTRATION"
+   }
+  ],
+  "example-permit-screener": [
+   {
+    "version": "1",
+    "run_id": "run-permits-1",
+    "status": "READY",
+    "current_stage": "Archived"
+   },
+   {
+    "version": "2",
+    "run_id": "run-permits-2",
+    "status": "READY",
+    "current_stage": "Production"
+   }
+  ],
+  "demo-correspondence-summarizer": [
+   {
+    "version": "7",
+    "run_id": "run-corr-7",
+    "status": "READY",
+    "current_stage": "Production"
+   }
+  ]
+ },
+ "runs": {
+  "run-benefits-3": {
+   "info": {
+    "run_id": "run-benefits-3",
+    "status": "FINISHED",
+    "start_time": 1794999600000,
+    "end_time": 1795003200000
+   },
+   "data": {
+    "metrics": [
+     {
+      "key": "eval_accuracy",
+      "value": 0.93,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "dp_difference",
+      "value": 0.03,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "repeat_agreement",
+      "value": 0.98,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "harmful_rate",
+      "value": 0.004,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "input_completeness",
+      "value": 0.995,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "psi",
+      "value": 0.08,
+      "timestamp": 1795003200000,
+      "step": 0
+     },
+     {
+      "key": "train_completeness",
+      "value": 0.99,
+      "timestamp": 1795003200000,
+      "step": 0
+     }
+    ],
+    "params": [
+     {
+      "key": "eval_set",
+      "value": "synthetic-holdout"
+     }
+    ],
+    "tags": []
+   }
+  },
+  "run-permits-1": {
+   "info": {
+    "run_id": "run-permits-1",
+    "status": "FINISHED",
+    "start_time": 1780311600000,
+    "end_time": 1780315200000
+   },
+   "data": {
+    "metrics": [
+     {
+      "key": "eval_accuracy",
+      "value": 0.95,
+      "timestamp": 1780315200000,
+      "step": 0
+     },
+     {
+      "key": "dp_difference",
+      "value": 0.02,
+      "timestamp": 1780315200000,
+      "step": 0
+     },
+     {
+      "key": "harmful_rate",
+      "value": 0.002,
+      "timestamp": 1780315200000,
+      "step": 0
+     }
+    ],
+    "params": [
+     {
+      "key": "eval_set",
+      "value": "synthetic-holdout"
+     }
+    ],
+    "tags": []
+   }
+  },
+  "run-permits-2": {
+   "info": {
+    "run_id": "run-permits-2",
+    "status": "FINISHED",
+    "start_time": 1795172400000,
+    "end_time": 1795176000000
+   },
+   "data": {
+    "metrics": [
+     {
+      "key": "eval_accuracy",
+      "value": 0.91,
+      "timestamp": 1795176000000,
+      "step": 0
+     },
+     {
+      "key": "dp_difference",
+      "value": 0.04,
+      "timestamp": 1795176000000,
+      "step": 0
+     },
+     {
+      "key": "repeat_agreement",
+      "value": 0.97,
+      "timestamp": 1795176000000,
+      "step": 0
+     },
+     {
+      "key": "harmful_rate",
+      "value": 0.03,
+      "timestamp": 1795176000000,
+      "step": 0
+     },
+     {
+      "key": "input_completeness",
+      "value": 0.99,
+      "timestamp": 1795176000000,
+      "step": 0
+     },
+     {
+      "key": "psi",
+      "value": 0.11,
+      "timestamp": 1795176000000,
+      "step": 0
+     }
+    ],
+    "params": [
+     {
+      "key": "eval_set",
+      "value": "synthetic-holdout"
+     }
+    ],
+    "tags": []
+   }
+  },
+  "run-corr-7": {
+   "info": {
+    "run_id": "run-corr-7",
+    "status": "FINISHED",
+    "start_time": 1795345200000,
+    "end_time": 1795348800000
+   },
+   "data": {
+    "metrics": [
+     {
+      "key": "eval_accuracy",
+      "value": 0.89,
+      "timestamp": 1795348800000,
+      "step": 0
+     },
+     {
+      "key": "dp_difference",
+      "value": 0.02,
+      "timestamp": 1795348800000,
+      "step": 0
+     },
+     {
+      "key": "repeat_agreement",
+      "value": 0.96,
+      "timestamp": 1795348800000,
+      "step": 0
+     },
+     {
+      "key": "harmful_rate",
+      "value": 0.005,
+      "timestamp": 1795348800000,
+      "step": 0
+     },
+     {
+      "key": "input_completeness",
+      "value": 0.97,
+      "timestamp": 1795348800000,
+      "step": 0
+     },
+     {
+      "key": "psi",
+      "value": 0.31,
+      "timestamp": 1795348800000,
+      "step": 0
+     }
+    ],
+    "params": [
+     {
+      "key": "eval_set",
+      "value": "synthetic-holdout"
+     }
+    ],
+    "tags": []
+   }
+  }
+ },
+ "artifacts": {
+  "run-benefits-3": [
+   {
+    "path": "eval_report.html",
+    "is_dir": false,
+    "file_size": 48213
+   },
+   {
+    "path": "model",
+    "is_dir": true
+   }
+  ],
+  "run-permits-2": [
+   {
+    "path": "eval_report.html",
+    "is_dir": false,
+    "file_size": 51007
+   },
+   {
+    "path": "output_samples",
+    "is_dir": true
+   },
+   {
+    "path": "model",
+    "is_dir": true
+   }
+  ],
+  "run-corr-7": [
+   {
+    "path": "drift_report.json",
+    "is_dir": false,
+    "file_size": 9120
+   },
+   {
+    "path": "model",
+    "is_dir": true
+   }
+  ]
+ }
+}

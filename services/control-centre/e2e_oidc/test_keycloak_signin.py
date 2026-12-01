@@ -61,7 +61,7 @@ def test_french_sign_in_as_a_tenant_admin(rec: Recorder) -> None:
     expect(page.locator('[data-user="demo-tenant-admin-01"]')).to_be_visible()
     expect(page.locator(".user-row")).to_contain_text("administrateur du locataire")
     # Group /govhub/office-fictional-permits/tenant-admin: this tenant's settings, editable.
-    expect(page.locator(f"#tenant-{PERMITS} form")).to_be_visible()
+    expect(page.locator(f"#tenant-{PERMITS} form[data-form=data-settings]")).to_be_visible()
     rec.capture("oidc-fr-settings")
     page.locator("form.sign-out button").click()
     page.goto("/fr/settings")

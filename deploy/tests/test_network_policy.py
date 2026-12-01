@@ -1,5 +1,6 @@
 """The rendered NetworkPolicies, evaluated: who may open a connection to whom. The result
 must be exactly the network rules of CLAUDE.md (only connector-hub reaches ServiceNow,
+MLflow and notification destinations,
 only control-centre the sign-in provider, only assessment-engine the model server; calls
 between services only where the code makes them; everything else denied). CI's kind job
 then checks that a real cluster enforces them."""
@@ -21,6 +22,11 @@ CALLS = {  # what the code calls (CLAUDE.md, docs/identity.md)
     ("review-desk", "assessment-engine"), ("review-desk", "connector-hub"),
     ("assessment-engine", "rulebook"), ("assessment-engine", "review-desk"),
     ("connector-hub", "rulebook"), ("housekeeping", "assessment-engine"),
+    # The monitoring sweep (breaches -> report -> tasks -> findings), Milestone 9.
+    ("housekeeping", "rulebook"), ("housekeeping", "review-desk"),
+    ("housekeeping", "connector-hub"),
+    # MLflow results go to the assessment engine (Milestone 9).
+    ("connector-hub", "assessment-engine"),
 }  # fmt: skip
 
 
@@ -97,7 +103,8 @@ def test_calls_between_services_are_exactly_what_the_code_makes() -> None:
 @pytest.mark.parametrize(
     ("target", "port", "only"),
     [("mock-servicenow", 8000, "connector-hub"), ("fake-model", 8000, "assessment-engine"),
-     ("keycloak", 8080, "control-centre")],
+     ("keycloak", 8080, "control-centre"), ("mock-mlflow", 8000, "connector-hub"),
+     ("mock-receivers", 8000, "connector-hub"), ("mock-receivers", 2525, "connector-hub")],
 )  # fmt: skip
 def test_each_external_stand_in_has_exactly_one_client(target: str, port: int, only: str) -> None:
     policies, pods = _setup("values-demo.yaml", sets=("demo.keycloak.enabled=true",))
@@ -109,6 +116,10 @@ def test_each_external_stand_in_has_exactly_one_client(target: str, port: int, o
 @pytest.mark.parametrize(
     ("address", "port", "only"),
     [("203.0.113.10", 443, {"connector-hub"}),      # ServiceNow (documentation range)
+     ("192.0.2.20", 443, {"connector-hub"}),        # MLflow (documentation range)
+     ("192.0.2.200", 443, {"connector-hub"}),       # webhooks and Teams (documentation range)
+     ("192.0.2.200", 587, {"connector-hub"}),       # the SMTP relay
+     ("192.0.2.20", 587, set()),                    # MLflow's range: no SMTP port
      ("198.51.100.5", 443, {"control-centre"}),     # the sign-in provider
      ("10.20.4.4", 8000, {"assessment-engine"}),    # the model server
      ("8.8.8.8", 443, set()),                       # anything else on the internet
@@ -125,8 +136,9 @@ def test_only_database_clients_reach_postgres() -> None:
     clients = {name for name, labels in pods.items()
                if name != "postgres" and allowed(policies, labels, pods["postgres"], 5432)}  # fmt: skip
     assert clients == {"rulebook", "review-desk", "assessment-engine", "control-centre",
-                       "housekeeping", "postgres-init", "migrate-rulebook", "migrate-review-desk",
-                       "migrate-assessment-engine", "migrate-control-centre"}  # fmt: skip
+                       "connector-hub", "housekeeping", "postgres-init", "migrate-rulebook",
+                       "migrate-review-desk", "migrate-assessment-engine",
+                       "migrate-control-centre", "migrate-connector-hub"}  # fmt: skip
 
 
 def test_every_hub_pod_is_isolated_both_ways() -> None:

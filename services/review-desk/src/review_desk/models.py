@@ -31,6 +31,9 @@ STATES = (
     "accepted-with-remediation",
     "rejected",
     "overridden",
+    # Milestone 9: after a fix, the engine proposes closure; a person confirms.
+    "closure-proposed",
+    "closed",
 )
 
 
@@ -77,6 +80,61 @@ class Finding(Base):
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     state: Mapped[str] = mapped_column(String(30))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Past its due date without a decision: escalated once to the tenant's governance lead.
+    escalated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    escalated_to: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # The engine's re-check after a fix (HW-1): its draft, and the state before a proposed
+    # closure (a rejected closure goes back to it).
+    recheck: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+
+
+class GovernanceLead(Base):
+    """The person a tenant names to confirm staged rollouts and receive escalations."""
+
+    __tablename__ = "governance_leads"
+
+    tenant: Mapped[str] = mapped_column(String(100), primary_key=True)
+    person: Mapped[str] = mapped_column(String(200))
+    set_by: Mapped[str] = mapped_column(String(200))
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RolloutPlan(Base):
+    """A staged plan for a tenant whose review effort exceeds its weekly capacity:
+    waves of findings (highest impact first) with later due dates. Proposed by code;
+    due dates change only when the governance lead confirms it."""
+
+    __tablename__ = "rollout_plans"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    status: Mapped[str] = mapped_column(String(12))  # proposed | confirmed | superseded
+    basis: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    waves: Mapped[list[Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RecheckItem(Base):
+    """One accepted finding sampled for a blind second review. The first decision is kept
+    here for the comparison and never shown to the second reviewer."""
+
+    __tablename__ = "recheck_items"
+    __table_args__ = (UniqueConstraint("finding_id", "week"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(100), index=True)
+    finding_id: Mapped[str] = mapped_column(String(36), index=True)
+    week: Mapped[str] = mapped_column(String(10))  # ISO week, e.g. 2026-W49
+    first_reviewer: Mapped[str] = mapped_column(String(200))
+    first_verdict: Mapped[str] = mapped_column(String(30))
+    status: Mapped[str] = mapped_column(String(10))  # open | done
+    second_reviewer: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    second_verdict: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    agrees: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ReviewSession(Base):

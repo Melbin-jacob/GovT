@@ -1,0 +1,36 @@
+# Review workflow settings (Milestone 9).
+#
+# PLACEHOLDER VALUES - NOT POLICY. Chosen by Claude Code at the project owner's request so
+# the demo runs; each department sets its own.
+
+[rollout]
+# When a department's open findings need more reviewer hours than its weekly capacity
+# (review-rate.toml), code proposes waves sized to that capacity, highest impact first;
+# each later wave's due dates move this many weeks. Only the governance lead confirms.
+extension_weeks = 2
+status = "PLACEHOLDER"
+
+[escalation]
+# A finding still open after its due date is escalated (once) to the governance lead.
+days_after_due = 1
+status = "PLACEHOLDER"
+
+[batch_approve]
+# Findings a reviewer may accept together: verdict met, confidence at least this, impact
+# level in this list, still open. Each gets its own log record.
+min_confidence = 0.90
+impact_levels = ["I", "II"]
+status = "PLACEHOLDER"
+
+[recheck]
+# Weekly blind re-check: this share of the week's accepted findings (at least one) goes to
+# a second reviewer who does not see the first decision.
+share = 0.05
+minimum = 1
+status = "PLACEHOLDER"
+
+[closure]
+# After remediation evidence arrives, the engine re-checks the finding; a met verdict with
+# at least this confidence proposes closure. A person confirms; nothing closes by itself.
+min_confidence = 0.80
+status = "PLACEHOLDER"

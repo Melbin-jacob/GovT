@@ -8,7 +8,10 @@
     "6.2.3": ["6.3.3", "renumbered"],
     "6.3.1": ["6.4.2", "changed-renumbered"],
     "6.4.1": ["6.5.1", "renumbered"],
-    "6.4.2": ["6.5.2", "changed-renumbered"]
+    "6.4.2": ["6.5.2", "changed-renumbered"],
+    "6.5.1": ["6.6.1", "renumbered"],
+    "6.5.2": ["6.6.2", "renumbered"],
+    "6.5.3": ["6.6.3", "renumbered"]
   },
   "obligation_change": ["6.2.1"],
   "splits": {"6.3.1": ["6.4.1", "6.4.2"]},

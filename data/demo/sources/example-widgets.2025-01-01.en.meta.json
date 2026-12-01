@@ -9,7 +9,7 @@
   "synthetic": true,
   "file": {
     "name": "example-widgets.2025-01-01.en.html",
-    "sha256": "84a87f7b68d193078f043c423bbeb8bd590c926d5804c2704d4cce713b172071"
+    "sha256": "1279045b6b91008baf74dd7530e4011de8e6dee78908b5bcf78b86e9339f076d"
   },
   "clauses": [
     {
@@ -77,6 +77,24 @@
       "section": "6.5",
       "text_sha256": "a827edc6ecad4c4623f9fda0257ffcef017a7a7e1ed6312f7888cc179e79bd61",
       "match_sha256": "402f26e18f8406e6e1d9ff1da7a21c26e6e77e2d199346129944dde1cb8d36a6"
+    },
+    {
+      "number": "6.6.1",
+      "section": "6.6",
+      "text_sha256": "1ebcceb4093d4ad424ead93aee9ce99508a4c06a4ca5939977fe69f03dd8673a",
+      "match_sha256": "2715a2f32b72cc237a8eb256df18bf35052106d05efb930434e53dfa7c159cde"
+    },
+    {
+      "number": "6.6.2",
+      "section": "6.6",
+      "text_sha256": "220a1d70b2857dd4f10c4a737c8876df78370881c261eeaae50fa7b935ed3063",
+      "match_sha256": "ace65b5651fcc1acab733d6477c47b52b29a88654a5caad57751bfe2ad7233f0"
+    },
+    {
+      "number": "6.6.3",
+      "section": "6.6",
+      "text_sha256": "10112932e2fde911d4af1b879b76316f69582944d36a32cd0bba1c02d528a7ea",
+      "match_sha256": "26e6fd573f2d22c83bf9840757a1f6ac1c69e4691599d6eb823a9c25c2d5a549"
     }
   ],
   "warnings": []

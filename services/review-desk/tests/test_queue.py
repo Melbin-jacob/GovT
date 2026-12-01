@@ -109,3 +109,29 @@ def test_only_the_engine_may_post_drafts_and_never_on_decided_findings(
     assert desk.put(url, json=_draft(verdict="compliant"), headers=ENGINE).status_code == 422
     decide(desk, finding["id"], {"action": "accept", "annotation": "ok"})
     assert desk.put(url, json=_draft(), headers=ENGINE).status_code == 409
+
+
+def test_intake_tells_each_tenant_once_with_ids_and_counts(
+    desk: TestClient, impact_report: dict[str, Any]
+) -> None:
+    from review_desk.app import app, get_notifier
+
+    sent: list[tuple[str, str, dict[str, Any], str]] = []
+
+    class Recorder:
+        def event(self, tenant: str, event: str, params: dict[str, Any], link_path: str) -> str:
+            sent.append((tenant, event, params, link_path))
+            return "posted"
+
+    app.dependency_overrides[get_notifier] = Recorder
+    try:
+        load_report(desk, impact_report)
+        desk.post("/intake/impact-report", json={"report": impact_report}, headers=OFFICER)
+    finally:
+        app.dependency_overrides.pop(get_notifier, None)
+    tenants = {t["assignment_group"] for t in impact_report["tasks"]}
+    assert sorted(t for t, *_ in sent) == sorted(tenants)  # once each; the repeat sends none
+    assert {e for _, e, _, _ in sent} == {"findings.created"}
+    assert sum(p["count"] for _, _, p, _ in sent) == 20
+    for _, _, params, _ in sent:
+        assert set(params) == {"count", "report", "systems"}

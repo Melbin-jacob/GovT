@@ -97,6 +97,8 @@ CHECK_TYPE_CODES: dict[str, str] = {
     "Rule-based": "rule-based",
     "Rule-based (roll-up)": "rule-based-roll-up",
     "Judgment": "judgment",
+    # Judged by plain code from monitoring results (data/config/monitoring.toml), Milestone 9.
+    "Monitoring": "monitoring",
 }
 NOTE_LANG = "en"  # numbering notes are written by the (English-language) annotators
 _SECTION_RE = re.compile(r"(\d+)\.(\d+)")

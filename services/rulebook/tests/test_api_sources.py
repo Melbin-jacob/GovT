@@ -27,7 +27,7 @@ def test_store_and_read(client: TestClient) -> None:
     resp = client.post("/sources", json=load(EN_2023))
     assert resp.status_code == 201
     body = resp.json()
-    assert body["clauses"] == 9
+    assert body["clauses"] == 12
     assert body["synthetic"] is True
     assert body["parity_warnings"] == ["example-widgets 2023-01-01: no fr version stored yet"]
     assert client.post("/sources", json=load(FR_2023)).json()["parity_warnings"] == []
@@ -47,7 +47,7 @@ def test_store_and_read(client: TestClient) -> None:
         {
             "version": "2023-01-01",
             "langs": ["en", "fr"],
-            "clauses": {"en": 9, "fr": 9},
+            "clauses": {"en": 12, "fr": 12},
             "parity_warnings": [],
         }
     ]

@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     # unless bound internally and every tenant is synthetic).
     auth_mode: str = Field(default="oidc", validation_alias="AUTH_MODE")
     internal_only: bool = Field(default=False, validation_alias="GOVHUB_INTERNAL_ONLY")
+    # The housekeeping job turns monitoring breaches into findings (monitoring_sweep.py).
+    monitoring_sweep: bool = Field(default=True, validation_alias="MONITORING_SWEEP")
     demo_users_file: str = "data/demo/users.toml"
     role_map_file: str = "data/config/oidc-roles.toml"
     # The key control-centre signs users' internal tokens with (and its ID, for rotation).

@@ -1,0 +1,22 @@
+# Texte français des notifications envoyées par connector-hub (mêmes clés que
+# notifications.en.toml). Écrit par Claude Code, non vérifié.
+[messages]
+"prefix" = "Carrefour de gouvernance de l'IA"
+"open" = "Ouvrir dans le carrefour : {link}"
+"demo" = "Données de démonstration SYNTHÉTIQUES et personnes fictives."
+"findings.created.title" = "{count} nouvelle(s) constatation(s) à examiner"
+"findings.created.body" = "Rapport {report} : {count} constatation(s) pour {systems} attendent la décision d'un réviseur."
+"monitoring.breach.title" = "Dépassement de seuil en surveillance : {system}"
+"monitoring.breach.body" = "{system} : {measures} hors du seuil fixé pour le système. Une constatation pour {checks} est dans la file d'examen."
+"rollout.proposed.title" = "Déploiement échelonné proposé : {count} constatation(s) en {waves} vague(s)"
+"rollout.proposed.body" = "L'effort d'examen dépasse la capacité hebdomadaire du groupe. Un plan en {waves} vague(s) attend la confirmation du responsable de la gouvernance; les échéances ne changent qu'une fois le plan confirmé."
+"finding.past-due.title" = "En retard : {count} constatation(s)"
+"finding.past-due.body" = "{count} constatation(s) ont dépassé leur échéance sans décision (la plus ancienne : {oldest}). Signalé au responsable de la gouvernance."
+"closure.proposed.title" = "Fermeture proposée : {system} {check}"
+"closure.proposed.body" = "Après les preuves de correction, la nouvelle vérification de {check} pour {system} est respectée. Une personne doit confirmer la fermeture; rien ne se ferme automatiquement."
+"recheck.assigned.title" = "Nouvel examen à l'aveugle attribué : {count} constatation(s)"
+"recheck.assigned.body" = "{count} constatation(s) acceptée(s) de la semaine {week} ont été tirées pour un second examen, à l'aveugle."
+"test.title" = "Notification d'essai"
+"test.body" = "Cet abonnement fonctionne."
+"recheck.disagreement.title" = "Désaccord au nouvel examen à l'aveugle"
+"recheck.disagreement.body" = "Le verdict à l'aveugle d'un second réviseur diffère de la première décision (semaine {week}). Pour le responsable de la gouvernance : la première décision demeure jusqu'à ce qu'une personne l'examine."

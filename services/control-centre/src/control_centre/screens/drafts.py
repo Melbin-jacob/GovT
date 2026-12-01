@@ -27,6 +27,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from control_centre.backends import BackendError
 from control_centre.web import BackendsDep, LangDep, PrincipalDep, SettingsDep, render
+from govhub_shared.auth import GOVERNANCE_OFFICER
 
 router = APIRouter()
 
@@ -36,7 +37,7 @@ ERROR_CODES: Final = (
     "two-person-rule", "role", "needs-human", "languages-differ", "not-ready", "id-used",
     "source-date", "undecided", "stale-links", "reason", "batch-closed", "item-decided",
     "no-statement", "no-check-type", "no-wording", "not-new", "confirm-both", "not-read",
-    "session", "refused",
+    "session", "refused", "preview",
 )  # fmt: skip
 OBLIGATIONS: Final = ("must", "must-not", "should", "should-not", "may", "may-not", "restriction")
 NOTICES: Final = ("created", "drafted", "edited", "approved", "rejected", "published")
@@ -126,6 +127,7 @@ def batch_detail(
     lang: LangDep,
     backends: BackendsDep,
     who: PrincipalDep,
+    settings: SettingsDep,
     batch_id: str,
     notice: str | None = None,
     error: str | None = None,
@@ -148,9 +150,20 @@ def batch_detail(
     )
     defaults = backends.rulebook.get(f"/drafts/batches/{batch_id}/publish-defaults")
     decided = all(i["status"] in ("approved", "rejected") for i in batch["items"])
+    preview, forecast = None, None
+    if decided and batch["status"] == "open" and who.has(GOVERNANCE_OFFICER):
+        # Before publishing: what the new version will create, and the reviewer hours.
+        try:
+            preview = backends.rulebook.get(
+                f"/drafts/batches/{batch_id}/preview", as_of=settings.default_as_of
+            )
+            forecast = backends.desk.post("/forecast", preview["report"])
+        except BackendError:
+            preview, forecast = preview, None
     response = render(
         request, lang, "drafts-batch.html", title_key="drafts.batch_title", screen="drafts",
         batch=batch, defaults=defaults, decided=decided, actor=person,
+        preview=preview, forecast=forecast,
         notice=notice if notice in NOTICES else None,
         error=error if error in ERROR_CODES else None, error_item=item,
         obligations=OBLIGATIONS, min_date=min_source_date(defaults["previous"]),
@@ -223,14 +236,18 @@ def publish(
     who: PrincipalDep,
     batch_id: str,
     source_date: Annotated[str, Form()] = "",
+    preview_id: Annotated[str, Form()] = "",
+    as_of: Annotated[str, Form()] = "",
 ) -> RedirectResponse:
+    """Publish only what the preview showed: the rulebook refuses a stale preview ID."""
     defaults = backends.rulebook.get(f"/drafts/batches/{batch_id}/publish-defaults")
     value = check_source_date(source_date or defaults["default"][:10], defaults["previous"])
     if value is None:  # refused here, before anything is published
         return _back(lang, batch_id, error="source-date")
     try:
         backends.rulebook.post(
-            f"/drafts/batches/{batch_id}/publish", {"source_date": value},
+            f"/drafts/batches/{batch_id}/publish",
+            {"source_date": value, "preview_id": preview_id, "as_of": as_of},
         )  # fmt: skip
     except BackendError as exc:
         return _back(lang, batch_id, error=error_code(exc))

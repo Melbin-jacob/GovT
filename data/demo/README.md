@@ -13,6 +13,7 @@ The two versions are built to exercise the clause diff:
 | Added | 6.2.1, 6.2.2 (new section 6.2) |
 | Renumbered + obligation change (should → must) | 6.2.1 → 6.3.1 |
 | Renumbered only (FR differs only in apostrophes) | 6.2.2 → 6.3.2, 6.2.3 → 6.3.3, 6.4.1 → 6.5.1 |
+| Renumbered only (new monitoring section, Milestone 9) | 6.5.1–6.5.3 → 6.6.1–6.6.3 |
 | Split (obligations preserved across the parts) | 6.3.1 → 6.4.1 + 6.4.2 |
 | Removed | 6.3.2 |
 | Renumbered + sentence added (nested bullet in the HTML) | 6.4.2 → 6.5.2 |

@@ -50,15 +50,15 @@ def test_measures_per_language(synthetic_run: dict[str, Any]) -> None:
     )
     assert synthetic_run["scores"]["human"] is None
     # EN: WID-6.3.1 answered "no change" for a split clause: one recall and one precision miss
-    assert (en["expected"], en["proposals"], en["matched"]) == (10, 10, 9)
-    assert en["requirement_recall"] == 0.9 and en["draft_precision"] == 0.9
+    assert (en["expected"], en["proposals"], en["matched"]) == (13, 13, 12)
+    assert en["requirement_recall"] == 0.9231 and en["draft_precision"] == 0.9231  # 12/13
     assert en["missed"] == ["DRF-EN-07"]
     # EN: "should" drafted for a "must" clause (WID-6.1.2): 3 of 4 obligations right
     assert (en["obligation_accuracy"], en["obligation_cases"]) == (0.75, 4)
     assert en["obligation_mismatch_flags"] == 2  # WID-6.1.2 and WID-6.4.2 (no word)
     # FR: WID-6.4.2 below the confidence threshold: needs a person, not a proposal
-    assert (fr["expected"], fr["proposals"], fr["matched"]) == (10, 9, 9)
-    assert fr["requirement_recall"] == 0.9 and fr["draft_precision"] == 1.0
+    assert (fr["expected"], fr["proposals"], fr["matched"]) == (13, 12, 12)
+    assert fr["requirement_recall"] == 0.9231 and fr["draft_precision"] == 1.0
     assert fr["needs_human_reasons"] == {"low-confidence": 1}
     assert fr["obligation_accuracy"] == 1.0
     assert 0 < en["wording_similarity"] < 1 and 0 < fr["wording_similarity"] < 1

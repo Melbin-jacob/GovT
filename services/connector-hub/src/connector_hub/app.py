@@ -7,10 +7,23 @@ from typing import Annotated, Any
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
-from connector_hub import inventory
+from connector_hub import inventory, notify_api
 from connector_hub.config import get_settings
+from connector_hub.db import get_session
+from connector_hub.engine_results import EngineResultsError, HttpEngineResults
 from connector_hub.mapping import Mapping, load_mapping
+from connector_hub.mlflow_connector import (
+    MLflowClient,
+    load_mlflow_config,
+    load_mlflow_mapping,
+    sync_models,
+)
+from connector_hub.mlflow_connector.sync import ResultSink
+from connector_hub.models import ACCESS_LOG
 from connector_hub.servicenow import (
     ConnectorConfigError,
     ServiceNowClient,
@@ -21,11 +34,14 @@ from connector_hub.servicenow import (
 )
 from connector_hub.task_sync import TaskRequest, sync_impact_report, upsert_request
 from connector_hub.tasks import TaskWriter
+from govhub_shared import accesslog
 from govhub_shared.auth import AUDITOR, GOVERNANCE_OFFICER, REVIEWER, TENANT_ADMIN, Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install, require
 
 app = FastAPI(title="Canadian AI Governance Hub - Connector hub", version="0.1.0")
+app.include_router(notify_api.router)
+app.include_router(accesslog.router(ACCESS_LOG, notify_api.scoped_session))
 
 
 def get_client() -> ServiceNowClient:
@@ -60,6 +76,9 @@ ReportTasks = Annotated[
     Depends(require(GOVERNANCE_OFFICER, services=("review-desk", "control-centre-service"))),
 ]
 DeskOnly = Annotated[Principal, Depends(require(services=("review-desk",)))]
+MLflowTrigger = Annotated[
+    Principal, Depends(require(GOVERNANCE_OFFICER, services=("control-centre-service",)))
+]
 NoteReader = Annotated[
     Principal,
     Depends(
@@ -76,6 +95,16 @@ if _trust is not None:
 @app.get("/health", tags=["ops"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["ops"])
+def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
+    """The notification database answers (the outbox and the log live there)."""
+    try:
+        session.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail="database unavailable") from exc
+    return {"status": "ready"}
 
 
 @app.post("/inventory/sync", tags=["inventory"])
@@ -163,3 +192,28 @@ def add_note(
         return TaskWriter(client, mapping).note(correlation_id, text, state)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+
+def get_mlflow() -> MLflowClient:
+    """Overridden in tests. Configuration is read per request (MLFLOW_*, .env.mlflow)."""
+    return MLflowClient(load_mlflow_config())
+
+
+def get_results_sink() -> ResultSink:
+    return HttpEngineResults(get_settings().assessment_engine_url)
+
+
+@app.post("/mlflow/sync", tags=["mlflow"])
+def sync_mlflow(
+    who: MLflowTrigger,
+    client: Annotated[MLflowClient, Depends(get_mlflow)],
+    sink: Annotated[ResultSink, Depends(get_results_sink)],
+) -> dict[str, Any]:
+    """Pull each mapped model's latest version, its run metrics and artifact metadata (never
+    the artifacts) and record the mapped metrics as monitoring results in the assessment
+    engine (judged there against each department's thresholds)."""
+    mappings = load_mlflow_mapping(Path(get_settings().mlflow_mapping_path))
+    try:
+        return sync_models(client, mappings, sink)
+    except EngineResultsError as exc:
+        raise HTTPException(502, str(exc)) from exc

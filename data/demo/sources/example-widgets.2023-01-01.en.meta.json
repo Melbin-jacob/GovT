@@ -9,7 +9,7 @@
   "synthetic": true,
   "file": {
     "name": "example-widgets.2023-01-01.en.txt",
-    "sha256": "b4434f2d033478eaf24a6cdda9ba973226b8dc92aad0600847c26e2230e4c61f"
+    "sha256": "485cbd6639c21f2b79f69bd8d2fabe081756618f369ecc6894342683219deaa5"
   },
   "clauses": [
     {
@@ -65,6 +65,24 @@
       "section": "6.4",
       "text_sha256": "368b3793f64ba5e9753dde1f0018175b13e9b8cff2fcdcc5051353f540351a21",
       "match_sha256": "8eb5637180ebacd28ae75f064bd5b440c1e0355937ce241e161a35ee72c55c65"
+    },
+    {
+      "number": "6.5.1",
+      "section": "6.5",
+      "text_sha256": "1ebcceb4093d4ad424ead93aee9ce99508a4c06a4ca5939977fe69f03dd8673a",
+      "match_sha256": "2715a2f32b72cc237a8eb256df18bf35052106d05efb930434e53dfa7c159cde"
+    },
+    {
+      "number": "6.5.2",
+      "section": "6.5",
+      "text_sha256": "220a1d70b2857dd4f10c4a737c8876df78370881c261eeaae50fa7b935ed3063",
+      "match_sha256": "ace65b5651fcc1acab733d6477c47b52b29a88654a5caad57751bfe2ad7233f0"
+    },
+    {
+      "number": "6.5.3",
+      "section": "6.5",
+      "text_sha256": "10112932e2fde911d4af1b879b76316f69582944d36a32cd0bba1c02d528a7ea",
+      "match_sha256": "26e6fd573f2d22c83bf9840757a1f6ac1c69e4691599d6eb823a9c25c2d5a549"
     }
   ],
   "warnings": []

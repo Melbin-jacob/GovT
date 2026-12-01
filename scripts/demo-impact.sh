@@ -30,6 +30,11 @@ echo "== 2. Store the synthetic catalogs (controls linked to 2023-01-01 clauses)
 for lang in en fr; do
   post POST /catalogs "$ROOT/data/demo/catalogs/example-widgets.$lang.json" >/dev/null
 done
+echo "   and a second framework, linked by a crosswalk (illustrative NIST AI RMF subset, unverified)"
+for lang in en fr; do
+  post POST /catalogs "$ROOT/data/catalogs/dadm-section6.$lang.json" >/dev/null
+  post POST /catalogs "$ROOT/data/frameworks/nist-ai-rmf/catalogs/nist-ai-rmf-demo.$lang.json" >/dev/null
+done
 
 echo "== 3. Store profiles and the fictional inventory"
 for f in "$ROOT"/data/profiles/*.json "$ROOT"/data/demo/profiles/*.json; do

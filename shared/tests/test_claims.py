@@ -21,10 +21,11 @@ def test_the_table_is_valid_and_current() -> None:
     assert (ROOT / "docs/claims.md").read_text("utf-8") == script["markdown"]()
 
 
-def test_known_gaps_are_marked_not_built() -> None:
+def test_cut_claims_and_the_closure_wording() -> None:
     claims = {c["id"]: c for c in _script()["load"]()["claim"]}
-    for cid in ("INT-2", "TR-8", "INT-6", "DEMO-5", "SD-2", "SD-3"):  # MLflow, batch-approve,
-        assert claims[cid]["status"] == "not-built", cid  # email/Teams, staged rollout, S3, queue
+    for cid in ("SD-2", "SD-3"):  # S3 storage and a message queue: cut by the project owner
+        assert claims[cid]["status"] == "cut", cid
+    assert "proposes closure; a person confirms" in claims["HW-1"]["claim"]  # never auto-close
 
 
 def test_openshift_is_not_claimed_as_tested() -> None:

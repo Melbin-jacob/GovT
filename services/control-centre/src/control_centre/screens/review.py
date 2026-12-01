@@ -26,17 +26,92 @@ ACTIONS: Final = (
     "request-more-evidence",
     "override-verdict",
 )
+# After a fix, the engine's re-check can propose closure; a person confirms or rejects it.
+CLOSURE_ACTIONS: Final = ("confirm-closure", "reject-closure")
 VERDICTS: Final = ("met", "partially-met", "not-met", "not-applicable", "unable-to-determine")
 OPEN_STATES: Final = ("open", "awaiting-evidence")
-NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict")
+AWAITING_FIX: Final = ("awaiting-evidence", "accepted-with-remediation")
+NEEDS_ANNOTATION: Final = ("reject", "request-more-evidence", "override-verdict", "reject-closure")
 
 
 @router.get("/{lang}/review", response_class=HTMLResponse)
-def review_queue(request: Request, lang: LangDep, backends: BackendsDep) -> HTMLResponse:
+def review_queue(
+    request: Request, lang: LangDep, backends: BackendsDep, notice: str | None = None,
+    accepted: int = 0, skipped: int = 0,
+) -> HTMLResponse:  # fmt: skip
     queue = backends.desk.get("/queue", limit=1000)
+    try:  # staged rollout plans waiting for a governance lead (reviewers' tenants)
+        plans = [p for p in backends.desk.get("/rollout/plans")["plans"]
+                 if p["status"] == "proposed"]  # fmt: skip
+    except BackendError:
+        plans = []
+    try:  # blind re-checks waiting for a second reviewer (never the caller's own decisions)
+        rechecks = backends.desk.get("/rechecks")["rechecks"]
+    except BackendError:
+        rechecks = []
+    try:  # met, high-confidence, low-impact findings a reviewer may accept together
+        eligible = backends.desk.get("/batch-accept/eligible")
+    except BackendError:
+        eligible = {"findings": [], "rule": None}
     return render(
-        request, lang, "review-queue.html", title_key="review.title", screen="review", queue=queue
-    )
+        request, lang, "review-queue.html", title_key="review.title", screen="review",
+        queue=queue, plans=plans, notice=notice if notice in QUEUE_NOTICES else None,
+        eligible=set(eligible["findings"]), batch_rule=eligible.get("rule"),
+        accepted=accepted, skipped=skipped, rechecks=rechecks, verdicts=VERDICTS,
+    )  # fmt: skip
+
+
+QUEUE_NOTICES: Final = ("plan-confirmed", "plan-refused", "batch-accepted", "batch-failed",
+                         "recheck-agrees", "recheck-differs", "recheck-refused")  # fmt: skip
+
+
+@router.post("/{lang}/review/recheck/{item_id}")
+def decide_recheck(
+    lang: LangDep, backends: BackendsDep, item_id: str,
+    verdict: Annotated[str, Form()] = "", annotation: Annotated[str, Form()] = "",
+) -> RedirectResponse:  # fmt: skip
+    """The second, blind verdict (review-desk refuses the first decider and conflicts)."""
+    try:
+        out = backends.desk.post(f"/rechecks/{item_id}",
+                                 {"verdict": verdict, "annotation": annotation[:2000]})  # fmt: skip
+        notice = "recheck-agrees" if out["agrees"] else "recheck-differs"
+    except BackendError:
+        notice = "recheck-refused"
+    return RedirectResponse(f"/{lang}/review?notice={notice}#recheck", status_code=303)
+
+
+@router.post("/{lang}/review/batch-accept")
+def batch_accept(
+    lang: LangDep,
+    backends: BackendsDep,
+    finding_id: Annotated[list[str] | None, Form()] = None,
+    annotation: Annotated[str, Form()] = "",
+) -> RedirectResponse:
+    """Accept the ticked findings in one action (review-desk checks each one: eligibility,
+    the reviewer's role, conflict of interest; one log record per finding)."""
+    if not finding_id:
+        return RedirectResponse(f"/{lang}/review?notice=batch-failed#batch", status_code=303)
+    try:
+        body = {"finding_ids": finding_id, "annotation": annotation[:2000]}
+        out = backends.desk.post("/batch-accept", body)
+    except BackendError:
+        return RedirectResponse(f"/{lang}/review?notice=batch-failed#batch", status_code=303)
+    return RedirectResponse(
+        f"/{lang}/review?notice=batch-accepted&accepted={len(out['accepted'])}"
+        f"&skipped={len(out['skipped'])}#batch", status_code=303,
+    )  # fmt: skip
+
+
+@router.post("/{lang}/review/rollout/{plan_id}/confirm")
+def confirm_plan(lang: LangDep, backends: BackendsDep, plan_id: str) -> RedirectResponse:
+    """The tenant's governance lead confirms a staged rollout (review-desk checks it is the
+    lead, moves the due dates and logs it)."""
+    try:
+        backends.desk.post(f"/rollout/plans/{plan_id}/confirm", {})
+        notice = "plan-confirmed"
+    except BackendError:
+        notice = "plan-refused"
+    return RedirectResponse(f"/{lang}/review?notice={notice}#rollout", status_code=303)
 
 
 def control_text(backends: Backends, control_id: str, lang: str) -> dict[str, str]:
@@ -92,12 +167,13 @@ def _detail(
         finding=finding,
         catalog_text=control_text(backends, finding["control_id"], lang),
         history=history,
-        decidable=finding["state"] in OPEN_STATES,
+        decidable=finding["state"] in (*OPEN_STATES, "closure-proposed"),
+        takes_evidence=finding["state"] in (*OPEN_STATES, *AWAITING_FIX),
         session_id=session_id,
         decided=decided,
         errors=errors or [],
         form=form or {},
-        actions=ACTIONS,
+        actions=CLOSURE_ACTIONS if finding["state"] == "closure-proposed" else ACTIONS,
         verdicts=VERDICTS,
         evidence=engine_evidence(backends, finding),
         notice=notice,
@@ -106,7 +182,7 @@ def _detail(
 
 
 NOTICES: Final = ("uploaded", "assessed", "assess-failed", "upload-failed", "deleted",
-                  "delete-failed")  # fmt: skip
+                  "delete-failed", "rechecked", "recheck-failed")  # fmt: skip
 
 
 def _can_delete(request: Request, finding: dict[str, Any]) -> bool:
@@ -140,10 +216,13 @@ def finding_detail(
 async def upload_evidence(
     lang: LangDep,
     backends: BackendsDep,
+    settings: SettingsDep,
     finding_id: str,
     file: Annotated[UploadFile, File()],
 ) -> RedirectResponse:
-    """Forward an evidence file to the assessment engine for the finding's system."""
+    """Forward an evidence file to the assessment engine for the finding's system. For a
+    finding waiting for a fix, the engine re-checks it at once (it may propose closure;
+    a person confirms)."""
     finding = backends.desk.get(f"/findings/{finding_id}")
     data = await file.read()
     try:
@@ -153,6 +232,13 @@ async def upload_evidence(
         notice = "uploaded"
     except BackendError:
         notice = "upload-failed"
+    if notice == "uploaded" and finding["state"] in AWAITING_FIX:
+        try:
+            backends.engine.post(f"/systems/{finding['system_id']}/recheck-fixes",
+                                 {"as_of": settings.default_as_of})  # fmt: skip
+            notice = "rechecked"
+        except BackendError:
+            notice = "recheck-failed"
     return RedirectResponse(
         f"/{lang}/review/{finding_id}?notice={notice}#evidence", status_code=303
     )
@@ -222,7 +308,7 @@ def decision_body(form: dict[str, str], t: Translator) -> tuple[dict[str, Any], 
     action = form.get("action", "")
     annotation = form.get("annotation", "").strip()
     errors: list[str] = []
-    if action not in ACTIONS:
+    if action not in (*ACTIONS, *CLOSURE_ACTIONS):
         return {}, [t("decide.error_action")]
     body: dict[str, Any] = {"action": action, "annotation": annotation}
     if form.get("session_id", "").isdigit():

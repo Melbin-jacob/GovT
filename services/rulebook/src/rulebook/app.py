@@ -16,7 +16,7 @@ from govhub_shared import accesslog
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
 from govhub_shared.oscal import OscalValidationError, ProfileResolutionError, resolve_profile
-from rulebook import store
+from rulebook import api_crosswalks, store
 from rulebook.access import GovernContent, ReadShared
 from rulebook.api_drafts import router as drafts_router
 from rulebook.api_impact import router as impact_router
@@ -40,6 +40,7 @@ app.include_router(source_diff_router)
 app.include_router(inventory_router)
 app.include_router(impact_router)
 app.include_router(drafts_router)
+app.include_router(api_crosswalks.router)
 app.include_router(accesslog.router(ACCESS_LOG, scoped_session))
 
 # Internal tokens: public keys of every issuer (GOVHUB_TRUST_FILE). Without them every

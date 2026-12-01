@@ -50,7 +50,7 @@ from govhub_shared.oscal import (
 from govhub_shared.text import normalize_for_match
 from rulebook import explain, store
 from rulebook import inventory as inv
-from rulebook.diff import FieldChange
+from rulebook.diff import FieldChange, diff_catalogs
 from rulebook.sources import store as source_store
 from rulebook.sources.diff import (
     METHOD,
@@ -79,6 +79,19 @@ class CatalogTrigger(BaseModel):
     to_version: str = Field(alias="to")
 
 
+class MonitoringBreach(BaseModel):
+    system_id: str
+    control_id: str
+    measures: list[str] = Field(min_length=1)
+
+
+class MonitoringTrigger(BaseModel):
+    """Breaches from the assessment engine's ``/monitoring/breaches``: a measured value
+    outside its threshold makes the mapped check of that one system need review."""
+
+    breaches: list[MonitoringBreach] = Field(min_length=1)
+
+
 class ImpactRequest(BaseModel):
     catalog: str = Field(description="Catalog name, e.g. dadm-section6")
     catalog_version: str | None = Field(
@@ -86,6 +99,7 @@ class ImpactRequest(BaseModel):
     )
     source: SourceTrigger | None = None
     catalog_change: CatalogTrigger | None = None
+    monitoring: MonitoringTrigger | None = None
     as_of: date = Field(
         description="Reference date for due dates (the report never reads the clock)"
     )
@@ -96,15 +110,17 @@ class ImpactRequest(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> ImpactRequest:
-        if self.source is None and self.catalog_change is None:
-            raise ValueError("give a source change, a catalog_change, or both")
+        if self.monitoring is not None and (self.source or self.catalog_change):
+            raise ValueError("a monitoring report has no source or catalog change")
+        if self.source is None and self.catalog_change is None and self.monitoring is None:
+            raise ValueError("give a source change, a catalog_change, or both (or monitoring)")
         if self.catalog_change is not None:
             if self.catalog_version is None:
                 self.catalog_version = self.catalog_change.to_version
             elif self.catalog_version != self.catalog_change.to_version:
                 raise ValueError("catalog_version must equal catalog_change.to")
         if self.catalog_version is None:
-            raise ValueError("catalog_version is required with a source change only")
+            raise ValueError("catalog_version is required without a catalog_change")
         return self
 
 
@@ -161,7 +177,7 @@ def load_due_dates(path: Path) -> DueDatePolicy:
 
 @dataclass
 class Reason:
-    trigger: Literal["source", "catalog"]
+    trigger: Literal["source", "catalog", "monitoring"]
     code: str  # explanations template "reason.<code>"
     params: dict[str, Any]
     flags: list[str] = field(default_factory=list)
@@ -188,6 +204,9 @@ class Findings:
     controls: dict[str, list[Reason]] = field(default_factory=lambda: defaultdict(list))
     maintenance: list[dict[str, Any]] = field(default_factory=list)
     retired: list[str] = field(default_factory=list)
+    # Monitoring: the affected controls of each system (a breach is one system's, not every
+    # system's in scope). None for policy changes.
+    per_system: dict[str, set[str]] | None = None
 
     def add(self, control_id: str, reason: Reason) -> None:
         self.controls[control_id].append(reason)
@@ -366,7 +385,7 @@ def is_substantive(change: FieldChange) -> bool:
 
 
 def _catalog_findings(
-    session: Session, request: ImpactRequest, findings: Findings
+    session: Session, request: ImpactRequest, findings: Findings, candidate: Candidate | None
 ) -> dict[str, Any]:
     assert request.catalog_change is not None  # noqa: S101 - caller checks
     change = request.catalog_change
@@ -374,8 +393,13 @@ def _catalog_findings(
     for lang in ("en", "fr"):  # a change in either language counts
         try:
             results.append(
-                store.diff_versions(
-                    session, request.catalog, change.from_version, change.to_version, lang
+                diff_catalogs(
+                    _document(session, request.catalog, change.from_version, lang, candidate),
+                    _document(session, request.catalog, change.to_version, lang, candidate),
+                    catalog=request.catalog,
+                    lang=lang,
+                    from_version=change.from_version,
+                    to_version=change.to_version,
                 )
             )
         except store.NotFoundError:
@@ -458,17 +482,71 @@ def _sha(value: Any) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _monitoring_findings(
+    request: ImpactRequest, by_id: Mapping[str, ControlView], findings: Findings
+) -> dict[str, Any]:
+    assert request.monitoring is not None  # noqa: S101 - caller checks
+    findings.per_system = defaultdict(set)
+    measures: dict[str, set[str]] = defaultdict(set)
+    unknown: set[str] = set()
+    for b in request.monitoring.breaches:
+        if b.control_id not in by_id:
+            unknown.add(b.control_id)
+            continue
+        findings.per_system[b.system_id].add(b.control_id)
+        measures[b.control_id] |= set(b.measures)
+    for cid in sorted(measures):
+        findings.add(cid, Reason("monitoring", "monitoring-breach",
+                                 {"measures": sorted(measures[cid])}))  # fmt: skip
+    for cid in sorted(unknown):
+        findings.maintenance.append(
+            maintenance_item("monitoring-unknown-control", {"control": cid})
+        )
+    return {
+        "breaches": sorted(
+            (
+                {
+                    "system_id": b.system_id,
+                    "control_id": b.control_id,
+                    "measures": sorted(set(b.measures)),
+                }
+                for b in request.monitoring.breaches
+            ),
+            key=lambda x: (x["system_id"], x["control_id"]),
+        )
+    }
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A version not stored yet (a pre-publish preview): its documents per language."""
+
+    version: str
+    documents: Mapping[str, Mapping[str, Any]]
+
+
+def _document(
+    session: Session, name: str, version: str, lang: str, candidate: Candidate | None
+) -> Mapping[str, Any]:
+    if candidate is not None and version == candidate.version:
+        return candidate.documents[lang]
+    doc: Mapping[str, Any] = store.get_version(session, name, version, lang).document
+    return doc
+
+
 def build_report(
     session: Session,
     request: ImpactRequest,
     due_dates: DueDatePolicy,
     visible: frozenset[str] | None = None,
+    candidate: Candidate | None = None,
 ) -> dict[str, Any]:
-    """``visible``: the caller's tenants (None: all); other tenants' systems are left out."""
+    """``visible``: the caller's tenants (None: all); other tenants' systems are left out.
+    ``candidate``: a version built in memory (preview), used in place of a stored one."""
     assert request.catalog_version is not None  # noqa: S101 - validated
-    catalog_doc = store.get_version(
-        session, request.catalog, request.catalog_version, request.lang
-    ).document
+    catalog_doc = _document(
+        session, request.catalog, request.catalog_version, request.lang, candidate
+    )
     controls = [c for c in iter_controls(catalog_doc) if c.prop("status") != "withdrawn"]
     by_id = {c.id: c for c in controls}
     findings = Findings()
@@ -476,7 +554,9 @@ def build_report(
     if request.source is not None:
         triggers["source"] = _source_findings(session, request, catalog_doc, controls, findings)
     if request.catalog_change is not None:
-        triggers["catalog"] = _catalog_findings(session, request, findings)
+        triggers["catalog"] = _catalog_findings(session, request, findings, candidate)
+    if request.monitoring is not None:
+        triggers["monitoring"] = _monitoring_findings(request, by_id, findings)
 
     affected_controls: list[dict[str, Any]] = [
         {
@@ -499,9 +579,13 @@ def build_report(
 
     snapshot, systems = inv.current_inventory(session)
     previous_doc = (
-        store.get_version(
-            session, request.catalog, request.catalog_change.from_version, request.lang
-        ).document
+        _document(
+            session,
+            request.catalog,
+            request.catalog_change.from_version,
+            request.lang,
+            candidate,
+        )
         if request.catalog_change is not None and findings.retired
         else None
     )
@@ -542,6 +626,11 @@ def build_report(
             if cid in previous_scope:
                 retired_in_scope[cid].append(system.system_id)
         hits = sorted(in_scope & affected_ids)
+        if findings.per_system is not None:
+            hits = sorted(set(hits) & findings.per_system.get(system.system_id, set()))
+            if not hits:
+                exclude(system.system_id, "no-breach")
+                continue
         if not hits:
             exclude(system.system_id, "no-affected-control")
             continue
@@ -572,7 +661,9 @@ def build_report(
         if k == "source"
         else f"{request.catalog} {t['from']} → {t['to']}"
         for k, t in triggers.items()
+        if k != "monitoring"
     ]
+    intro_key = "task.intro.monitoring" if "monitoring" in triggers else "task.intro"
     inputs = {
         "catalog": request.catalog,
         "catalog_version": request.catalog_version,
@@ -631,7 +722,9 @@ def build_report(
             blocks.append(
                 "\n".join(
                     [
-                        explain.render("task.intro", lang, {"trigger": trigger}),
+                        explain.render(
+                            intro_key, lang, {"trigger": trigger, "catalog": request.catalog}
+                        ),
                         *(
                             f"- {c['id']}{marker if c['obligation_change'] else ''}: "
                             + "; ".join(r["text"][lang] for r in c["reasons"])

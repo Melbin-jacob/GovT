@@ -20,6 +20,17 @@ servicenow:
   instanceUrl: https://example.service-now.com            # CHANGE ME
   allowedHosts: example.service-now.com                   # CHANGE ME
 
+notifications:
+  allowedHosts: hooks.example.org,prod-00.canadacentral.logic.azure.com   # CHANGE ME
+  emailDomains: example.org                                               # CHANGE ME
+  smtp:
+    host: smtp-relay.example.org                                          # CHANGE ME
+    from: ai-governance-hub@example.org                                   # CHANGE ME
+
+mlflow:
+  trackingUrl: https://mlflow.example.org                 # CHANGE ME (or "" for no MLflow)
+  allowedHosts: mlflow.example.org                        # CHANGE ME
+
 model:
   url: http://model-server.models.svc:8000                # CHANGE ME: self-hosted, inside
   name: CHANGE-ME                                         # the deployment
@@ -33,6 +44,8 @@ networkPolicy:
   # IP ranges of each external destination (CHANGE ME). ServiceNow and cloud sign-in
   # providers publish ranges that change: review them, or add the EgressFirewall below.
   servicenow: {cidrs: ["203.0.113.0/24"], ports: [443]}   # documentation range: CHANGE ME
+  mlflow: {cidrs: ["192.0.2.0/25"], ports: [443]}         # documentation range: CHANGE ME
+  notify: {cidrs: ["192.0.2.128/25"], ports: [443, 587]}  # documentation range: CHANGE ME
   signIn: {cidrs: ["198.51.100.0/24"], ports: [443]}      # documentation range: CHANGE ME
   model: {cidrs: ["10.20.0.0/16"], ports: [8000]}         # CHANGE ME
   postgres: {cidrs: ["10.30.0.0/24"]}                     # CHANGE ME
@@ -46,10 +59,14 @@ networkPolicy:
 
 egressFirewall:
   enabled: true
-  allowDNSNames: [example.service-now.com, login.example.org]   # CHANGE ME
+  allowDNSNames: [example.service-now.com, login.example.org, mlflow.example.org,
+                  hooks.example.org, prod-00.canadacentral.logic.azure.com,
+                  smtp-relay.example.org]   # CHANGE ME
   allowCIDRs: ["10.20.0.0/16", "10.30.0.0/24"]                  # CHANGE ME
 
 demo:
   mockServicenow: false
+  mockMlflow: false
+  mockReceivers: false
   fakeModel: false
   keycloak: {enabled: false}

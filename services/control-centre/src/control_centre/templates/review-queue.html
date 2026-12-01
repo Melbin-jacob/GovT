@@ -5,11 +5,26 @@
 {% endblock %}
 {% block content %}
 <p class="lead">{{ t('review.intro') }}</p>
+{% if notice %}<div class="alert {{ 'alert-error' if notice.endswith('refused') or notice.endswith('failed') else 'alert-ok' }}" role="status" id="notice" data-notice="{{ notice }}"><p>{{ t('rollout.notice.' ~ notice, accepted=accepted, skipped=skipped) if notice.startswith('batch') else t('rollout.notice.' ~ notice) }}</p></div>{% endif %}
+{% if plans %}
+<section id="rollout" aria-labelledby="rollout-heading">
+  <h2 id="rollout-heading">{{ t('rollout.heading') }}</h2>
+  {% for p in plans %}
+  <div class="card" data-plan="{{ p.id }}" data-tenant="{{ p.tenant }}">
+    <p>{{ t('rollout.summary', tenant=p.tenant, findings=p.basis.findings, hours=p.basis.reviewer_hours, capacity=p.basis.capacity_hours_per_week, waves=p.waves|length) }} {{ m.placeholder(t) }}</p>
+    <ul>{% for w in p.waves %}<li>{{ t('rollout.wave', n=w.wave, count=w.findings|length, days=w.extend_days, levels=w.impact_levels|join(', ')) }}</li>{% endfor %}</ul>
+    <form method="post" action="/{{ lang }}/review/rollout/{{ p.id }}/confirm"><button type="submit">{{ t('rollout.confirm') }}</button> <span class="hint">{{ t('rollout.confirm_hint') }}</span></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 <p>{{ t('review.total', n=queue.total) }}</p>
 {% if queue.findings %}
+{% if eligible %}<form method="post" action="/{{ lang }}/review/batch-accept" id="batch">{% endif %}
 <table data-table="queue">
   <caption>{{ t('review.caption') }}</caption>
   <thead><tr>
+    {% if eligible %}<th scope="col">{{ t('batch.select') }}</th>{% endif %}
     <th scope="col">{{ t('impact.rank') }}</th>
     <th scope="col">{{ t('impact.system') }}</th>
     <th scope="col">{{ t('impact.control') }}</th>
@@ -23,19 +38,47 @@
   <tbody>
   {% for f in queue.findings %}
     <tr{% if f.obligation_change %} class="highlight"{% endif %}>
+      {% if eligible %}<td>{% if f.id in eligible %}<input type="checkbox" name="finding_id" value="{{ f.id }}" id="pick-{{ f.id }}" aria-label="{{ t('batch.pick', system=f.system_id, control=f.control_id) }}">{% endif %}</td>{% endif %}
       <td class="num">{{ f.rank }}</td>
       <th scope="row"><a href="/{{ lang }}/review/{{ f.id }}">{{ f.system_name }}<span class="visually-hidden">, {{ f.control_id }}</span></a><br><span class="muted">{{ f.system_id }}</span></th>
       <td>{{ f.control_id }}{% if f.obligation_change %}<br>{{ m.badge('obligation-change', t) }}{% endif %}</td>
       <td>{{ f.impact_level or t('impact.level_unknown') }}</td>
       <td>{{ t('verdict.' ~ f.verdict) }}{% if f.placeholder %}<br>{{ m.placeholder(t) }}{% elif f.get('assessment') %}<br><span class="muted">{{ t('assessment.method.' ~ f.assessment.method) }}</span>{% endif %}{% if f.get('assessment') and f.assessment.flagged_passage_ids %}<br>{{ m.badge('flagged-evidence', t) }}{% endif %}</td>
       <td>{% if f.confidence is none %}{{ t('finding.no_confidence') }}{% else %}{{ '%.2f'|format(f.confidence) }}{% endif %}</td>
-      <td>{{ t('state.' ~ f.state) }}</td>
-      <td>{{ f.due_date or t('policy.none') }}</td>
+      <td data-state="{{ f.state }}">{{ t('state.' ~ f.state) }}</td>
+      <td>{{ f.due_date or t('policy.none') }}{% if f.get('escalated_at') %}<br><span class="badge badge-over-capacity" data-escalated="{{ f.escalated_to or '' }}">{{ t('review.escalated') }}</span>{% endif %}</td>
       <td>{{ f.servicenow_task or t('policy.none') }}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
+{% if eligible %}
+<div class="field">
+  <p class="hint">{{ t('batch.rule', confidence=batch_rule.min_confidence, levels=batch_rule.impact_levels|join(', ')) }} {{ m.placeholder(t) }}</p>
+  <label for="batch-note">{{ t('batch.note') }}</label>
+  <input id="batch-note" name="annotation" type="text" maxlength="2000">
+</div>
+<button type="submit">{{ t('batch.accept') }}</button>
+</form>
+{% endif %}
+{% if rechecks %}
+<section id="recheck" aria-labelledby="recheck-heading">
+  <h2 id="recheck-heading">{{ t('recheck.heading') }}</h2>
+  <p class="muted">{{ t('recheck.intro') }}</p>
+  {% for r in rechecks %}
+  <form method="post" action="/{{ lang }}/review/recheck/{{ r.id }}" class="card" data-recheck="{{ r.id }}">
+    <p><strong>{{ r.system_name }}</strong> ({{ r.system_id }}) · <code>{{ r.control_id }}</code> · {{ t('recheck.week', week=r.week) }}</p>
+    {% if r.evidence_requested %}<p class="muted">{{ t('recheck.evidence', what=r.evidence_requested) }}</p>{% endif %}
+    <div class="field">
+      <label for="recheck-verdict-{{ r.id }}">{{ t('recheck.verdict') }}</label>
+      <select id="recheck-verdict-{{ r.id }}" name="verdict" required>{% for v in verdicts %}<option value="{{ v }}">{{ t('verdict.' ~ v) }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label for="recheck-note-{{ r.id }}">{{ t('batch.note') }}</label><input id="recheck-note-{{ r.id }}" name="annotation" type="text" maxlength="2000"></div>
+    <button type="submit">{{ t('recheck.record') }}</button>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
 <details>
   <summary>{{ t('review.ranking') }}</summary>
   <p>{{ t('review.ranking_text') }}</p>

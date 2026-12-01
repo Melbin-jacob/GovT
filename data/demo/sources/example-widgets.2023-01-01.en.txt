@@ -25,3 +25,11 @@
 6.4.1 Clients are informed when a widget is used to process their request.
 
 6.4.2 Departments report annually on the number of widgets in service.
+
+# 6.5 Monitoring of widget outputs
+
+6.5.1 Departments must measure the accuracy and consistency of widget outputs at least every 30 days and compare them with thresholds they set.
+
+6.5.2 Departments must verify that widget input data are complete and that widget outputs do not differ unfairly between groups of clients.
+
+6.5.3 Departments must record harmful widget outputs and keep their rate below a threshold they set.

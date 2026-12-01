@@ -1,0 +1,48 @@
+# MLflow registered models -> hub systems, and MLflow metric keys -> hub measures
+# (data/config/monitoring.toml). Configuration, not code: a department adds its models here.
+#
+# SYNTHETIC: the entries below are the fictional models of the fictional inventory, served
+# by the mock MLflow server (data/demo/mlflow/seed.json). Replace them in a deployment.
+#
+# The connector reads the latest READY version of each model, the latest value of each
+# mapped metric in that version's run, and the run's artifact metadata (names and sizes
+# only; artifacts are never downloaded). A metric the run lacks is reported as missing.
+# "accuracy-drop" compares the accuracy itself with the department's approved baseline, so
+# it maps to the same metric as "accuracy".
+
+[[model]]
+registered_model = "example-benefits-triage"
+system_id = "SYS-001"
+[model.metrics]
+accuracy = "eval_accuracy"
+accuracy-drop = "eval_accuracy"
+fairness-gap = "dp_difference"
+consistency = "repeat_agreement"
+harmful-output-rate = "harmful_rate"
+input-data-completeness = "input_completeness"
+input-drift = "psi"
+training-data-completeness = "train_completeness"
+
+[[model]]
+registered_model = "example-permit-screener"
+system_id = "SYS-002"
+[model.metrics]
+accuracy = "eval_accuracy"
+accuracy-drop = "eval_accuracy"
+fairness-gap = "dp_difference"
+consistency = "repeat_agreement"
+harmful-output-rate = "harmful_rate"
+input-data-completeness = "input_completeness"
+input-drift = "psi"
+
+[[model]]
+registered_model = "demo-correspondence-summarizer"
+system_id = "SYS-003"
+[model.metrics]
+accuracy = "eval_accuracy"
+accuracy-drop = "eval_accuracy"
+fairness-gap = "dp_difference"
+consistency = "repeat_agreement"
+harmful-output-rate = "harmful_rate"
+input-data-completeness = "input_completeness"
+input-drift = "psi"

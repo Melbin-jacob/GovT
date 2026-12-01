@@ -8,11 +8,13 @@ The few platform-wide reads widen that scope explicitly below (``tenancy.widened
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -21,7 +23,15 @@ from govhub_shared import tenancy
 from govhub_shared.auth import GOVERNANCE_OFFICER, Principal
 from govhub_shared.auth.client import trust_store
 from govhub_shared.auth.web import install
-from review_desk import assessments, checkpoints, decision_log, forecast, provenance, queue
+from review_desk import (
+    assessments,
+    checkpoints,
+    decision_log,
+    forecast,
+    provenance,
+    queue,
+    workflow_api,
+)
 from review_desk.config import get_settings
 from review_desk.db import get_session
 from review_desk.decisions import DecisionError, DecisionRequest, decide, history
@@ -38,10 +48,19 @@ from review_desk.deps import (
 )
 from review_desk.identity import reviewer_in, visible_tenants
 from review_desk.models import Finding, PoamVersion, ReviewSession
-from review_desk.tasks import HttpTaskSink, NullTaskSink, TaskSink
+from review_desk.tasks import (
+    HttpNotifier,
+    HttpTaskSink,
+    Notifier,
+    NullNotifier,
+    NullTaskSink,
+    TaskSink,
+)
+from review_desk.workflow import WorkflowConfig
 
 RANKING = "impact level, verdict severity, uncertainty (lowest confidence first), due date"
 app = FastAPI(title="Canadian AI Governance Hub - Review desk", version="0.1.0")
+app.include_router(workflow_api.router)
 
 
 # Internal tokens (GOVHUB_TRUST_FILE); without them protected endpoints answer 503.
@@ -64,11 +83,18 @@ def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
     return {"status": "ready"}
 
 
+def get_notifier() -> Notifier:
+    """connector-hub's notifications, or none (overridden in tests)."""
+    url = get_settings().connector_hub_url
+    return HttpNotifier(url) if url else NullNotifier()
+
+
 @app.post("/intake/impact-report", tags=["findings"])
 def intake(
     session: Tx,
     user: IntakeCaller,
     report: Annotated[dict[str, Any], Body(description="A rulebook impact report")],
+    notifier: Annotated[Notifier, Depends(get_notifier)],
     servicenow: Annotated[
         dict[str, str] | None,
         Body(description="impact task_id -> ServiceNow task number (from the task sync)"),
@@ -78,7 +104,23 @@ def intake(
     system x control. Idempotent per report. Intake is platform-wide (a governance
     officer or the hub's own services), so it reads and writes across tenants."""
     with tenancy.widened(session, tenancy.ALL_TENANTS):
-        return queue.intake_report(session, report, servicenow)
+        result = queue.intake_report(session, report, servicenow)
+    session.commit()
+    # Tell each tenant (connector-hub sends; best effort, after the findings are stored).
+    by_tenant = result.pop("by_tenant")
+    for tenant, entry in by_tenant.items():
+        params = {"count": entry["count"], "report": result["report_id"][:16],
+                  "systems": entry["systems"][:50]}  # fmt: skip
+        notifier.event(tenant, "findings.created", params, "/")
+    # A tenant now over its weekly capacity gets a staged rollout plan to confirm.
+    with tenancy.widened(session, tenancy.ALL_TENANTS):
+        plans = workflow_api.propose_after_intake(
+            session, workflow_api.get_rate_config(), workflow_api.get_workflow_config(),
+            sorted(by_tenant), notifier,
+        )  # fmt: skip
+    if plans:
+        result["rollout_plans"] = [p["id"] for p in plans]
+    return result
 
 
 @app.get("/queue", tags=["findings"])
@@ -89,7 +131,8 @@ def get_queue(
     limit: Annotated[int, Query(ge=1, le=1000)] = 100,
 ) -> dict[str, Any]:
     """Open findings ranked by impact level, verdict severity, uncertainty, due date."""
-    ranked = queue.ranked_queue(session, tenant=tenant, tenants=visible_tenants(user))
+    ranked = queue.ranked_queue(session, tenant=tenant, tenants=visible_tenants(user),
+                                states=(*queue.OPEN_STATES, "closure-proposed"))  # fmt: skip
     return {
         "total": len(ranked),
         "ranking": RANKING,
@@ -466,3 +509,133 @@ def forecast_queue(session: ReadSession, user: ForecastReader) -> dict[str, Any]
     tenants = None if user.has(GOVERNANCE_OFFICER) else visible_tenants(user)
     with tenancy.widened(session, tenants):  # a governance officer: totals, no findings
         return forecast.from_queue(session, _rate_config(), tenants)
+
+
+# --- batch accept (TR-8) ---------------------------------------------------------------
+
+
+def batch_eligible(finding: Finding, config: WorkflowConfig) -> str | None:
+    """None when a reviewer may accept the finding in a batch; else why not."""
+    if finding.state != "open":
+        return "not-open"
+    if finding.placeholder or finding.verdict != "met":
+        return "not-met"
+    if finding.confidence is None or finding.confidence < config.batch_min_confidence:
+        return "low-confidence"
+    if finding.impact_level not in config.batch_levels:
+        return "impact-level"
+    return None
+
+
+@app.get("/batch-accept/eligible", tags=["decisions"])
+def get_batch_eligible(
+    session: ReadSession, user: TenantReader, config: workflow_api.Config
+) -> dict[str, Any]:
+    """Open findings a reviewer may accept together: met, high confidence, low impact."""
+    rows = queue.ranked_queue(session, states=("open",), tenants=visible_tenants(user))
+    return {
+        "rule": {"verdict": "met", "min_confidence": config.batch_min_confidence,
+                 "impact_levels": list(config.batch_levels), "status": config.status},
+        "findings": [f.id for f in rows if batch_eligible(f, config) is None],
+    }  # fmt: skip
+
+
+class BatchAccept(BaseModel):
+    finding_ids: list[str] = Field(min_length=1, max_length=200)
+    annotation: str = Field(default="", max_length=2000)
+
+
+@app.post("/batch-accept", tags=["decisions"])
+def post_batch_accept(
+    body: BatchAccept,
+    session: Tx,
+    who: ReviewerAnywhere,
+    sink: Sink,
+    source: Provenance,
+    config: workflow_api.Config,
+) -> dict[str, Any]:
+    """Accept many met, high-confidence, low-impact findings in one action. Each finding
+    is checked on its own (eligibility, the reviewer's role in its tenant, conflict of
+    interest) and gets its own hash-chained log record carrying the batch ID; the others
+    are listed as skipped, with why."""
+    batch_id = str(uuid.uuid4())
+    accepted, skipped, heads = [], [], {}
+    for fid in dict.fromkeys(body.finding_ids):
+        finding = session.get(Finding, fid)
+        if finding is None or (who.kind == "user" and finding.tenant not in who.tenants):
+            skipped.append({"id": fid, "reason": "not-found"})
+            continue
+        reason = batch_eligible(finding, config)
+        try:
+            reviewer = reviewer_in(who, finding.tenant)
+            if reason is None:
+                check_conflict(source, finding, reviewer.id)
+        except HTTPException as exc:
+            detail: dict[str, Any] = exc.detail if isinstance(exc.detail, dict) else {}
+            reason = str(detail.get("code") or ("role" if exc.status_code == 403 else "refused"))
+        if reason is not None:
+            skipped.append({"id": fid, "reason": reason})
+            continue
+        note = f"Batch accept {batch_id}" + (f": {body.annotation}" if body.annotation else "")
+        row = decide(session, finding, DecisionRequest(action="accept", annotation=note),
+                     reviewer, sink=sink, batch_id=batch_id)  # fmt: skip
+        heads[row.tenant] = (row, finding.task_id)
+        accepted.append(fid)
+    session.commit()  # checkpoints describe committed logs
+    settings = get_settings()
+    for row, task_id in heads.values():
+        checkpoints.write(tenant=row.tenant, seq=row.seq, head_hash=row.record_hash,
+                          every=settings.checkpoint_every, file_path=settings.checkpoint_file,
+                          sink=sink, task_correlation_id=task_id)  # fmt: skip
+    return {"batch_id": batch_id, "accepted": accepted, "skipped": skipped}
+
+
+# --- re-check after a fix (HW-1) -------------------------------------------------------
+
+AWAITING_FIX: Final = ("awaiting-evidence", "accepted-with-remediation")
+
+
+@app.get("/fixes/awaiting", tags=["findings"])
+def awaiting_fix(
+    session: ReadSession, who: EngineOnly, system_id: Annotated[str, Query()]
+) -> dict[str, Any]:
+    """The system's findings waiting for remediation evidence (the engine re-checks them
+    when evidence arrives)."""
+    rows = session.scalars(select(Finding).where(
+        Finding.system_id == system_id, Finding.state.in_(AWAITING_FIX)))  # fmt: skip
+    return {"findings": [queue.finding_view(f) for f in rows]}
+
+
+@app.put("/findings/{finding_id}/recheck", tags=["findings"])
+def put_recheck(
+    finding_id: str, result: assessments.AssessmentResult, session: Tx, who: EngineOnly,
+    config: workflow_api.Config, notifier: Annotated[Notifier, Depends(get_notifier)],
+) -> dict[str, Any]:  # fmt: skip
+    """The engine's re-check after a fix. Met with enough confidence: closure is proposed
+    (logged, notified); a person confirms or rejects it. Otherwise nothing changes but the
+    re-check is kept and logged. Nothing ever closes automatically."""
+    finding = session.get(Finding, finding_id)
+    if finding is None:
+        raise HTTPException(404, "finding not found")
+    if finding.state not in AWAITING_FIX:
+        raise HTTPException(409, f"finding is {finding.state}: nothing waits for a fix")
+    now = datetime.now(UTC)
+    met = (result.verdict == "met" and result.confidence is not None
+           and result.confidence >= config.closure_min_confidence)  # fmt: skip
+    finding.recheck = {"draft": result.model_dump(mode="json"), "state_before": finding.state,
+                       "at": now.isoformat(), "proposes_closure": met}  # fmt: skip
+    decision_log.append(session, {
+        "uuid": str(uuid.uuid4()), "finding-uuid": finding.id, "tenant": finding.tenant,
+        "action": "closure-proposed" if met else "recheck-after-fix",
+        "timestamp": now.isoformat(), "assessment-id": result.assessment_id,
+        "verdict": result.verdict, "confidence": result.confidence,
+        "min-confidence": config.closure_min_confidence, "state-before": finding.state,
+    })  # fmt: skip
+    if met:
+        finding.state = "closure-proposed"
+    session.commit()
+    if met:
+        notifier.event(finding.tenant, "closure.proposed",
+                       {"system": finding.system_id, "check": finding.control_id},
+                       f"/en/review/{finding.id}")  # fmt: skip
+    return {"finding": queue.finding_view(finding), "closure_proposed": met}

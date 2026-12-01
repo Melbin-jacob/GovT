@@ -25,7 +25,8 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 ## Layout
 - `services/<name>/` — one folder per service: connector-hub, rulebook, assessment-engine,
   review-desk, control-centre. Implemented: rulebook (M1–2), connector-hub and review-desk (M3),
-  control-centre UI (M4; sign-in M7), rulebook drafts (M6).
+  control-centre UI (M4; sign-in M7), rulebook drafts (M6), monitoring, workflow,
+  notifications and a second framework (M9).
 - `shared/` — `govhub_shared`: constants, OSCAL helpers, model-gateway interface.
 - `data/golden/` — hand-mapped golden set CSVs. `data/catalogs/` — generated catalogs.
   `data/profiles/` — OSCAL profiles.
@@ -33,6 +34,9 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - `data/sources/` — source registry and metadata-only JSON; `raw/` (official text) is gitignored.
 - `data/inventory/` — fictional inventory; `data/config/` — PLACEHOLDER due dates.
 - `data/demo/` — synthetic demo data (Directive on Example Widgets). Keep it obviously fictional.
+- `data/frameworks/` — other frameworks (illustrative, unverified NIST AI RMF subset: IDs and
+  paraphrased titles only, never NIST wording from memory) and OSCAL crosswalks
+  (`scripts/crosswalk.py`; every mapping proposed, unverified until confirmed).
 - `deploy/` — Helm charts (`govhub`, demo-only `govhub-postgres`), scripts for demo Secrets,
   key rotation and the kind test; chart tests in `deploy/tests`.
 - `docs/` — design notes and the decision log; `docs/claims.md` (from `claims.toml`).
@@ -201,3 +205,20 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   half-implementing it (connectors, UI, auth, assessments).
 - pytest runs with `filterwarnings = error`; filter a specific warning only with a comment
   explaining why.
+
+## Monitoring, workflow and notifications (Milestone 9)
+- Monitoring checks are plain code: a breach gives not-met, a missing or stale result
+  unable-to-determine. Thresholds are versioned per tenant/system; results are append-only
+  and keep the threshold in force. Mappings to DADM checks stay "proposed, unverified"
+  until annotators confirm them. MLflow: metadata only, pulled by connector-hub.
+- connector-hub has its own database (notifications, deliveries, access log; tenant RLS).
+  Only connector-hub sends notifications, to allowed hosts and email domains. Notification
+  parameters are IDs, codes and numbers only (never evidence or free text); text comes
+  from bilingual locale files. Webhooks are HMAC-signed; secrets only from the environment.
+- Workflow values (`data/config/workflow.toml`) are PLACEHOLDERS. Plain code proposes
+  (rollout waves, closure after a fix); a person confirms. Due dates move only when the
+  tenant's governance lead confirms a plan. Batch accept writes one log record per finding
+  and checks conflict of interest per finding. Blind re-check agreement is human-vs-human
+  and never mixed with model or synthetic scores. Nothing closes automatically.
+- Publishing a catalog version needs a pre-publish preview (its ID is in the approval log).
+- No service code names a specific framework; a new framework is data (CSV + crosswalk).

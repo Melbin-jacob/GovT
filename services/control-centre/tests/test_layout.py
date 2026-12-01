@@ -110,3 +110,14 @@ def test_with_oidc_the_sign_in_form_may_redirect_to_the_provider_only(
         assert csp() == CSP
     finally:
         get_settings.cache_clear()
+
+
+def test_every_access_log_action_has_a_label_in_both_languages() -> None:
+    """The access-log screen names each action; a new code without a label breaks it."""
+    from control_centre.i18n import Translator
+    from govhub_shared.accesslog import ACTIONS
+
+    for lang in ("en", "fr"):
+        t = Translator(lang)
+        for action in sorted(ACTIONS):
+            assert t(f"access.action.{action}"), (lang, action)

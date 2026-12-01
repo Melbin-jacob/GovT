@@ -158,7 +158,39 @@
 {% elif not decided %}
 <p>{{ t('drafts.publish_wait') }}</p>
 {% else %}
+{% if preview %}
+<section id="preview" data-preview="{{ preview.preview_id }}" aria-labelledby="preview-heading">
+  <h3 id="preview-heading">{{ t('drafts.preview', version=preview.to) }}</h3>
+  <p>{{ t('drafts.preview_intro', findings=preview.report.summary.findings_to_review, systems=preview.report.summary.affected_systems, controls=preview.report.summary.affected_controls) }}</p>
+  <table data-table="preview-levels">
+    <caption>{{ t('drafts.preview_levels') }}</caption>
+    <thead><tr><th scope="col">{{ t('impact.level') }}</th><th scope="col" class="num">{{ t('impact.n_findings') }}</th></tr></thead>
+    <tbody>
+    {% for level, n in preview.report.summary.findings_by_impact_level.items() %}
+    <tr data-level="{{ level }}"><th scope="row">{{ level }}</th><td class="num">{{ n }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if forecast %}
+  <p>{{ t('impact.forecast_total', findings=forecast.findings, hours=forecast.reviewer_hours, minutes=forecast.rate.minutes_per_finding) }}{% if forecast.rate.source.startswith('PLACEHOLDER') %} {{ m.placeholder(t) }}{% endif %}</p>
+  <table data-table="preview-capacity">
+    <caption>{{ t('impact.capacity_caption') }}</caption>
+    <thead><tr><th scope="col">{{ t('impact.tenant') }}</th><th scope="col" class="num">{{ t('impact.n_findings') }}</th><th scope="col" class="num">{{ t('impact.hours') }}</th><th scope="col" class="num">{{ t('impact.capacity') }}</th><th scope="col">{{ t('impact.capacity_flag') }}</th></tr></thead>
+    <tbody>
+    {% for row in forecast.by_tenant %}
+    <tr{% if row.exceeds_weekly_capacity %} class="highlight"{% endif %}>
+      <th scope="row">{{ row.tenant }}</th><td class="num">{{ row.findings }}</td><td class="num">{{ row.reviewer_hours }}</td>
+      <td class="num">{{ row.capacity_hours_per_week }}{% if row.capacity_source == 'PLACEHOLDER' %} {{ m.placeholder(t) }}{% endif %}</td>
+      <td>{% if row.exceeds_weekly_capacity %}<span class="badge badge-over-capacity">{{ t('impact.over_capacity', weeks=row.weeks_needed) }}</span>{% else %}{{ t('impact.within_capacity') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
 <form method="post" action="/{{ lang }}/drafts/{{ batch.id }}/publish">
+  {% if preview %}<input type="hidden" name="preview_id" value="{{ preview.preview_id }}"><input type="hidden" name="as_of" value="{{ preview.as_of }}">{% endif %}
   <div class="field">
     <label for="source-date">{{ t('drafts.source_date') }}</label>
     <span id="source-date-hint" class="hint">{{ t('drafts.source_date_hint', previous=defaults.previous[:10], default=defaults.default[:10]) }}</span>

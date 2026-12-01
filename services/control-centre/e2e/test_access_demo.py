@@ -70,7 +70,7 @@ def test_break_glass_walkthrough_and_access_log(rec: Recorder) -> None:
 
     # Data settings (tenant-admin: the form).
     page.goto("/en/settings")
-    expect(page.locator(f"#tenant-{PERMITS} form")).to_be_visible()
+    expect(page.locator(f"#tenant-{PERMITS} form[data-form=data-settings]")).to_be_visible()
     rec.capture("en-7-settings")
 
 
@@ -86,6 +86,8 @@ def test_french_access_screens(rec: Recorder) -> None:
         rec.capture(name)
     act_as(page, "demo-auditor-01")
     page.goto("/fr/settings")
-    expect(page.locator(f"#tenant-{PERMITS} form")).to_have_count(0)  # read only
+    expect(page.locator(f"#tenant-{PERMITS} form[data-form=data-settings]")).to_have_count(
+        0
+    )  # read only
     assert_no_english(page)
     rec.capture("fr-7-settings-auditor")

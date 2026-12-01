@@ -1,0 +1,139 @@
+# Monitoring of data, models and outputs: the measures the hub knows, their default
+# thresholds and baselines, and which checks each measure supports.
+#
+# PLACEHOLDER VALUES - NOT MEASURED, NOT POLICY. Every default below was chosen by Claude
+# Code so the demo runs; each department sets its own thresholds and baselines in the hub
+# (screen "10. Monitoring"), per department and per system. A threshold change is a new
+# version, never an edit, and each result records the threshold it was judged against.
+#
+# The hub never computes these numbers from raw data or predictions: teams supply them
+# (MLflow connector or upload) and the hub compares them with the thresholds.
+#
+# direction: "min"      breach when value < threshold
+#            "max"      breach when value > threshold
+#            "max-drop" breach when baseline - value > threshold (needs a baseline)
+# window_days: a result older than this (before the as-of date) is "no recent result":
+#              the check is unable to determine, never met by default.
+
+[meta]
+status = "PLACEHOLDER"
+window_days = 30
+
+[measures.accuracy]
+kind = "accuracy"
+en = "Accuracy on the team's evaluation set"
+fr = "Exactitude sur le jeu d'évaluation de l'équipe"
+unit = "ratio"
+direction = "min"
+threshold = 0.90
+
+[measures.accuracy-drop]
+kind = "accuracy"
+en = "Accuracy compared with the approved baseline (breach when it drops by more than the threshold)"
+fr = "Exactitude comparée à la référence approuvée (dépassement lorsqu'elle baisse de plus que le seuil)"
+unit = "ratio"
+direction = "max-drop"
+threshold = 0.05
+baseline = 0.92
+
+[measures.fairness-gap]
+kind = "fairness"
+en = "Largest gap in favourable-outcome rate between groups (demographic parity difference)"
+fr = "Plus grand écart du taux de résultats favorables entre groupes (différence de parité démographique)"
+unit = "ratio"
+direction = "max"
+threshold = 0.05
+
+[measures.consistency]
+kind = "consistency"
+en = "Share of repeated inputs that get the same output"
+fr = "Proportion d'entrées répétées qui donnent le même résultat"
+unit = "ratio"
+direction = "min"
+threshold = 0.95
+
+[measures.harmful-output-rate]
+kind = "safety"
+en = "Share of reviewed outputs found harmful"
+fr = "Proportion des résultats examinés jugés préjudiciables"
+unit = "ratio"
+direction = "max"
+threshold = 0.01
+
+[measures.training-data-completeness]
+kind = "data-quality"
+en = "Share of training records with every required field"
+fr = "Proportion des enregistrements d'apprentissage dont tous les champs requis sont remplis"
+unit = "ratio"
+direction = "min"
+threshold = 0.98
+
+[measures.input-data-completeness]
+kind = "data-quality"
+en = "Share of input records with every required field"
+fr = "Proportion des enregistrements d'entrée dont tous les champs requis sont remplis"
+unit = "ratio"
+direction = "min"
+threshold = 0.98
+
+[measures.input-drift]
+kind = "data-quality"
+en = "Input drift from the training data (population stability index)"
+fr = "Dérive des entrées par rapport aux données d'apprentissage (indice de stabilité de la population)"
+unit = "index"
+direction = "max"
+threshold = 0.20
+
+# Which checks each measure supports. A breach of any listed measure makes that check
+# "not met" for the system (a finding in the review queue); a measure with no recent result
+# makes it "unable to determine". status "proposed-unverified": proposed by Claude Code at
+# the project owner's request (Milestone 9); annotators confirm or change each mapping.
+# The synthetic demo checks (WID-6.5.x) were written for this purpose and are synthetic.
+
+[[mapping]]
+catalog = "dadm-section6"
+control = "DADM-6.3.1-B"
+measures = ["accuracy", "fairness-gap"]
+status = "proposed-unverified"
+
+[[mapping]]
+catalog = "dadm-section6"
+control = "DADM-6.3.2-A"
+measures = ["accuracy-drop", "fairness-gap", "harmful-output-rate"]
+status = "proposed-unverified"
+
+[[mapping]]
+catalog = "dadm-section6"
+control = "DADM-6.3.2-B"
+measures = ["fairness-gap", "harmful-output-rate"]
+status = "proposed-unverified"
+
+[[mapping]]
+catalog = "dadm-section6"
+control = "DADM-6.3.4-A"
+measures = ["training-data-completeness"]
+status = "proposed-unverified"
+
+[[mapping]]
+catalog = "dadm-section6"
+control = "DADM-6.3.4-B"
+measures = ["input-data-completeness", "input-drift"]
+status = "proposed-unverified"
+
+[[mapping]]
+catalog = "example-widgets"
+control = "WID-6.5.1"
+measures = ["accuracy", "accuracy-drop", "consistency"]
+status = "synthetic"
+
+[[mapping]]
+catalog = "example-widgets"
+control = "WID-6.5.2"
+measures = ["input-data-completeness", "input-drift", "fairness-gap"]
+status = "synthetic"
+
+[[mapping]]
+catalog = "example-widgets"
+control = "WID-6.5.3"
+measures = ["harmful-output-rate"]
+status = "synthetic"

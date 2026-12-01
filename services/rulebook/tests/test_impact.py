@@ -97,6 +97,9 @@ def test_source_change_report(client: TestClient) -> None:
         ("update-reference", "6.2.2"),
         ("update-reference", "6.2.3"),
         ("update-reference", "6.4.1"),
+        ("update-reference", "6.5.1"),
+        ("update-reference", "6.5.2"),
+        ("update-reference", "6.5.3"),
         ("unmapped-added", "6.2.1"),
         ("unmapped-added", "6.2.2"),
     }

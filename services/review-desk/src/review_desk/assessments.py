@@ -23,7 +23,7 @@ Verdict = Literal["met", "partially-met", "not-met", "not-applicable", "unable-t
 class AssessmentResult(BaseModel):
     assessment_id: str
     run_id: str
-    method: Literal["rule", "model"]
+    method: Literal["rule", "model", "monitoring"]
     verdict: Verdict
     confidence: float | None = Field(default=None, ge=0, le=1)
     rationale: dict[str, str] = Field(description='{"en": ..., "fr": ...}')
@@ -38,6 +38,10 @@ class AssessmentResult(BaseModel):
     rule_status: str | None = None
     facts_used: dict[str, Any] = Field(default_factory=dict)
     missing_facts: list[str] = Field(default_factory=list)
+    # Monitoring checks: each mapped measure's latest value, outcome and threshold (numbers
+    # and codes only), and whether the measure-to-check mapping is confirmed.
+    measures_used: list[dict[str, Any]] = Field(default_factory=list)
+    mapping_status: str | None = None
 
 
 class AssessmentRefusedError(ValueError):

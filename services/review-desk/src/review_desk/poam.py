@@ -18,6 +18,7 @@ with GoC assessors):
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import date, datetime
 from typing import Any, Final
@@ -188,3 +189,46 @@ def add_item(
     session.add(row)
     session.flush()
     return row, poam_item
+
+
+def close_items(
+    session: Session, finding: Finding, *, decided_at: datetime, reviewer: str, decision_uuid: str
+) -> PoamVersion | None:
+    """A person confirmed the closure: a new POA&M version where the finding's open risks
+    are closed and their remediations completed. None if the system has no POA&M item
+    for the finding (e.g. it was awaiting evidence, not accepted with remediation)."""
+    previous = latest(session, finding.system_id)
+    if previous is None:
+        return None
+    body: dict[str, Any] = json.loads(json.dumps(previous.document[KIND]))
+    related = {
+        r["risk-uuid"]
+        for f in body.get("findings", [])
+        if f.get("uuid") == finding.id
+        for r in f.get("related-risks", [])
+    }
+    changed = False
+    for risk in body.get("risks", []):
+        if risk.get("uuid") in related and risk.get("status") != "closed":
+            risk["status"] = "closed"
+            for rem in risk.get("remediations", []):
+                rem["lifecycle"] = "completed"
+            risk.setdefault("props", []).extend(
+                [_prop("closed-by-decision", decision_uuid), _prop("closed-by", reviewer)]
+            )
+            changed = True
+    if not changed:
+        return None
+    version = previous.version + 1
+    body["metadata"] = {**body["metadata"], "version": str(version),
+                        "last-modified": decided_at.isoformat()}  # fmt: skip
+    body["uuid"] = "00000000-0000-4000-8000-000000000000"
+    doc = normalize({KIND: body}, KIND)
+    doc[KIND]["uuid"] = stable_uuid("poam", finding.system_id, content_hash(doc, KIND))
+    doc = normalize(doc, KIND)
+    validate(doc, KIND)
+    row = PoamVersion(system_id=finding.system_id, tenant=finding.tenant, version=version,
+                      document=doc, content_hash=content_hash(doc, KIND))  # fmt: skip
+    session.add(row)
+    session.flush()
+    return row

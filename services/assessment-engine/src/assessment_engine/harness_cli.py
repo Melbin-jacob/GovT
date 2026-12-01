@@ -85,6 +85,19 @@ def _write(
 def accuracy(args: argparse.Namespace) -> int:
     if args.accuracy_command in ("gate", "baseline"):
         return _gate(args)
+    if args.accuracy_command == "recheck":
+        from assessment_engine import recheck_scores
+
+        data = json.loads(Path(args.pairs).read_text("utf-8"))
+        block = recheck_scores.scores(list(data.get("pairs", [])))
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "human-recheck.json").write_text(
+            json.dumps({"scores": {"human-recheck": block}}, indent=1) + "\n", "utf-8"
+        )
+        (out / "human-recheck.md").write_text(recheck_scores.markdown(block), "utf-8")
+        print(recheck_scores.markdown(block))
+        return 0
     if args.accuracy_command == "draft-run":
         return _draft_run(args)
     if args.accuracy_command != "run":

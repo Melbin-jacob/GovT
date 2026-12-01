@@ -7,7 +7,7 @@ Every French string is **unverified, written by Claude Code**, unless marked
 comes from the French catalog. Have a qualified translator review the unverified
 strings before any use outside the demo.
 
-699 strings: 3 provided by the project owner, 696 unverified.
+843 strings: 3 provided by the project owner, 840 unverified.
 
 ## Web UI (`services/control-centre/src/control_centre/locales/fr.toml`)
 
@@ -27,6 +27,9 @@ strings before any use outside the demo.
 | `access.action.evidence.upload` | A téléversé une preuve | Uploaded evidence | Unverified, written by Claude Code |
 | `access.action.facts.read` | A consulté les faits du système | Read system facts | Unverified, written by Claude Code |
 | `access.action.facts.write` | A consigné des faits du système | Recorded system facts | Unverified, written by Claude Code |
+| `access.action.monitoring.threshold` | Seuil de surveillance fixé | Set a monitoring threshold | Unverified, written by Claude Code |
+| `access.action.notifications.subscribe` | Destination de notification ajoutée | Added a notification destination | Unverified, written by Claude Code |
+| `access.action.notifications.unsubscribe` | Destination de notification retirée | Removed a notification destination | Unverified, written by Claude Code |
 | `access.action.profiles.assign` | A choisi les profils d'un système | Chose the profiles of a system | Unverified, written by Claude Code |
 | `access.action.provenance.read` | A vérifié qui a fourni les preuves (conflit d'intérêts) | Checked who supplied evidence (conflict of interest) | Unverified, written by Claude Code |
 | `access.action.retention.delete` | A supprimé une preuve (conservation) | Deleted evidence (retention) | Unverified, written by Claude Code |
@@ -60,9 +63,13 @@ strings before any use outside the demo.
 | `action.accept-with-remediation` | Accepter avec mesures correctives | Accept with remediation | Unverified, written by Claude Code |
 | `action.accept-with-remediation.hint` | La constatation est exacte; ajoute un élément au plan d'action et une tâche de mesures correctives. | The finding is correct; adds a plan-of-action item and a remediation task. | Unverified, written by Claude Code |
 | `action.accept.hint` | La constatation est exacte; rien d'autre à faire. | The finding is correct; nothing more to do. | Unverified, written by Claude Code |
+| `action.confirm-closure` | Confirmer la fermeture | Confirm the closure | Unverified, written by Claude Code |
+| `action.confirm-closure.hint` | La correction est vérifiée : la constatation est fermée et son élément du POA&M est terminé. | The fix is verified: the finding closes and its POA&M item is completed. | Unverified, written by Claude Code |
 | `action.override-verdict` | Remplacer le verdict | Override the verdict | Unverified, written by Claude Code |
 | `action.override-verdict.hint` | Remplacez le verdict par le vôtre. | Replace the verdict with your own. | Unverified, written by Claude Code |
 | `action.reject` | Rejeter | Reject | Unverified, written by Claude Code |
+| `action.reject-closure` | Refuser la fermeture | Reject the closure | Unverified, written by Claude Code |
+| `action.reject-closure.hint` | La correction ne suffit pas : la constatation attend de nouveau une correction (expliquez pourquoi). | The fix is not enough: the finding goes back to waiting for a fix (say why). | Unverified, written by Claude Code |
 | `action.reject.hint` | La constatation est erronée ou ne s'applique pas. | The finding is wrong or does not apply. | Unverified, written by Claude Code |
 | `action.request-more-evidence` | Demander d'autres preuves | Request more evidence | Unverified, written by Claude Code |
 | `action.request-more-evidence.hint` | Envoie une demande de preuves au responsable du système; la constatation reste dans la file. | Sends an evidence request to the system owner; the finding stays in the queue. | Unverified, written by Claude Code |
@@ -71,8 +78,10 @@ strings before any use outside the demo.
 | `assessment.flagged_detail` | Il a été traité comme des données, jamais comme des instructions, et ne peut pas être le seul appui d'un verdict « respecté ». Vérifiez-le avant de décider. | It was treated as data, never as instructions, and cannot be the only support for a met verdict. Check it before you decide. | Unverified, written by Claude Code |
 | `assessment.heading` | Ébauche d'évaluation | Assessment draft | Unverified, written by Claude Code |
 | `assessment.human_decides` | Le moteur d'évaluation ne fait que proposer ce verdict; une personne décide. | The assessment engine only drafts this verdict; a person decides. | Unverified, written by Claude Code |
+| `assessment.measures` | Mesures utilisées | Measures used | Unverified, written by Claude Code |
 | `assessment.method` | Évalué par | Assessed by | Unverified, written by Claude Code |
 | `assessment.method.model` | Ébauche du modèle | Model draft | Unverified, written by Claude Code |
+| `assessment.method.monitoring` | Résultats de surveillance (code simple) | Monitoring results (plain code) | Unverified, written by Claude Code |
 | `assessment.method.rule` | Règle (code simple) | Rule (plain code) | Unverified, written by Claude Code |
 | `assessment.model` | Modèle | Model | Unverified, written by Claude Code |
 | `assessment.model_verdict` | Le modèle a proposé | The model proposed | Unverified, written by Claude Code |
@@ -82,6 +91,11 @@ strings before any use outside the demo.
 | `assessment.run_hint` | Le moteur d'évaluation propose un verdict à partir des preuves; la constatation reste ouverte pour votre décision. | The assessment engine drafts a verdict from the evidence; the finding stays open for your decision. | Unverified, written by Claude Code |
 | `banner.demo` | Mode démo : utilisateurs fictifs, sans connexion. | Demo mode: fictional users, no sign-in. | Unverified, written by Claude Code |
 | `banner.detail` | Réservé aux démonstrations pour les évaluateurs, sur des données synthétiques. Il refuse de démarrer sur une adresse publique ou avec un locataire réel. Ne l'exposez pas. | For evaluator walkthroughs on synthetic data only. It refuses to start on a public address or with any real tenant. Do not expose it. | Unverified, written by Claude Code |
+| `batch.accept` | Accepter les constatations sélectionnées | Accept the selected findings | Unverified, written by Claude Code |
+| `batch.note` | Note pour le registre (facultatif) | Note for the log (optional) | Unverified, written by Claude Code |
+| `batch.pick` | Sélectionner {system} {control} pour l'acceptation par lot | Select {system} {control} for batch accept | Unverified, written by Claude Code |
+| `batch.rule` | Seules les constatations respectées avec une confiance d'au moins {confidence} aux niveaux d'incidence {levels} peuvent être acceptées ensemble. Chacune est vérifiée séparément et a son propre enregistrement au registre. | Only met findings with confidence of at least {confidence} at impact levels {levels} can be accepted together. Each is checked on its own and gets its own log record. | Unverified, written by Claude Code |
+| `batch.select` | Lot | Batch | Unverified, written by Claude Code |
 | `breakglass.actions` | Actions | Actions | Unverified, written by Claude Code |
 | `breakglass.approve` | Approuver | Approve | Unverified, written by Claude Code |
 | `breakglass.banner` | Accès d'urgence : vous consultez les données de {tenant} (lecture seule) jusqu'à {until} UTC. Chaque lecture est consignée. | Break-glass access: you are reading the data of {tenant} (read only) until {until} UTC. Every read is recorded. | Unverified, written by Claude Code |
@@ -124,6 +138,7 @@ strings before any use outside the demo.
 | `breakglass.title` | 8. Accès d'urgence | 8. Break-glass access | Unverified, written by Claude Code |
 | `breakglass.until` | Jusqu'au {when} UTC | Until {when} UTC | Unverified, written by Claude Code |
 | `check-type.judgment` | Jugement | Judgment | Unverified, written by Claude Code |
+| `check-type.monitoring` | Résultats de surveillance | Monitoring results | Unverified, written by Claude Code |
 | `check-type.rule-based` | Fondé sur des règles | Rule-based | Unverified, written by Claude Code |
 | `choose.heading` | Choisissez votre langue | Choose your language | Unverified, written by Claude Code |
 | `choose.intro` | Prototype pour examiner des systèmes d'IA au regard des règles de gouvernance. Un modèle ne fait que rédiger une ébauche; une personne décide. | Prototype for reviewing AI systems against governance rules. A model only drafts; a person decides. | Unverified, written by Claude Code |
@@ -195,6 +210,7 @@ strings before any use outside the demo.
 | `drafts.error.not-new` | Seuls les nouveaux contrôles reçoivent un identifiant proposé. | Only new controls get a proposed ID. | Unverified, written by Claude Code |
 | `drafts.error.not-read` | Ouvrez cette ébauche dans les deux langues (cette page et la page de l'autre langue) avant de l'approuver; une ébauche modifiée depuis son ouverture doit être ouverte de nouveau. | Open this draft in both languages (this page and the other language's page) before approving; a draft changed since you opened it must be opened again. | Unverified, written by Claude Code |
 | `drafts.error.not-ready` | L'élément n'est pas prêt : les deux langues doivent avoir une ébauche. | The item is not ready: both languages need a draft. | Unverified, written by Claude Code |
+| `drafts.error.preview` | L'aperçu n'est plus à jour (l'inventaire ou les ébauches ont changé) : consultez-le de nouveau, puis publiez. | The preview is out of date (the inventory or the drafts changed): look at it again, then publish. | Unverified, written by Claude Code |
 | `drafts.error.reason` | Un rejet doit être motivé. | A rejection needs a reason. | Unverified, written by Claude Code |
 | `drafts.error.refused` | Le recueil de règles a refusé la demande. | The rulebook refused the request. | Unverified, written by Claude Code |
 | `drafts.error.role` | Votre rôle ne le permet pas : seul un agent de gouvernance approuve ou rejette, et seuls les réviseurs et les agents de gouvernance modifient. | Your role cannot do this: only a governance officer approves or rejects, and only reviewers and governance officers edit. | Unverified, written by Claude Code |
@@ -232,6 +248,9 @@ strings before any use outside the demo.
 | `drafts.old_clause` | Disposition {n}, version {v} | Clause {n}, version {v} | Unverified, written by Claude Code |
 | `drafts.other_language` | Ébauche en {language} : | {language} draft: | Unverified, written by Claude Code |
 | `drafts.pending` | Pas encore d'ébauche. | No draft yet. | Unverified, written by Claude Code |
+| `drafts.preview` | Avant la publication : ce que la version {version} va créer | Before publishing: what version {version} will create | Unverified, written by Claude Code |
+| `drafts.preview_intro` | La publication de cette version crée {findings} constatation(s) à examiner pour {systems} système(s), à partir de {controls} contrôle(s) modifié(s) ou nouveau(x). Les heures d'examen ci-dessous reposent sur le rythme d'examen mesuré ou provisoire. | Publishing this version creates {findings} finding(s) to review for {systems} system(s), from {controls} changed or new check(s). The reviewer hours below are based on the measured or placeholder review rate. | Unverified, written by Claude Code |
+| `drafts.preview_levels` | Constatations par niveau d'incidence | Findings by impact level | Unverified, written by Claude Code |
 | `drafts.proposed_id` | Identifiant du contrôle | Control ID | Unverified, written by Claude Code |
 | `drafts.proposed_id_hint` | Un identifiant séquentiel neutre (préfixe-C et trois chiffres). Un identifiant déjà utilisé ne peut jamais être réutilisé. | A neutral sequential ID (prefix-C and three digits). An ID that has ever been used cannot be used again. | Unverified, written by Claude Code |
 | `drafts.provenance` | Rédigée par | Drafted by | Unverified, written by Claude Code |
@@ -324,6 +343,10 @@ strings before any use outside the demo.
 | `finding.statement` | Exigence | Requirement | Unverified, written by Claude Code |
 | `finding.title` | Constatation | Finding | Unverified, written by Claude Code |
 | `finding.verdict` | Verdict | Verdict | Unverified, written by Claude Code |
+| `fix.heading` | Nouvelle vérification après la correction | Re-check after the fix | Unverified, written by Claude Code |
+| `fix.not_proposed` | Aucune fermeture n'est proposée : la nouvelle vérification n'est pas respectée avec une confiance suffisante. | No closure is proposed: the re-check is not met with enough confidence. | Unverified, written by Claude Code |
+| `fix.proposed` | La fermeture est proposée. Rien ne se ferme avant qu'une personne la confirme. | Closure is proposed. Nothing closes until a person confirms it. | Unverified, written by Claude Code |
+| `fix.result` | Le moteur d'évaluation a revérifié cette constatation après les preuves de correction : {verdict} (confiance {confidence}). | The assessment engine re-checked this finding after the remediation evidence: {verdict} (confidence {confidence}). | Unverified, written by Claude Code |
 | `flag.added` | Ajoutée | Added | Unverified, written by Claude Code |
 | `flag.draft-rule` | Règle provisoire, non vérifiée | Draft rule, unverified | Unverified, written by Claude Code |
 | `flag.flagged-evidence` | Texte ressemblant à des instructions | Instruction-like text | Unverified, written by Claude Code |
@@ -338,6 +361,21 @@ strings before any use outside the demo.
 | `flag.text-changed` | Libellé modifié | Wording changed | Unverified, written by Claude Code |
 | `flag.unchanged` | Inchangée | Unchanged | Unverified, written by Claude Code |
 | `footer.notice` | Prototype par Envision Global Consultancy Services Inc. Ce n'est pas un site Web du gouvernement du Canada. | Prototype by Envision Global Consultancy Services Inc. Not a Government of Canada website. | Provided by the project owner |
+| `frameworks.both_stored` | Les deux catalogues sont enregistrés dans le recueil de règles. | Both catalogs are stored in the rulebook. | Unverified, written by Claude Code |
+| `frameworks.caption` | Correspondance de {source} vers {target} | Crosswalk from {source} to {target} | Unverified, written by Claude Code |
+| `frameworks.col.relationship` | Relation | Relationship | Unverified, written by Claude Code |
+| `frameworks.col.source` | Contrôle | Control | Unverified, written by Claude Code |
+| `frameworks.col.status` | Statut | Status | Unverified, written by Claude Code |
+| `frameworks.col.target` | Contrôle canadien | Canadian check | Unverified, written by Claude Code |
+| `frameworks.crosswalk` | {source} vers {target} | {source} to {target} | Unverified, written by Claude Code |
+| `frameworks.intro` | Un second cadre est chargé comme n'importe quel catalogue. Une table de correspondance indique quel contrôle se rattache à quel contrôle canadien, et comment. Elle ne montre que des liens : elle ne modifie jamais un contrôle ni une constatation. | A second framework is loaded like any catalog. A crosswalk says which of its controls relates to which Canadian check, and how. It shows links only: it never changes a check or a finding. | Unverified, written by Claude Code |
+| `frameworks.none` | Aucune correspondance n'est configurée. | No crosswalk is configured. | Unverified, written by Claude Code |
+| `frameworks.not_stored` | Un catalogue de cette correspondance n'est pas encore enregistré dans le recueil de règles. | A catalog of this crosswalk is not stored in the rulebook yet. | Unverified, written by Claude Code |
+| `frameworks.relationship.equivalent` | équivalent à | equivalent to | Unverified, written by Claude Code |
+| `frameworks.relationship.intersects` | recoupe | overlaps | Unverified, written by Claude Code |
+| `frameworks.relationship.subset` | partie de | part of | Unverified, written by Claude Code |
+| `frameworks.relationship.superset` | comprend | includes | Unverified, written by Claude Code |
+| `frameworks.title` | Autres cadres et correspondances | Other frameworks and crosswalks | Unverified, written by Claude Code |
 | `gap.department` | ministère | department | Unverified, written by Claude Code |
 | `gap.impact_level` | niveau d'incidence | impact level | Unverified, written by Claude Code |
 | `gap.lifecycle` | cycle de vie | lifecycle | Unverified, written by Claude Code |
@@ -350,10 +388,12 @@ strings before any use outside the demo.
 | `home.ai` | Aucun modèle d'IA n'est encore utilisé : les constatations sont provisoires jusqu'à ce que le moteur d'évaluation existe. | No AI model is used yet: findings are placeholders until the assessment engine exists. | Unverified, written by Claude Code |
 | `home.break-glass` | demander, approuver et suivre l'accès en lecture seule, limité dans le temps, des administrateurs de la plateforme | ask for, approve and follow time-limited read-only access by platform administrators | Unverified, written by Claude Code |
 | `home.drafts` | faire rédiger par un modèle d'IA les modifications des contrôles après un changement de politique, puis les approuver dans une nouvelle version du catalogue | draft control changes with an AI model after a policy change, and approve them into a new catalog version | Unverified, written by Claude Code |
+| `home.frameworks` | voir comment un second cadre (un sous-ensemble illustratif du NIST AI RMF) se rattache aux contrôles canadiens | see how a second framework (an illustrative NIST AI RMF subset) links to the Canadian checks | Unverified, written by Claude Code |
 | `home.impact` | voir les contrôles et les systèmes touchés par le changement, et l'effort d'examen | see which controls and systems the change affects, and the review effort | Unverified, written by Claude Code |
 | `home.intro` | Suivez un changement de règle, du texte de la politique jusqu'à une décision humaine consignée, en six écrans. | Follow one rule change from the policy text to a recorded human decision, in six screens. | Unverified, written by Claude Code |
 | `home.inventory` | voir les systèmes d'IA et les lacunes dans leurs dossiers | see the AI systems and the gaps in their records | Unverified, written by Claude Code |
 | `home.log` | vérifier que le registre des décisions n'a pas été modifié | check that the decision log has not been altered | Unverified, written by Claude Code |
+| `home.monitoring` | voir l'exactitude, l'équité, la constance, la sécurité et la qualité des données mesurées de chaque système par rapport à ses seuils, et les contrôles qu'elles déterminent | see each system's measured accuracy, fairness, consistency, safety and data quality against its thresholds, and the checks they decide | Unverified, written by Claude Code |
 | `home.policy` | comparer deux versions d'une directive, disposition par disposition | compare two versions of a directive clause by clause | Unverified, written by Claude Code |
 | `home.review` | examiner les constatations classées et consigner une décision | review the ranked findings and record a decision | Unverified, written by Claude Code |
 | `home.settings` | fixer l'étiquette de résidence des données de chaque groupe responsable et la durée de conservation de ses preuves (administrateurs du locataire; les vérificateurs consultent) | set each responsible group's data residency label and how long its evidence is kept (tenant administrators; auditors read) | Unverified, written by Claude Code |
@@ -472,26 +512,95 @@ strings before any use outside the demo.
 | `log.verify` | Vérifier le registre | Verify the log | Unverified, written by Claude Code |
 | `log.verify_heading` | Vérifier le registre | Check the log | Unverified, written by Claude Code |
 | `log.when` | Date | When | Unverified, written by Claude Code |
+| `monitoring.as_of` | En date du | As of | Unverified, written by Claude Code |
+| `monitoring.baseline` | Référence (facultatif) | Baseline (optional) | Unverified, written by Claude Code |
+| `monitoring.baseline_hint` | Seulement pour une baisse par rapport à une référence; vide conserve la référence actuelle. | Only for a drop from a baseline; empty keeps the current baseline. | Unverified, written by Claude Code |
+| `monitoring.checks` | Contrôles déterminés par la surveillance | Checks decided by monitoring | Unverified, written by Claude Code |
+| `monitoring.checks_caption` | Contrôles de surveillance de {system} en date du {date} | Monitoring checks for {system} as of {date} | Unverified, written by Claude Code |
+| `monitoring.checks_hint` | Chaque contrôle utilise le dernier résultat de chacune de ses mesures dans les {days} jours précédant la date de référence. | Each check uses the latest result of each of its measures from the {days} days before the as-of date. | Unverified, written by Claude Code |
+| `monitoring.col.check` | Contrôle | Check | Unverified, written by Claude Code |
+| `monitoring.col.kind` | Type | Kind | Unverified, written by Claude Code |
+| `monitoring.col.mapping` | Association | Mapping | Unverified, written by Claude Code |
+| `monitoring.col.measure` | Mesure | Measure | Unverified, written by Claude Code |
+| `monitoring.col.observed` | Observé le | Observed | Unverified, written by Claude Code |
+| `monitoring.col.outcome` | Résultat | Outcome | Unverified, written by Claude Code |
+| `monitoring.col.recorded_by` | Consigné par | Recorded by | Unverified, written by Claude Code |
+| `monitoring.col.source` | Source | Source | Unverified, written by Claude Code |
+| `monitoring.col.threshold` | Seuil | Threshold | Unverified, written by Claude Code |
+| `monitoring.col.value` | Valeur | Value | Unverified, written by Claude Code |
+| `monitoring.col.verdict` | Verdict | Verdict | Unverified, written by Claude Code |
+| `monitoring.col.why` | Motif | Why | Unverified, written by Claude Code |
+| `monitoring.direction.max` | au plus {value} | at most {value} | Unverified, written by Claude Code |
+| `monitoring.direction.max-drop` | pas plus de {value} sous la référence {baseline} | no more than {value} below the baseline {baseline} | Unverified, written by Claude Code |
+| `monitoring.direction.min` | au moins {value} | at least {value} | Unverified, written by Claude Code |
+| `monitoring.history` | Historique | History | Unverified, written by Claude Code |
+| `monitoring.history_caption` | Les 20 derniers résultats de {system}, chacun avec le seuil utilisé pour le juger | The latest 20 results for {system}, each with the threshold it was judged against | Unverified, written by Claude Code |
+| `monitoring.intro` | Les équipes fournissent les valeurs mesurées (MLflow ou téléversement CSV); le carrefour compare chacune au seuil fixé pour le système ou son groupe et juge les contrôles qu'elles appuient avec du code simple. Un dépassement devient une constatation dans la file d'examen lors de la tâche de nuit; des données manquantes ne sont jamais considérées comme respectées. | Teams supply measured values (MLflow or a CSV upload); the hub compares each with the threshold set for the system or its group, and judges the checks they support with plain code. A breach becomes a finding in the review queue in the nightly job; missing data is never treated as met. | Unverified, written by Claude Code |
+| `monitoring.kind.accuracy` | Exactitude | Accuracy | Unverified, written by Claude Code |
+| `monitoring.kind.consistency` | Constance | Consistency | Unverified, written by Claude Code |
+| `monitoring.kind.data-quality` | Qualité des données | Data quality | Unverified, written by Claude Code |
+| `monitoring.kind.fairness` | Équité | Fairness | Unverified, written by Claude Code |
+| `monitoring.kind.safety` | Sécurité | Safety | Unverified, written by Claude Code |
+| `monitoring.mapping.confirmed` | Association confirmée | Mapping confirmed | Unverified, written by Claude Code |
+| `monitoring.mapping.proposed-unverified` | Association proposée, pas encore confirmée | Mapping proposed, not yet confirmed | Unverified, written by Claude Code |
+| `monitoring.mapping.synthetic` | Association de démonstration synthétique | Synthetic demo mapping | Unverified, written by Claude Code |
+| `monitoring.measures` | Mesures | Measures | Unverified, written by Claude Code |
+| `monitoring.measures_caption` | Seuils en vigueur et derniers résultats de {system} | Thresholds in force and latest results for {system} | Unverified, written by Claude Code |
+| `monitoring.model_version` | version du modèle {version} | model version {version} | Unverified, written by Claude Code |
+| `monitoring.no_history` | Aucun résultat consigné pour l'instant. | No results recorded yet. | Unverified, written by Claude Code |
+| `monitoring.no_systems` | Aucun système de vos groupes ne figure dans l'inventaire. | No system of your groups is in the inventory. | Unverified, written by Claude Code |
+| `monitoring.note` | Note (facultatif) | Note (optional) | Unverified, written by Claude Code |
+| `monitoring.notice.sync-failed` | MLflow est inaccessible, ou n'est pas configuré. | MLflow could not be reached, or it is not configured. | Unverified, written by Claude Code |
+| `monitoring.notice.synced` | Les résultats de MLflow sont extraits et consignés. | MLflow results are pulled and recorded. | Unverified, written by Claude Code |
+| `monitoring.notice.threshold-failed` | Le seuil n'a pas été enregistré (vérifiez le nombre, et que vous êtes l'administrateur de ce groupe). | The threshold was not saved (check the number, and that you are this group's tenant administrator). | Unverified, written by Claude Code |
+| `monitoring.notice.threshold-saved` | La nouvelle version du seuil est enregistrée et consignée dans le journal des accès. | The new threshold version is saved and recorded in the access log. | Unverified, written by Claude Code |
+| `monitoring.notice.upload-failed` | Le fichier n'a pas été consigné (vérifiez ses colonnes et ses valeurs). | The file was not recorded (check its columns and values). | Unverified, written by Claude Code |
+| `monitoring.notice.uploaded` | Les résultats sont consignés et jugés par rapport aux seuils en vigueur. | The results are recorded and judged against the thresholds in force. | Unverified, written by Claude Code |
+| `monitoring.outcome.breach` | Seuil dépassé | Threshold breached | Unverified, written by Claude Code |
+| `monitoring.outcome.no-recent-result` | Aucun résultat récent | No recent result | Unverified, written by Claude Code |
+| `monitoring.outcome.within` | Dans le seuil | Within threshold | Unverified, written by Claude Code |
+| `monitoring.save` | Enregistrer comme nouvelle version | Save as a new version | Unverified, written by Claude Code |
+| `monitoring.scope.default` | par défaut (version {version}) | default (version {version}) | Unverified, written by Claude Code |
+| `monitoring.scope.system` | fixé pour ce système (version {version}) | set for this system (version {version}) | Unverified, written by Claude Code |
+| `monitoring.scope.tenant` | fixé pour le groupe (version {version}) | set for the group (version {version}) | Unverified, written by Claude Code |
+| `monitoring.set` | Fixer un seuil pour ce système | Set a threshold for this system | Unverified, written by Claude Code |
+| `monitoring.show` | Afficher | Show | Unverified, written by Claude Code |
+| `monitoring.sync` | Extraire maintenant les résultats de MLflow | Pull results from MLflow now | Unverified, written by Claude Code |
+| `monitoring.sync_hint` | Agents de gouvernance; la tâche de nuit le fait aussi. | Governance officers; the nightly job does it too. | Unverified, written by Claude Code |
+| `monitoring.system` | Système | System | Unverified, written by Claude Code |
+| `monitoring.title` | Surveillance des données, des modèles et des résultats | Monitoring of data, models and outputs | Unverified, written by Claude Code |
+| `monitoring.unavailable` | La surveillance de ce système ne vous est pas accessible (il faut un rôle dans le groupe du système). | Monitoring for this system is not available to you (it needs a role in the system's group). | Unverified, written by Claude Code |
+| `monitoring.upload` | Téléverser des résultats | Upload results | Unverified, written by Claude Code |
+| `monitoring.upload_button` | Téléverser | Upload | Unverified, written by Claude Code |
+| `monitoring.upload_file` | Fichier de résultats (CSV) | Results file (CSV) | Unverified, written by Claude Code |
+| `monitoring.upload_hint` | Colonnes : measure, value, observed_at (date), model_version (facultatif). 1 Mo au plus. | Columns: measure, value, observed_at (date), model_version (optional). At most 1 MB. | Unverified, written by Claude Code |
 | `nav.access-log` | Journal des accès | Access log | Unverified, written by Claude Code |
 | `nav.break-glass` | Accès d'urgence | Break-glass access | Unverified, written by Claude Code |
 | `nav.drafts` | Ébauches du recueil de règles | Rulebook drafts | Unverified, written by Claude Code |
+| `nav.frameworks` | Autres cadres | Other frameworks | Unverified, written by Claude Code |
 | `nav.impact` | Rapport d'incidence | Impact report | Unverified, written by Claude Code |
 | `nav.inventory` | Inventaire des systèmes | System inventory | Unverified, written by Claude Code |
 | `nav.label` | Écrans de la démo | Demo screens | Unverified, written by Claude Code |
 | `nav.log` | Registre des décisions | Decision log | Unverified, written by Claude Code |
+| `nav.monitoring` | Surveillance | Monitoring | Unverified, written by Claude Code |
 | `nav.policy` | Changement de politique | Policy change | Unverified, written by Claude Code |
 | `nav.review` | File d'examen | Review queue | Unverified, written by Claude Code |
 | `nav.settings` | Paramètres des données | Data settings | Unverified, written by Claude Code |
 | `nav.skip` | Passer au contenu principal | Skip to main content | Unverified, written by Claude Code |
 | `note.fictional` | Systèmes et responsables fictifs | Fictional systems and owners | Provided by the project owner |
+| `note.frameworks` | Le sous-ensemble du NIST AI RMF est ILLUSTRATIF et NON VÉRIFIÉ : les identifiants suivent le NIST AI 100-1, les titres sont des paraphrases, pas le libellé du NIST. Chaque correspondance est proposée et non vérifiée. | The NIST AI RMF subset is ILLUSTRATIVE and UNVERIFIED: the IDs follow NIST AI 100-1, the titles are paraphrases, not NIST wording. Every mapping is proposed and unverified. | Unverified, written by Claude Code |
 | `note.label` | Remarque : | Note: | Unverified, written by Claude Code |
+| `note.monitoring-mapping` | L'association des mesures aux contrôles de la DPAD est proposée et n'est pas encore confirmée par les annotateurs. | Which measures support which DADM checks is proposed and not yet confirmed by the annotators. | Unverified, written by Claude Code |
 | `note.placeholder-break-glass` | La durée de 4 heures de l'accès d'urgence est une valeur PROVISOIRE, pas une politique. | The 4-hour length of break-glass access is a PLACEHOLDER value, not policy. | Unverified, written by Claude Code |
+| `note.placeholder-monitoring` | Les seuils et références par défaut sont des valeurs PROVISOIRES choisies pour la démonstration, pas une politique; chaque groupe fixe les siens. | Default thresholds and baselines are PLACEHOLDER values chosen for the demo, not policy; each group sets its own. | Unverified, written by Claude Code |
 | `note.placeholder-settings` | Les étiquettes de résidence, la valeur par défaut de 2 ans et la plage permise sont des valeurs PROVISOIRES, pas une politique. | Residency labels, the default of 2 years and the allowed range are PLACEHOLDER values, not policy. | Unverified, written by Claude Code |
 | `note.synthetic` | Données d'essai synthétiques, pas une politique réelle | Synthetic test data, not real policy | Provided by the project owner |
 | `notice.assess-failed` | Le moteur d'évaluation n'a pas pu évaluer cette constatation. | The assessment engine could not assess this finding. | Unverified, written by Claude Code |
 | `notice.assessed` | Le moteur d'évaluation a fourni une ébauche. | The assessment engine returned a draft. | Unverified, written by Claude Code |
 | `notice.delete-failed` | Le fichier de preuves n'a pas pu être supprimé. | The evidence file could not be deleted. | Unverified, written by Claude Code |
 | `notice.deleted` | Le fichier de preuves a été supprimé. La suppression est consignée dans le journal des accès du groupe. | The evidence file was deleted. The deletion is recorded in the group's access log. | Unverified, written by Claude Code |
+| `notice.recheck-failed` | Preuves téléversées; la nouvelle vérification n'a pas pu s'exécuter (réessayez plus tard). | Evidence uploaded; the re-check could not run (try again later). | Unverified, written by Claude Code |
+| `notice.rechecked` | Preuves téléversées et constatation revérifiée. | Evidence uploaded and the finding re-checked. | Unverified, written by Claude Code |
 | `notice.upload-failed` | Le fichier de preuve n'a pas pu être enregistré. | The evidence file could not be stored. | Unverified, written by Claude Code |
 | `notice.uploaded` | Le fichier de preuve a été enregistré. | The evidence file was stored. | Unverified, written by Claude Code |
 | `obligation.may` | peut | may | Unverified, written by Claude Code |
@@ -529,11 +638,18 @@ strings before any use outside the demo.
 | `problem.previous-hash-mismatch` | Enregistrement {seq} : son lien avec l'enregistrement {previous} ne concorde pas. | Record {seq}: its link to record {previous} does not match. | Unverified, written by Claude Code |
 | `problem.sequence-gap` | Enregistrement {seq} : l'enregistrement {expected} était attendu (un enregistrement manque ou est dans le désordre). | Record {seq}: record {expected} was expected (a record is missing or out of order). | Unverified, written by Claude Code |
 | `problem.truncated` | Le registre se termine à l'enregistrement {head}, mais le point de contrôle dans {source} ({source_name}) indique {checkpoint} : des enregistrements ont été supprimés à la fin. | The log ends at record {head}, but the checkpoint in {source} ({source_name}) says {checkpoint}: records were removed from the end. | Unverified, written by Claude Code |
+| `recheck.evidence` | Preuves demandées : {what} | Evidence asked for: {what} | Unverified, written by Claude Code |
+| `recheck.heading` | Nouvel examen à l'aveugle | Blind re-check | Unverified, written by Claude Code |
+| `recheck.intro` | Un échantillon des constatations acceptées la semaine dernière, pour un second avis. Vous ne voyez pas la première décision; votre verdict y est comparé et consigné. Un nouvel examen ne change jamais la première décision. | A sample of last week's accepted findings, for a second opinion. You do not see the first decision; your verdict is compared with it and recorded. A re-check never changes the first decision. | Unverified, written by Claude Code |
+| `recheck.record` | Consigner mon verdict à l'aveugle | Record my blind verdict | Unverified, written by Claude Code |
+| `recheck.verdict` | Votre verdict | Your verdict | Unverified, written by Claude Code |
+| `recheck.week` | semaine {week} | week {week} | Unverified, written by Claude Code |
 | `residency.ca-only` | Canada seulement | Canada only | Unverified, written by Claude Code |
 | `residency.ca-protected-b` | Canada, Protégé B | Canada, Protected B | Unverified, written by Claude Code |
 | `residency.unrestricted-synthetic` | Données synthétiques seulement (sans restriction) | Synthetic data only (no restriction) | Unverified, written by Claude Code |
 | `review.caption` | Constatations ouvertes, classées | Open findings, ranked | Unverified, written by Claude Code |
 | `review.empty` | Aucune constatation n'attend de décision. | No findings are waiting for a decision. | Unverified, written by Claude Code |
+| `review.escalated` | En retard : signalé | Past due: escalated | Unverified, written by Claude Code |
 | `review.intro` | Les constatations qui attendent une personne, les plus urgentes en premier. Ouvrez-en une, consultez les preuves et consignez une décision. | Findings waiting for a person, most urgent first. Open one, look at the evidence and record a decision. | Unverified, written by Claude Code |
 | `review.ranking` | Comment la file est classée | How the queue is ranked | Unverified, written by Claude Code |
 | `review.ranking_text` | Niveau d'incidence (inconnu d'abord, puis de IV à I), puis gravité du verdict, puis incertitude (aucune confiance ou confiance la plus faible d'abord), puis échéance. | Impact level (unknown first, then IV to I), then verdict severity, then uncertainty (no confidence or lowest confidence first), then due date. | Unverified, written by Claude Code |
@@ -545,6 +661,18 @@ strings before any use outside the demo.
 | `role.reviewer` | réviseur | reviewer | Unverified, written by Claude Code |
 | `role.system-owner` | responsable du système | system owner | Unverified, written by Claude Code |
 | `role.tenant-admin` | administrateur du locataire | tenant administrator | Unverified, written by Claude Code |
+| `rollout.confirm` | Confirmer ce plan | Confirm this plan | Unverified, written by Claude Code |
+| `rollout.confirm_hint` | Seul le responsable de la gouvernance du groupe peut confirmer; les échéances ne changent qu'à ce moment. | Only the group's governance lead can confirm; due dates change only then. | Unverified, written by Claude Code |
+| `rollout.heading` | Déploiement échelonné proposé | Staged rollout proposed | Unverified, written by Claude Code |
+| `rollout.notice.batch-accepted` | {accepted} constatation(s) acceptée(s), chacune avec son propre enregistrement; {skipped} écartée(s) (non admissible ou conflit d'intérêts). | {accepted} finding(s) accepted, each with its own log record; {skipped} skipped (not eligible, or a conflict of interest). | Unverified, written by Claude Code |
+| `rollout.notice.batch-failed` | Rien n'a été accepté : sélectionnez au moins une constatation admissible. | Nothing was accepted: select at least one eligible finding. | Unverified, written by Claude Code |
+| `rollout.notice.plan-confirmed` | Le plan est confirmé : échéances des vagues suivantes reportées, notes ajoutées aux tâches ServiceNow, registre des décisions mis à jour. | The plan is confirmed: later waves' due dates moved, ServiceNow tasks noted, the decision log updated. | Unverified, written by Claude Code |
+| `rollout.notice.plan-refused` | Le plan n'a pas été confirmé : seul le responsable de la gouvernance du groupe peut confirmer un plan proposé. | The plan was not confirmed: only the group's governance lead can confirm a proposed plan. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-agrees` | Consigné : votre verdict concorde avec la première décision. | Recorded: your verdict agrees with the first decision. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-differs` | Consigné : votre verdict diffère de la première décision. Le désaccord est signalé au responsable de la gouvernance; la première décision demeure. | Recorded: your verdict differs from the first decision. It is flagged for the governance lead; the first decision stands. | Unverified, written by Claude Code |
+| `rollout.notice.recheck-refused` | Non consigné : vous avez pris la première décision, ou fourni les preuves de ce système, ou le nouvel examen est déjà fait. | Not recorded: you made the first decision, or supplied this system's evidence, or the re-check is already done. | Unverified, written by Claude Code |
+| `rollout.summary` | {tenant} : {findings} constatation(s) ouverte(s) demandent {hours} heures d'examen, plus que la capacité hebdomadaire de {capacity} heures. Proposition : {waves} vague(s), incidence la plus élevée d'abord. | {tenant}: {findings} open finding(s) need {hours} reviewer hours, more than the weekly capacity of {capacity} hours. Proposed: {waves} wave(s), highest impact first. | Unverified, written by Claude Code |
+| `rollout.wave` | Vague {n} : {count} constatation(s) (niveaux d'incidence {levels}); échéances reportées de {days} jour(s) | Wave {n}: {count} finding(s) (impact levels {levels}); due dates later by {days} day(s) | Unverified, written by Claude Code |
 | `service.assessment-engine` | Moteur d'évaluation | Assessment engine | Unverified, written by Claude Code |
 | `service.control-centre` | Centre de contrôle | Control centre | Unverified, written by Claude Code |
 | `service.rulebook` | Recueil de règles | Rulebook | Unverified, written by Claude Code |
@@ -555,6 +683,10 @@ strings before any use outside the demo.
 | `settings.error.synthetic-label` | Seul un groupe aux données synthétiques peut utiliser l'étiquette des données synthétiques. | Only a group with synthetic data may use the label for synthetic data. | Unverified, written by Claude Code |
 | `settings.error.unknown-tenant` | Ce groupe responsable est introuvable. | This responsible group was not found. | Unverified, written by Claude Code |
 | `settings.intro` | Où les données de chaque groupe responsable peuvent être conservées, et combien de temps les preuves sont gardées avant d'être supprimées. Vous voyez les groupes dont vous êtes administrateur du locataire (vous pouvez les modifier) ou vérificateur (lecture seule). | Where each responsible group's data may be kept, and how long evidence is kept before it is deleted. You see the groups where you are tenant administrator (you can change them) or auditor (read only). | Unverified, written by Claude Code |
+| `settings.lead` | Responsable de la gouvernance | Governance lead | Unverified, written by Claude Code |
+| `settings.lead_hint` | La personne qui confirme les déploiements échelonnés et reçoit les signalements (son identifiant). | The person who confirms staged rollouts and receives escalations (their user ID). | Unverified, written by Claude Code |
+| `settings.lead_none` | Aucun responsable de la gouvernance désigné. | No governance lead named yet. | Unverified, written by Claude Code |
+| `settings.lead_save` | Désigner le responsable de la gouvernance | Name the governance lead | Unverified, written by Claude Code |
 | `settings.none` | Vous n'êtes administrateur du locataire ni vérificateur d'aucun groupe responsable. | You are not tenant administrator or auditor of any responsible group. | Unverified, written by Claude Code |
 | `settings.read_only` | Lecture seule : seul un administrateur du locataire de ce groupe peut les modifier. | Read only: only a tenant administrator of this group can change them. | Unverified, written by Claude Code |
 | `settings.residency` | Résidence des données | Data residency | Unverified, written by Claude Code |
@@ -578,6 +710,8 @@ strings before any use outside the demo.
 | `state.accepted` | Acceptée | Accepted | Unverified, written by Claude Code |
 | `state.accepted-with-remediation` | Acceptée avec mesures correctives | Accepted with remediation | Unverified, written by Claude Code |
 | `state.awaiting-evidence` | En attente de preuves | Awaiting evidence | Unverified, written by Claude Code |
+| `state.closed` | Fermée | Closed | Unverified, written by Claude Code |
+| `state.closure-proposed` | Fermeture proposée | Closure proposed | Unverified, written by Claude Code |
 | `state.open` | Ouverte | Open | Unverified, written by Claude Code |
 | `state.overridden` | Verdict remplacé | Verdict overridden | Unverified, written by Claude Code |
 | `state.rejected` | Rejetée | Rejected | Unverified, written by Claude Code |
@@ -613,6 +747,7 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `due.unknown-level` | Niveau d'incidence inconnu, traité comme IV | Impact level unknown, treated as IV | Unverified, written by Claude Code |
 | `excluded.lifecycle-retired` | Système retiré | System retired | Unverified, written by Claude Code |
 | `excluded.no-affected-control` | Aucun contrôle touché ne fait partie de la portée de ce système | No affected control is in this system's scope | Unverified, written by Claude Code |
+| `excluded.no-breach` | Aucun dépassement de seuil en surveillance pour ce système | No monitoring breach for this system | Unverified, written by Claude Code |
 | `excluded.no-profile` | Aucun profil de ce système ne sélectionne de contrôles de {catalog} | No profile of this system selects controls from {catalog} | Unverified, written by Claude Code |
 | `field.class` | classe | class | Unverified, written by Claude Code |
 | `field.part:assessment-objective` | objectif d'évaluation | assessment objective | Unverified, written by Claude Code |
@@ -625,6 +760,7 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `list.and` | et | and | Unverified, written by Claude Code |
 | `maintenance.control-retired` | Contrôle retiré : fermer les constatations ouvertes qui s'y rapportent | Control retired: close the open findings for it | Unverified, written by Claude Code |
 | `maintenance.language-divergence` | Les versions anglaise et française diffèrent ({kind}) : anglais {en}, français {fr} | English and French versions differ ({kind}): English {en}, French {fr} | Unverified, written by Claude Code |
+| `maintenance.monitoring-unknown-control` | Dépassement de seuil pour {control}, qui ne figure pas dans cette version du catalogue : vérifiez l'association des mesures | Monitoring breach for {control}, which is not in this catalog version: check the measure mapping | Unverified, written by Claude Code |
 | `maintenance.removed-no-control` | Disposition {clause} supprimée dans la version {version}; aucun contrôle n'y était lié | Clause {clause} removed in version {version}; no control was linked to it | Unverified, written by Claude Code |
 | `maintenance.unmapped-added` | Disposition {clause} ajoutée dans la version {version}; aucun contrôle pour l'instant (en rédiger un) | Clause {clause} added in version {version}; no control yet (draft one) | Unverified, written by Claude Code |
 | `maintenance.unmapped-changed` | Disposition {old} modifiée et devenue {new} (similarité {score}), mais aucun contrôle n'y est lié | Clause {old} changed and became {new} (similarity {score}), but no control is linked to it | Unverified, written by Claude Code |
@@ -639,7 +775,9 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `reason.clause-split` | Disposition {old} scindée en {into} | Clause {old} split into {into} | Unverified, written by Claude Code |
 | `reason.control-added` | Contrôle nouveau dans la version {version} | Control new in version {version} | Unverified, written by Claude Code |
 | `reason.control-changed` | Contrôle modifié entre les versions {from} et {to} : {fields} | Control changed between versions {from} and {to}: {fields} | Unverified, written by Claude Code |
+| `reason.monitoring-breach` | Dépassement de seuil en surveillance : {measures} hors du seuil fixé pour le système | Monitoring breach: {measures} outside the threshold set for the system | Unverified, written by Claude Code |
 | `task.intro` | Changement de règle : {trigger}. Réévaluez les contrôles ci-dessous et joignez les preuves. | Rule change: {trigger}. Reassess the controls below and attach evidence. | Unverified, written by Claude Code |
+| `task.intro.monitoring` | Dépassement de seuil en surveillance ({catalog}) : une valeur mesurée est hors du seuil fixé pour ce système. Examinez les contrôles ci-dessous et planifiez une correction. | Monitoring breach ({catalog}): a measured value is outside the threshold set for this system. Review the checks below and plan a fix. | Unverified, written by Claude Code |
 | `task.obligation` | [OBLIGATION MODIFIÉE] | [OBLIGATION CHANGE] | Unverified, written by Claude Code |
 | `task.title` | Réévaluer {n} contrôle(s) pour {system} | Reassess {n} control(s) for {system} | Unverified, written by Claude Code |
 
@@ -652,6 +790,12 @@ French half of ServiceNow task text. `{name}` marks a value filled in at run tim
 | `judgment.downgraded` | Le verdict proposé par le modèle ({model_verdict}) a été remplacé par « impossible à déterminer » : {reason} | The model's draft verdict ({model_verdict}) was set to unable to determine: {reason} | Unverified, written by Claude Code |
 | `judgment.drafted` | Ébauche rédigée par le modèle {model} (invite {prompt}); une personne décide. {reasoning} | Drafted by the model {model} (prompt {prompt}); a person decides. {reasoning} | Unverified, written by Claude Code |
 | `list.and` | et | and | Unverified, written by Claude Code |
+| `monitoring.breach` | Résultats de surveillance (code simple) : au-delà du seuil fixé pour ce système ou ce ministère : {measures}. | Monitoring results (plain code): above or below the threshold set for this system or department: {measures}. | Unverified, written by Claude Code |
+| `monitoring.measure` | {measure} = {value} (seuil {threshold}) | {measure} = {value} (threshold {threshold}) | Unverified, written by Claude Code |
+| `monitoring.met` | Résultats de surveillance (code simple) : chaque mesure associée respecte son seuil : {measures}. | Monitoring results (plain code): every mapped measure is within its threshold: {measures}. | Unverified, written by Claude Code |
+| `monitoring.missing` | Résultats de surveillance (code simple) : aucun résultat dans les {days} jours précédant la date de référence pour {measures}; impossible à déterminer. | Monitoring results (plain code): no result in the {days} days before the as-of date for {measures}, so this cannot be determined. | Unverified, written by Claude Code |
+| `monitoring.no-mapping` | Aucune mesure de surveillance n'est associée à ce contrôle. | No monitoring measure is mapped to this check. | Unverified, written by Claude Code |
+| `monitoring.unverified` | L'association des mesures à ce contrôle est proposée et n'est pas encore confirmée par les annotateurs. | The mapping of measures to this check is proposed and not yet confirmed by the annotators. | Unverified, written by Claude Code |
 | `reason.flagged-in-context` | un texte ressemblant à des instructions a été trouvé dans les preuves fournies au modèle (injection d'invite possible); un verdict « respecté » n'est donc pas accepté. | instruction-like text was found in the evidence given to the model (possible prompt injection), so a "met" verdict is not accepted. | Unverified, written by Claude Code |
 | `reason.flagged-support` | le seul passage qui appuie « respecté » contient un texte ressemblant à des instructions (injection d'invite possible). | the only passage supporting "met" contains instruction-like text (possible prompt injection). | Unverified, written by Claude Code |
 | `reason.invalid-verdict` | le modèle a donné un verdict hors des cinq permis. | the model gave a verdict outside the five allowed. | Unverified, written by Claude Code |

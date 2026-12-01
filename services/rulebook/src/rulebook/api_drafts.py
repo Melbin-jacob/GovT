@@ -6,9 +6,11 @@ network until control-centre provides sign-in.
 
 from __future__ import annotations
 
+from datetime import date
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -20,6 +22,7 @@ from rulebook.access import audit_drafts, edit_drafts, engine_drafts, govern_dra
 from rulebook.config import get_settings
 from rulebook.deps import scoped_session
 from rulebook.identity import ENGINE_ROLE, ActorDep
+from rulebook.impact import DueDatePolicy, load_due_dates
 from rulebook.models import DraftBatch, DraftItem
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
@@ -185,6 +188,8 @@ class ViewRequest(BaseModel):
 
 class PublishRequest(BaseModel):
     source_date: str | None = Field(default=None, description="Default: see publish-defaults")
+    preview_id: str = Field(description="The preview_id of GET .../preview (shown first)")
+    as_of: date = Field(description="The as-of date the preview was made for")
 
 
 def _approval(call: Any) -> Any:
@@ -269,6 +274,20 @@ def publish_defaults(batch_id: str, session: SessionDep) -> dict[str, Any]:
     }
 
 
+def _due_dates() -> DueDatePolicy:
+    return load_due_dates(Path(get_settings().due_dates_path))
+
+
+@router.get("/batches/{batch_id}/preview", dependencies=[Depends(govern_drafts)])
+def preview_batch(
+    batch_id: str, session: SessionDep, as_of: Annotated[date, Query()]
+) -> dict[str, Any]:
+    """Before publishing: the findings the new version would create (every tenant's
+    systems, by impact level) and its report ID, which the publish request must carry."""
+    batch = get_batch(session, batch_id)
+    return dict(_approval(lambda: approval.preview(session, batch, as_of, _due_dates())))
+
+
 @router.post("/batches/{batch_id}/publish", dependencies=[Depends(govern_drafts)])
 def publish_batch(
     batch_id: str, body: PublishRequest, session: SessionDep, actor: ActorDep
@@ -278,9 +297,10 @@ def publish_batch(
     source_date = body.source_date or approval.source_date_bounds(session, batch)["default"]
     result = _approval(
         lambda: approval.publish(
-            session, batch, actor, source_date, get_settings().approval_checkpoint_file
+            session, batch, actor, source_date, get_settings().approval_checkpoint_file,
+            preview_id=body.preview_id, as_of=body.as_of, due_dates=_due_dates(),
         )
-    )
+    )  # fmt: skip
     batch.plan = {**batch.plan, "change_set": result["change_set"]}
     session.commit()
     return dict(result)

@@ -225,6 +225,16 @@ path = "/drafts/batches/{batch_id}/publish"
 gate = "require"
 roles = ["governance-officer"]
 scope = "shared"
+note = "only with the ID of a current preview (shown first)"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/drafts/batches/{batch_id}/preview"
+gate = "require"
+roles = ["governance-officer"]
+scope = "platform"
+note = "the impact report of the version publishing would store (every tenant's systems)"
 
 [[route]]
 service = "rulebook"
@@ -343,6 +353,127 @@ path = "/ready"
 gate = "public"
 scope = "public"
 note = "probe"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/batch-accept/eligible"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/batch-accept"
+gate = "require"
+roles = ["reviewer"]
+scope = "tenant"
+note = "each finding checked on its own (eligibility, role in its tenant, conflict of interest); one log record each"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/rechecks/sample"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "the weekly blind re-check sample of every tenant (once per tenant and week); logged"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rechecks"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+note = "open re-checks without the first decision; never the caller's own decisions"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/rechecks/{item_id}"
+gate = "code"
+roles = ["reviewer"]
+scope = "tenant"
+note = "not the first decider; conflict of interest checked; logged; a disagreement is flagged"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rechecks/pairs"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+note = "human-vs-human pairs (IDs and verdicts) for the accuracy harness"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/fixes/awaiting"
+gate = "require"
+services = ["assessment-engine"]
+scope = "tenant"
+note = "a system's findings waiting for remediation evidence"
+
+[[route]]
+service = "review-desk"
+method = "PUT"
+path = "/findings/{finding_id}/recheck"
+gate = "require"
+services = ["assessment-engine"]
+scope = "tenant"
+note = "the re-check after a fix; met with enough confidence proposes closure (a person confirms)"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/governance-leads"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "PUT"
+path = "/governance-leads/{tenant}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "names the tenant's governance lead; logged in the tenant's decision chain"
+
+[[route]]
+service = "review-desk"
+method = "GET"
+path = "/rollout/plans"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+services = ["assessment-engine", "control-centre-service"]
+scope = "tenant"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/rollout/plans/{plan_id}/confirm"
+gate = "code"
+roles = ["reviewer", "tenant-admin"]
+scope = "tenant"
+note = "only the tenant's named governance lead; moves later waves' due dates; logged"
+
+[[route]]
+service = "review-desk"
+method = "POST"
+path = "/escalations/run"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "the housekeeping job: past-due findings of every tenant, escalated once to each lead"
 
 [[route]]
 service = "review-desk"
@@ -641,6 +772,96 @@ scope = "tenant"
 [[route]]
 service = "connector-hub"
 method = "GET"
+path = "/ready"
+gate = "public"
+scope = "public"
+note = "probe (the notification database answers)"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/events"
+gate = "require"
+services = ["assessment-engine", "control-centre-service", "review-desk", "rulebook"]
+scope = "tenant"
+note = "hub services only; parameters are IDs, codes and counts (free text refused)"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/deliver"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "retries due deliveries of every tenant (the housekeeping job)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/notifications"
+gate = "code"
+roles = ["tenant-admin", "auditor"]
+scope = "tenant"
+note = "the tenant's notifications, deliveries and every attempt (codes and destinations)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/notifications/subscriptions"
+gate = "code"
+roles = ["tenant-admin", "auditor"]
+scope = "tenant"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/notifications/subscriptions"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "allow-listed hosts and email domains only; access-logged"
+
+[[route]]
+service = "connector-hub"
+method = "DELETE"
+path = "/notifications/subscriptions/{subscription_id}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "deactivates (never deletes); access-logged"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/access-log"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "the tenant's access-log records (subscription changes)"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
+path = "/access-log/verify"
+gate = "require"
+roles = ["auditor", "tenant-admin"]
+scope = "tenant"
+note = "recomputes the tenant's access-log chain"
+
+[[route]]
+service = "connector-hub"
+method = "POST"
+path = "/mlflow/sync"
+gate = "require"
+roles = ["governance-officer"]
+services = ["control-centre-service"]
+scope = "platform"
+note = "pulls mapped MLflow models (versions, metrics, artifact metadata only) into monitoring results"
+
+[[route]]
+service = "connector-hub"
+method = "GET"
 path = "/health"
 gate = "public"
 scope = "public"
@@ -893,6 +1114,88 @@ note = "signed-in user; the services check the user's token again"
 
 [[route]]
 service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/recheck-fixes"
+gate = "code"
+roles = ["reviewer", "system-owner"]
+scope = "tenant"
+note = "re-assesses findings waiting for a fix; drafts only, never closes"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/monitoring/config"
+gate = "require"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer", "platform-admin"]
+services = ["control-centre-service", "review-desk"]
+scope = "shared"
+note = "measures, default thresholds (PLACEHOLDER), measure-to-check mappings"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/systems/{system_id}/monitoring"
+gate = "code"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+scope = "tenant"
+note = "thresholds in force, latest results, monitoring checks"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/systems/{system_id}/monitoring/history"
+gate = "code"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor"]
+scope = "tenant"
+
+[[route]]
+service = "assessment-engine"
+method = "PUT"
+path = "/systems/{system_id}/monitoring/thresholds/{measure}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a new threshold version; access-logged"
+
+[[route]]
+service = "assessment-engine"
+method = "PUT"
+path = "/monitoring/tenants/{tenant}/thresholds/{measure}"
+gate = "code"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "a new department-wide threshold version; access-logged"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/measurements"
+gate = "code"
+roles = ["system-owner"]
+scope = "tenant"
+note = "also the connector-hub service (MLflow); recorder kept (conflict of interest)"
+
+[[route]]
+service = "assessment-engine"
+method = "POST"
+path = "/systems/{system_id}/measurements/csv"
+gate = "code"
+roles = ["system-owner"]
+scope = "tenant"
+note = "CSV upload for teams without MLflow; recorder kept (conflict of interest)"
+
+[[route]]
+service = "assessment-engine"
+method = "GET"
+path = "/monitoring/breaches"
+gate = "require"
+roles = ["governance-officer", "reviewer"]
+services = ["control-centre-service"]
+scope = "tenant"
+note = "breached monitoring checks per system (input of a monitoring impact report)"
+
+[[route]]
+service = "assessment-engine"
 method = "GET"
 path = "/access-log"
 gate = "require"
@@ -935,6 +1238,78 @@ gate = "session"
 roles = ["auditor", "tenant-admin"]
 scope = "tenant"
 note = "each tenant's data settings; row-level security shows only the person's tenants"
+
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/monitoring"
+gate = "session"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer"]
+scope = "tenant"
+note = "systems of the caller's tenants; the engine checks each system again"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/{system}/threshold"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "the engine checks the role in the system's tenant and logs the change"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/{system}/upload"
+gate = "session"
+roles = ["system-owner"]
+scope = "tenant"
+note = "CSV results, forwarded to the engine (which checks the role)"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/monitoring/mlflow-sync"
+gate = "session"
+roles = ["governance-officer"]
+scope = "platform"
+note = "connector-hub checks the role"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/settings/{tenant}/lead"
+gate = "session"
+roles = ["tenant-admin"]
+scope = "tenant"
+note = "review-desk checks the role and logs the lead"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/recheck/{item_id}"
+gate = "session"
+roles = ["reviewer"]
+scope = "tenant"
+note = "review-desk checks the reviewer"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/batch-accept"
+gate = "session"
+roles = ["reviewer"]
+scope = "tenant"
+note = "review-desk checks each finding"
+
+[[route]]
+service = "control-centre"
+method = "POST"
+path = "/{lang}/review/rollout/{plan_id}/confirm"
+gate = "session"
+roles = ["reviewer", "tenant-admin"]
+scope = "tenant"
+note = "review-desk accepts only the tenant's governance lead"
 
 [[route]]
 service = "control-centre"
@@ -1075,3 +1450,67 @@ functions = ["control_centre/cli.py:_housekeeping"]
 reads = "break-glass grants of every tenant (and, with retention, each tenant's settings)"
 returns = "the IDs of the grants it expired, to the job's log"
 why = "The scheduled job acts on every tenant: it records each expiry in that tenant's access log."
+
+[[exception]]
+service = "assessment-engine"
+functions = ["assessment_engine/monitoring_api.py:get_breaches"]
+reads = "monitoring results of every tenant (governance officer, or the hub's monitoring job)"
+returns = "system IDs, check IDs and breached measure codes only; no values"
+why = "Breaches become findings platform-wide, like impact-report intake; a reviewer sees their own tenants only."
+
+[[exception]]
+service = "connector-hub"
+functions = ["connector_hub/notify_api.py:deliver_due"]
+reads = "pending notification deliveries of every tenant"
+returns = "counts only (attempted, sent)"
+why = "The housekeeping job retries every tenant's due deliveries; each attempt is logged in that tenant's rows."
+
+[[exception]]
+service = "rulebook"
+functions = ["rulebook/approval.py:preview"]
+reads = "the inventory of every tenant (systems, impact levels, profiles)"
+returns = "the would-be impact report: affected systems by impact level and their tasks"
+why = "A governance officer publishes a version for every tenant, so the pre-publish preview counts every tenant's findings."
+
+[[exception]]
+service = "review-desk"
+functions = ["review_desk/workflow_api.py:run_escalations"]
+reads = "open findings of every tenant (due dates and states)"
+returns = "per tenant: how many were escalated, the oldest due date, the lead"
+why = "The housekeeping job escalates every tenant's past-due findings; each escalation is logged in that tenant's chain."
+
+[[exception]]
+service = "review-desk"
+functions = ["review_desk/workflow_api.py:sample_rechecks"]
+reads = "the week's accept decisions of every tenant"
+returns = "how many findings each tenant had sampled"
+why = "The weekly job samples every tenant; each sampled finding is a record in that tenant's chain."
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/crosswalks"
+gate = "require"
+roles = ["auditor", "governance-officer", "reviewer", "system-owner", "tenant-admin"]
+services = ["assessment-engine", "connector-hub", "control-centre-service", "review-desk"]
+scope = "shared"
+note = "crosswalks between frameworks (shared reference data, links only)"
+
+[[route]]
+service = "rulebook"
+method = "GET"
+path = "/crosswalks/{name}"
+gate = "require"
+roles = ["auditor", "governance-officer", "reviewer", "system-owner", "tenant-admin"]
+services = ["assessment-engine", "connector-hub", "control-centre-service", "review-desk"]
+scope = "shared"
+note = "one crosswalk with its OSCAL profile document"
+
+[[route]]
+service = "control-centre"
+method = "GET"
+path = "/{lang}/frameworks"
+gate = "session"
+roles = ["system-owner", "reviewer", "tenant-admin", "auditor", "governance-officer"]
+scope = "shared"
+note = "other frameworks and their crosswalks to the Canadian checks"

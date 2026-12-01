@@ -7,6 +7,7 @@
 #   pending-external-review  built; the claim needs someone outside the project (security
 #                            assessment, OpenShift cluster, French reviewers, annotators)
 #   not-built                not in the code (verified by searching it)
+#   cut                      decided not to build; to be removed from the proposal
 # ID prefixes: ES executive summary, DEMO demo, SD solution design, INT integrations,
 # RT requirement traceability, TR trustworthiness table, HW how it works.
 
@@ -85,9 +86,9 @@ note = "Against the mock ServiceNow only; no real instance tested."
 [[claim]]
 id = "DEMO-5"
 claim = "Reviewer-hours forecast, and a staged rollout plan when it exceeds capacity"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/forecast.py", "services/review-desk/tests/test_forecast.py"]
-note = "The forecast is built and tested; the staged rollout plan is not (the forecast only flags that one is needed)."
+status = "proven"
+evidence = ["services/review-desk/tests/test_workflow.py", "services/control-centre/tests/test_workflow_screens.py", "services/review-desk/src/review_desk/workflow.py"]
+note = "Over capacity, code proposes waves (highest impact first, later due dates); the group's governance lead confirms; logged. The extension (2 weeks per wave) is a PLACEHOLDER."
 
 [[claim]]
 id = "DEMO-6"
@@ -106,16 +107,16 @@ note = "Tested on kind with restricted pod security and random UIDs; not yet tes
 [[claim]]
 id = "SD-2"
 claim = "Open-source stack with S3-compatible evidence storage"
-status = "not-built"
+status = "cut"
 evidence = ["services/assessment-engine/src/assessment_engine/storage.py"]
-note = "Evidence is stored on a file volume (encrypted with AES-256-GCM), not S3-compatible storage."
+note = "Cut by the project owner (Milestone 9 plan): evidence stays on an encrypted file volume (AES-256-GCM); remove the S3 claim from the proposal."
 
 [[claim]]
 id = "SD-3"
 claim = "A message queue between services"
-status = "not-built"
+status = "cut"
 evidence = ["services/review-desk/src/review_desk/tasks.py"]
-note = "Services call each other over HTTP; there is no message queue."
+note = "Cut by the project owner (Milestone 9 plan): services call each other over HTTP; remove the message-queue claim from the proposal."
 
 [[claim]]
 id = "SD-4"
@@ -146,9 +147,9 @@ evidence = ["services/rulebook/tests/test_access.py", "services/rulebook/tests/t
 [[claim]]
 id = "SD-8"
 claim = "Data, model and output measures tracked against thresholds each team sets"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "Only rule-based facts and judgment checks; no measures or thresholds per system."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "data/config/monitoring.toml", "services/assessment-engine/src/assessment_engine/monitoring.py"]
+note = "Eight measures in five kinds; thresholds per group and per system, versioned and access-logged; default values are PLACEHOLDER."
 
 [[claim]]
 id = "SD-9"
@@ -180,9 +181,9 @@ note = "Mock instance only; tasks use a custom u_govhub_task table extending tas
 [[claim]]
 id = "INT-2"
 claim = "MLflow connector: model versions, performance and fairness metrics, output samples"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No MLflow code."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_mlflow.py", "services/connector-hub/src/connector_hub/mlflow_connector/client.py", "data/config/mlflow-mapping.toml"]
+note = "Model versions, run metrics and artifact metadata from MLflow's REST API, tested against a mock MLflow only. Output samples are never downloaded (metadata only; uploaded samples would be evidence)."
 
 [[claim]]
 id = "INT-3"
@@ -194,9 +195,9 @@ note = "The four API services publish OpenAPI; the control-centre UI does not."
 [[claim]]
 id = "INT-4"
 claim = "Webhooks: any system pushes records in or receives alerts"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No webhook endpoints or outbound alerts."
+status = "proven"
+evidence = ["services/connector-hub/tests/test_notifications.py", "docs/notifications.md", "services/assessment-engine/tests/test_monitoring.py"]
+note = "Outgoing: HMAC-signed webhooks for every hub event. Pushing records in: the documented APIs and the measurement upload (no generic inbound webhook)."
 
 [[claim]]
 id = "INT-5"
@@ -208,9 +209,9 @@ note = "Catalogs in and out; assessment results and POA&M out."
 [[claim]]
 id = "INT-6"
 claim = "A department without ServiceNow keeps email or Teams notifications"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No email or Microsoft Teams notifications."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_notifications.py", "scripts/demo-monitoring.sh", "docs/notifications.md"]
+note = "Email through an SMTP relay and Teams Workflows webhooks, both languages, tested against mock receivers only."
 
 [[claim]]
 id = "INT-7"
@@ -286,9 +287,9 @@ note = "Same as ES-6: Directive section 6 only."
 [[claim]]
 id = "RT-11"
 claim = "Extensible to NIST, ISO and the EU AI Act, with a NIST AI RMF demo"
-status = "not-built"
-evidence = ["services/rulebook/tests/test_api.py"]
-note = "Any OSCAL catalog can be stored and diffed, but no NIST, ISO or EU catalog or cross-framework mapping exists."
+status = "proven"
+evidence = ["services/rulebook/tests/test_second_framework.py", "services/control-centre/tests/test_frameworks_screen.py", "data/frameworks/crosswalks/nist-ai-rmf-to-dadm.json"]
+note = "A second framework loads and links without code changes: an ILLUSTRATIVE, UNVERIFIED NIST AI RMF subset (8 subcategory IDs, paraphrased titles, no NIST wording) is imported from a golden-set CSV, stored like any catalog, and linked to DADM checks by an OSCAL 1.1.3 crosswalk (7 mappings, all proposed and unverified), shown on screen 11. ISO and EU AI Act catalogs are not supplied; OSCAL 1.2's mapping model is for later."
 
 [[claim]]
 id = "RT-12"
@@ -317,23 +318,23 @@ evidence = ["services/review-desk/tests/test_decisions.py", "services/review-des
 [[claim]]
 id = "RT-16"
 claim = "Risks from data, models and outputs feed into assessments"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "Same gap as SD-8 and INT-2."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "services/rulebook/tests/test_monitoring_report.py", "services/control-centre/tests/test_monitoring_sweep.py", "scripts/demo-monitoring.sh"]
+note = "A breach becomes a finding through the normal impact-report path (tasks, queue, POA&M), judged by plain code. The DADM measure mappings are proposed and unverified."
 
 [[claim]]
 id = "RT-17"
 claim = "Data risks and quality with baselines and thresholds"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "No data-quality baselines or thresholds per system (same gap as SD-8)."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "data/config/monitoring.toml"]
+note = "Training and input completeness and input drift, with baselines and thresholds; teams supply the numbers (the hub does not compute them from raw data)."
 
 [[claim]]
 id = "RT-18"
 claim = "Monitor outputs for accuracy, quality, fairness, consistency and safety"
-status = "not-built"
-evidence = ["services/assessment-engine/src/assessment_engine/rules.py"]
-note = "No output monitoring: no metrics source (INT-2) and no thresholds (SD-8)."
+status = "proven"
+evidence = ["services/assessment-engine/tests/test_monitoring.py", "scripts/demo-monitoring.sh"]
+note = "Accuracy, fairness gap, consistency and harmful-output rate per system against thresholds, on synthetic results; teams supply the numbers."
 
 [[claim]]
 id = "RT-19"
@@ -359,9 +360,9 @@ note = "Three fictional departments; row-level security on every tenant table."
 [[claim]]
 id = "RT-22"
 claim = "Reports, alerts, collaboration and ticketing (ServiceNow tasks, email, webhooks)"
-status = "not-built"
-evidence = ["services/connector-hub/tests"]
-note = "ServiceNow tasks (mock) are built; email and webhooks are not."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_notifications.py", "services/connector-hub/tests/test_task_sync.py", "docs/notifications.md"]
+note = "ServiceNow tasks, webhooks, email and Teams are built; tested against mocks only (no real ServiceNow, relay or Teams)."
 
 [[claim]]
 id = "TR-1"
@@ -373,9 +374,9 @@ note = "Release gates run in CI on recordings; the golden set is a draft until a
 [[claim]]
 id = "TR-2"
 claim = "A weekly blind human re-check of a sample of approved findings"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk"]
-note = "No sampling or blind re-check workflow in the review desk."
+status = "proven"
+evidence = ["services/review-desk/tests/test_recheck.py", "services/assessment-engine/tests/test_recheck_scores.py", "services/review-desk/src/review_desk/recheck.py"]
+note = "A reproducible sample (5%, at least 1: PLACEHOLDER) of each group's accepted findings per week goes to a second reviewer who does not see the first decision; agreement is a separate human-vs-human score; disagreements are flagged, never auto-corrected."
 
 [[claim]]
 id = "TR-3"
@@ -413,16 +414,16 @@ evidence = ["services/review-desk/tests/test_queue.py", "services/review-desk/te
 [[claim]]
 id = "TR-8"
 claim = "Batch-approve high-confidence, low-impact Met findings, one audit record per item"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/app.py"]
-note = "Decisions are one at a time."
+status = "proven"
+evidence = ["services/review-desk/tests/test_batch_accept.py", "services/control-centre/tests/test_workflow_screens.py"]
+note = "Met, confidence at least 0.90 and impact level I or II (PLACEHOLDER values); conflict of interest checked per finding; one log record per finding with the batch ID; batch decisions never feed the measured review rate."
 
 [[claim]]
 id = "TR-9"
 claim = "Model metrics and output samples (MLflow and an upload endpoint) checked against team-set thresholds"
-status = "not-built"
-evidence = ["services/connector-hub/src/connector_hub"]
-note = "No MLflow connector (INT-2) and no metrics upload endpoint."
+status = "pending-real-data"
+evidence = ["services/connector-hub/tests/test_mlflow.py", "services/assessment-engine/tests/test_monitoring.py"]
+note = "Upload (JSON or CSV) and MLflow both record results judged against group thresholds; MLflow tested against a mock only."
 
 [[claim]]
 id = "TR-10"
@@ -447,9 +448,9 @@ note = "A first draft, every row needing security review; encryption in transit 
 [[claim]]
 id = "TR-13"
 claim = "Before a new rule version is published, the hub shows the findings it will create and the reviewer hours they need"
-status = "not-built"
-evidence = ["services/rulebook/src/rulebook/impact.py"]
-note = "Impact and forecast are computed after publishing, not before."
+status = "proven"
+evidence = ["services/rulebook/tests/test_drafts_approval.py", "services/control-centre/tests/test_drafts_screen.py", "services/rulebook/src/rulebook/approval.py"]
+note = "The drafts screen shows the would-be findings by impact level and the reviewer hours against each group's capacity; publishing needs the ID of a current preview."
 
 [[claim]]
 id = "TR-14"
@@ -460,9 +461,9 @@ evidence = ["services/review-desk/tests/test_forecast.py"]
 [[claim]]
 id = "TR-15"
 claim = "Over capacity, rollout is staged; past-due findings escalate to the department's AI governance lead"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/forecast.py"]
-note = "Neither staged rollout nor escalation is built."
+status = "proven"
+evidence = ["services/review-desk/tests/test_workflow.py", "data/config/workflow.toml"]
+note = "Staged rollout as in DEMO-5; past-due findings are escalated once to the governance lead (logged, notified, ServiceNow work note). Values are PLACEHOLDERS."
 
 [[claim]]
 id = "TR-16"
@@ -472,7 +473,7 @@ evidence = ["services/connector-hub/tests", "data/config"]
 
 [[claim]]
 id = "HW-1"
-claim = "When a fix is submitted, the hub re-checks automatically and closes the item if it passes"
-status = "not-built"
-evidence = ["services/review-desk/src/review_desk/poam.py"]
-note = "Re-checks are requested by a person; nothing closes a POA&M item automatically."
+claim = "When a fix is submitted, the hub re-checks automatically and proposes closure; a person confirms"
+status = "proven"
+evidence = ["services/review-desk/tests/test_closure.py", "services/assessment-engine/tests/test_recheck_fixes.py", "services/control-centre/tests/test_workflow_screens.py"]
+note = "Uploading remediation evidence re-checks the finding at once; met with confidence at least 0.80 (PLACEHOLDER) proposes closure; a person confirms (the POA&M risk closes) or rejects it. Nothing closes automatically."

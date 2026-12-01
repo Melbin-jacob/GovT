@@ -51,6 +51,28 @@ servicenow:
   allowInsecureHttp: false
   credentialsSecretName: govhub-servicenow   # keys: username, password
 
+# Notifications (connector-hub only): signed webhooks, Teams Workflows webhooks, email
+# through an SMTP relay. Every destination host joins CONNECTOR_ALLOWED_HOSTS; email only
+# to these domains. Webhook signing secrets come from the Secret below (each key NAME
+# becomes NOTIFY_SECRET_NAME); SMTP credentials from smtp.credentialsSecretName.
+notifications:
+  allowedHosts: ""          # webhook and Teams hosts, comma-separated (exact names)
+  emailDomains: ""          # e.g. "example.gc.ca"
+  webhookSecretsName: govhub-notify
+  hubUrl: ""                # where people open the hub (links); default: the exposed host
+  demoLabel: false          # say "SYNTHETIC demo data" in every message
+  smtp:
+    host: ""                # empty: no email
+    port: 587
+    from: ""
+    starttls: true          # false only for the demo's mock relay
+    credentialsSecretName: govhub-smtp   # keys: username, password (optional)
+
+mlflow:
+  trackingUrl: ""          # empty: no MLflow connector (teams upload results instead)
+  allowedHosts: ""         # joins CONNECTOR_ALLOWED_HOSTS
+  credentialsSecretName: govhub-mlflow   # key: token (optional)
+
 model:
   url: ""
   name: ""
@@ -66,6 +88,8 @@ storageClassName: ""   # empty: the cluster default
 housekeeping:
   enabled: true
   schedule: "17 3 * * *"
+  # Turn monitoring breaches into findings each night (MONITORING_SWEEP).
+  monitoringSweep: true
 
 # How people reach control-centre: route (OpenShift), ingress, or none (port-forward).
 expose:
@@ -87,6 +111,8 @@ networkPolicy:
     ports: [53]
   usersFrom: []        # who may open control-centre (router/ingress namespace); empty: anyone
   servicenow: {cidrs: [], ports: [443]}   # only connector-hub
+  mlflow: {cidrs: [], ports: [443]}       # only connector-hub
+  notify: {cidrs: [], ports: [443, 587]}  # only connector-hub: webhooks, Teams, SMTP relay
   signIn: {cidrs: [], ports: [443]}       # only control-centre
   model: {cidrs: [], ports: [443]}        # only assessment-engine
   postgres: {cidrs: []}                   # an external PostgreSQL (database clients only)
@@ -101,6 +127,8 @@ egressFirewall:
 # Demo-only pieces (values-demo.yaml turns them on; production never).
 demo:
   mockServicenow: false
+  mockMlflow: false
+  mockReceivers: false
   fakeModel: false
   keycloak:
     enabled: false
@@ -141,8 +169,10 @@ components:
       RULEBOOK_URL: http://rulebook:8000
       REVIEW_DESK_URL: http://review-desk:8000
   connector-hub:
+    database: connector_hub   # notifications: outbox, delivery log, subscriptions
+    envPrefix: CONNECTOR_HUB_
     port: 8000
-    ready: /health
+    ready: /ready
     env:
       RULEBOOK_URL: http://rulebook:8000
   control-centre:

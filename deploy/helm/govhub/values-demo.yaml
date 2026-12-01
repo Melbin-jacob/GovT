@@ -1,5 +1,5 @@
-# Demo: synthetic data, fictional users ("Acting as" in the header), mock ServiceNow and a
-# scripted fake model, all inside the cluster. Never for real data: demo mode refuses to
+# Demo: synthetic data, fictional users ("Acting as" in the header), mock ServiceNow, a
+# mock MLflow and a scripted fake model, all inside the cluster. Never for real data: demo mode refuses to
 # start unless the deployment is internal and every tenant is synthetic.
 authMode: demo
 internalOnly: true
@@ -9,6 +9,21 @@ servicenow:
   instanceUrl: http://mock-servicenow:8000
   allowedHosts: mock-servicenow
   allowInsecureHttp: true   # the mock speaks plain HTTP; never for a real instance
+
+notifications:
+  allowedHosts: mock-receivers      # the mock webhook and Teams receivers
+  emailDomains: example.invalid
+  hubUrl: http://127.0.0.1:8004
+  demoLabel: true
+  smtp:
+    host: mock-receivers
+    port: 2525
+    from: govhub-demo@example.invalid
+    starttls: false                 # the mock relay only; never a real relay
+
+mlflow:
+  trackingUrl: http://mock-mlflow:8000   # synthetic models (data/demo/mlflow/seed.json)
+  allowedHosts: mock-mlflow
 
 model:
   url: http://fake-model:8000
@@ -21,6 +36,8 @@ components:
 
 demo:
   mockServicenow: true
+  mockMlflow: true
+  mockReceivers: true
   fakeModel: true
   keycloak:
     enabled: false   # demo mode needs no sign-in provider; set true to try OIDC in-cluster

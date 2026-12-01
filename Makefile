@@ -1,4 +1,4 @@
-.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-ui accuracy real-run servicenow-check
+.PHONY: setup lint typecheck test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy real-run servicenow-check
 
 setup:  ## Install all workspace packages and dev tools
 	uv sync --all-packages --frozen
@@ -25,6 +25,9 @@ down:  ## Stop the stack
 import-golden:  ## Regenerate catalogs from the golden-set CSVs (real and synthetic demo)
 	uv run rulebook import-golden data/golden/dadm-section6.csv
 	uv run rulebook import-golden data/demo/golden/example-widgets.csv --out-dir data/demo/catalogs
+	uv run rulebook import-golden data/frameworks/nist-ai-rmf/golden/nist-ai-rmf-demo.csv \
+		--out-dir data/frameworks/nist-ai-rmf/catalogs
+	uv run python scripts/crosswalk.py
 
 migrate:  ## Apply database migrations to RULEBOOK_DATABASE_URL
 	uv run rulebook migrate
@@ -34,6 +37,9 @@ demo:  ## Run the synthetic policy-diff -> impact-report demo against `make up`
 
 demo-review:  ## Run the task -> decision -> verified log -> POA&M demo against `make up`
 	scripts/demo-review.sh demo-review-output
+
+demo-monitoring:  ## Monitoring: MLflow (mock) and CSV results, thresholds, breaches -> findings; after demo-review
+	scripts/demo-monitoring.sh demo-monitoring-output
 
 demo-assessment:  ## Assessment-engine drafts on synthetic evidence (scripted fake model); after demo-review
 	scripts/demo-assessment.sh demo-assessment-output

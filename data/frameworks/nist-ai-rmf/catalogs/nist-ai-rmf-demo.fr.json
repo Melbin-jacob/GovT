@@ -1,0 +1,401 @@
+{
+  "catalog": {
+    "uuid": "82d0cc31-0a73-513b-a9ea-6b1b85c3545c",
+    "metadata": {
+      "title": "NIST AI RMF 1.0 - sous-ensemble illustratif, non vérifié (titres paraphrasés)",
+      "last-modified": "2026-12-01T00:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "props": [
+        {
+          "name": "catalog-name",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "nist-ai-rmf-demo"
+        },
+        {
+          "name": "language",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "fr"
+        },
+        {
+          "name": "source-document",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "Cadre de gestion des risques liés à l'IA du NIST 1.0 (NIST AI 100-1) : sous-ensemble illustratif"
+        },
+        {
+          "name": "source-amended",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "1.0"
+        },
+        {
+          "name": "statement-status",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "paraphrase-unverified"
+        },
+        {
+          "name": "source-file",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "nist-ai-rmf-demo.csv"
+        },
+        {
+          "name": "source-instrument",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "nist-ai-rmf"
+        },
+        {
+          "name": "source-version",
+          "ns": "https://egcsgroup.com/ns/oscal",
+          "value": "1.0"
+        }
+      ],
+      "links": [
+        {
+          "href": "https://doi.org/10.6028/NIST.AI.100-1",
+          "rel": "reference",
+          "text": "Cadre de gestion des risques liés à l'IA du NIST 1.0 (NIST AI 100-1) : sous-ensemble illustratif"
+        }
+      ],
+      "remarks": "SOUS-ENSEMBLE ILLUSTRATIF, NON VÉRIFIÉ. Identifiants du NIST AI 100-1; les titres sont des paraphrases de Claude Code, pas le libellé du NIST. Généré à partir de nist-ai-rmf-demo.csv par l'importateur de l'ensemble de référence du rulebook."
+    },
+    "groups": [
+      {
+        "id": "nist-govern",
+        "class": "section",
+        "title": "Gouverner",
+        "props": [
+          {
+            "name": "label",
+            "value": "1"
+          }
+        ],
+        "controls": [
+          {
+            "id": "GOVERN-1.1",
+            "title": "GOVERN-1.1",
+            "props": [
+              {
+                "name": "label",
+                "value": "GOVERN 1.1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GOVERN-1.1_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : les exigences juridiques et réglementaires applicables à l'IA sont connues et documentées."
+              }
+            ]
+          },
+          {
+            "id": "GOVERN-1.4",
+            "title": "GOVERN-1.4",
+            "props": [
+              {
+                "name": "label",
+                "value": "GOVERN 1.4"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "GOVERN-1.4_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : le processus de gestion des risques est établi de façon transparente, avec des politiques et des contrôles."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nist-map",
+        "class": "section",
+        "title": "Cartographier",
+        "props": [
+          {
+            "name": "label",
+            "value": "2"
+          }
+        ],
+        "controls": [
+          {
+            "id": "MAP-1.1",
+            "title": "MAP-1.1",
+            "props": [
+              {
+                "name": "label",
+                "value": "MAP 1.1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MAP-1.1_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : la fin prévue et le contexte d'utilisation sont documentés."
+              }
+            ]
+          },
+          {
+            "id": "MAP-2.3",
+            "title": "MAP-2.3",
+            "props": [
+              {
+                "name": "label",
+                "value": "MAP 2.3"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MAP-2.3_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : les considérations d'intégrité scientifique et d'essai, y compris la qualité des données, sont documentées."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nist-measure",
+        "class": "section",
+        "title": "Mesurer",
+        "props": [
+          {
+            "name": "label",
+            "value": "3"
+          }
+        ],
+        "controls": [
+          {
+            "id": "MEASURE-2.3",
+            "title": "MEASURE-2.3",
+            "props": [
+              {
+                "name": "label",
+                "value": "MEASURE 2.3"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MEASURE-2.3_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : le rendement est mesuré dans des conditions semblables à celles du déploiement."
+              }
+            ]
+          },
+          {
+            "id": "MEASURE-2.4",
+            "title": "MEASURE-2.4",
+            "props": [
+              {
+                "name": "label",
+                "value": "MEASURE 2.4"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MEASURE-2.4_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : le comportement du système est surveillé une fois en production."
+              }
+            ]
+          },
+          {
+            "id": "MEASURE-2.11",
+            "title": "MEASURE-2.11",
+            "props": [
+              {
+                "name": "label",
+                "value": "MEASURE 2.11"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MEASURE-2.11_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : l'équité et les biais sont évalués et les résultats documentés."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nist-manage",
+        "class": "section",
+        "title": "Gérer",
+        "props": [
+          {
+            "name": "label",
+            "value": "4"
+          }
+        ],
+        "controls": [
+          {
+            "id": "MANAGE-4.1",
+            "title": "MANAGE-4.1",
+            "props": [
+              {
+                "name": "label",
+                "value": "MANAGE 4.1"
+              },
+              {
+                "name": "check-type",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "judgment"
+              },
+              {
+                "name": "numbering-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "verify"
+              },
+              {
+                "name": "review-status",
+                "ns": "https://egcsgroup.com/ns/oscal",
+                "value": "draft"
+              }
+            ],
+            "parts": [
+              {
+                "id": "MANAGE-4.1_smt",
+                "name": "statement",
+                "prose": "Paraphrase non vérifiée : des plans de surveillance après le déploiement sont mis en place."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "299baa6a-9cc2-5c1e-91b0-9d4bc7f1a838",
+          "title": "Cadre de gestion des risques liés à l'IA du NIST 1.0 (NIST AI 100-1) : sous-ensemble illustratif (1.0)",
+          "props": [
+            {
+              "name": "source-instrument",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "nist-ai-rmf"
+            },
+            {
+              "name": "source-version",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "1.0"
+            },
+            {
+              "name": "language",
+              "ns": "https://egcsgroup.com/ns/oscal",
+              "value": "fr"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://doi.org/10.6028/NIST.AI.100-1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

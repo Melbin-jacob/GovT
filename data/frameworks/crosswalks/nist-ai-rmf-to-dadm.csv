@@ -1,0 +1,8 @@
+"NIST AI RMF","DADM check","Relationship","Status","Why (paraphrase)"
+"MEASURE-2.3","DADM-6.3.1-B","intersects","proposed-unverified","Both test performance before or in deployment-like conditions."
+"MEASURE-2.11","DADM-6.3.1-B","intersects","proposed-unverified","Both evaluate bias before production."
+"MEASURE-2.11","DADM-6.3.2-A","intersects","proposed-unverified","Both look for unfair outcomes."
+"MEASURE-2.4","DADM-6.3.2-A","intersects","proposed-unverified","Both monitor outcomes in production."
+"MANAGE-4.1","DADM-6.3.2-A","intersects","proposed-unverified","Both call for scheduled monitoring after deployment."
+"MAP-2.3","DADM-6.3.4-A","intersects","proposed-unverified","Both cover the quality of training data."
+"GOVERN-1.1","DADM-6.3.2-B","intersects","proposed-unverified","Both concern legal and regulatory obligations."

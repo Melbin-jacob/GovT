@@ -29,6 +29,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--rules", default="data/rules")
     run.add_argument("--config", default="data/config/assessment.toml")
     run.add_argument("--write-latest", help="Also write the run JSON to this path")
+    rcheck = acc_sub.add_parser(
+        "recheck", help="Human-vs-human agreement from review-desk's blind re-checks"
+    )
+    rcheck.add_argument("--pairs", required=True, help="JSON of review-desk GET /rechecks/pairs")
+    rcheck.add_argument("--out", required=True, help="Directory for the score files")
     drun = acc_sub.add_parser(
         "draft-run", help="Draft planned batches and score them against expected drafts"
     )

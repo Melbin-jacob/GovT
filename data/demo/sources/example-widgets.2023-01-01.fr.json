@@ -9,7 +9,7 @@
   "synthetic": true,
   "file": {
     "name": "example-widgets.2023-01-01.fr.txt",
-    "sha256": "4685528e5b1dc717a22dfb180fb5f588101b4445751d04db2d196ff47461b62b"
+    "sha256": "c94cc934068ac4e69bcc3d3e0c0d17961ebc96cbf494ab1a40f0dc7012a44a45"
   },
   "clauses": [
     {
@@ -83,6 +83,30 @@
       "text": "Les ministères font rapport chaque année sur le nombre de widgets en service.",
       "text_sha256": "8406cf7e2e9f030a17d86e3e5306a8143d31cc2b7a48e0bf3adeda62550de5e0",
       "match_sha256": "6f7e835caaf41de2bed6d31946e4fb3fffb8afbab79eb4d428ca4555596ce769"
+    },
+    {
+      "number": "6.5.1",
+      "section": "6.5",
+      "heading": "6.5 Surveillance des résultats des widgets",
+      "text": "Les ministères doivent mesurer l'exactitude et la constance des résultats des widgets au moins tous les 30 jours et les comparer aux seuils qu'ils fixent.",
+      "text_sha256": "ef2a568541ed1956f2e79b7b6f5d44d07e32da2d32596ee69752f927eaf40d19",
+      "match_sha256": "bbe353db1c01bc27e5b6d29f11ee6adb47d57c3d27e09e36e11c2c7eea0fb791"
+    },
+    {
+      "number": "6.5.2",
+      "section": "6.5",
+      "heading": "6.5 Surveillance des résultats des widgets",
+      "text": "Les ministères doivent vérifier que les données d'entrée des widgets sont complètes et que les résultats des widgets ne diffèrent pas injustement d'un groupe de clients à l'autre.",
+      "text_sha256": "5fc1f71505ac9b6b7054867382f2b8b9d764f3b855b86bbe3d297f73ce89c068",
+      "match_sha256": "72833b30eda1c372a87d93cdcad0cfaa794c3e6731ce9057ebf0ab4fd1cfe791"
+    },
+    {
+      "number": "6.5.3",
+      "section": "6.5",
+      "heading": "6.5 Surveillance des résultats des widgets",
+      "text": "Les ministères doivent consigner les résultats préjudiciables des widgets et maintenir leur taux sous un seuil qu'ils fixent.",
+      "text_sha256": "1508b7681fd4acb806f34d44c0eab8a73dc34eb39f6c0d3faa672e524eecff75",
+      "match_sha256": "083489431e6e0bcf3e2c81093295598bae97a86fe70324875fc55d8807ea6c48"
     }
   ],
   "warnings": []

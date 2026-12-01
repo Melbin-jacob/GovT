@@ -17,6 +17,10 @@ class ReviewDesk(Protocol):
 
     def push(self, finding_id: str, draft: dict[str, Any]) -> str: ...
 
+    def awaiting_fix(self, system_id: str) -> list[dict[str, Any]]: ...
+
+    def push_recheck(self, finding_id: str, draft: dict[str, Any]) -> dict[str, Any]: ...
+
 
 class HttpReviewDesk:
     def __init__(self, base_url: str, http: httpx.Client | None = None) -> None:
@@ -43,6 +47,30 @@ class HttpReviewDesk:
             return f"not sent: {exc.__class__.__name__}"
         return "sent" if resp.status_code < 400 else f"not sent: HTTP {resp.status_code}"
 
+    def awaiting_fix(self, system_id: str) -> list[dict[str, Any]]:
+        """Findings waiting for remediation evidence (re-checked when it arrives)."""
+        return _awaiting_fix(self.http, system_id)
+
+    def push_recheck(self, finding_id: str, draft: dict[str, Any]) -> dict[str, Any]:
+        return _push_recheck(self.http, finding_id, draft)
+
+
+def _awaiting_fix(http: httpx.Client, system_id: str) -> list[dict[str, Any]]:
+    resp = http.get("/fixes/awaiting", params={"system_id": system_id})
+    resp.raise_for_status()
+    return list(resp.json()["findings"])
+
+
+def _push_recheck(http: httpx.Client, finding_id: str, draft: dict[str, Any]) -> dict[str, Any]:
+    try:
+        resp = http.put(f"/findings/{finding_id}/recheck", json=draft)
+    except httpx.HTTPError as exc:
+        return {"status": f"not sent: {exc.__class__.__name__}"}
+    if resp.status_code >= 400:
+        return {"status": f"not sent: HTTP {resp.status_code}"}
+    body: dict[str, Any] = resp.json()
+    return {"status": "sent", "closure_proposed": body.get("closure_proposed", False)}
+
 
 def draft_of(row: Assessment) -> dict[str, Any]:
     """The review-desk payload for one stored assessment (no evidence text but the quote)."""
@@ -65,4 +93,6 @@ def draft_of(row: Assessment) -> dict[str, Any]:
         "rule_status": d.get("rule_status"),
         "facts_used": d.get("facts_used", {}),
         "missing_facts": d.get("missing_facts", []),
+        "measures_used": d.get("measures", []) if row.method == "monitoring" else [],
+        "mapping_status": d.get("mapping_status") if row.method == "monitoring" else None,
     }

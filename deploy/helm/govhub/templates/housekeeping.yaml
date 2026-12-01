@@ -45,6 +45,11 @@ spec:
                 - name: CONTROL_CENTRE_DATABASE_URL
                   value: {{ include "govhub.dbUrl" (dict "root" . "user" .Values.database.appUser "passwordVar" "GOVHUB_DB_APP_PASSWORD" "name" "control_centre") | quote }}
                 - {name: ASSESSMENT_ENGINE_URL, value: "http://assessment-engine:8000"}
+                # The monitoring sweep (breaches -> findings) calls these too.
+                - {name: RULEBOOK_URL, value: "http://rulebook:8000"}
+                - {name: REVIEW_DESK_URL, value: "http://review-desk:8000"}
+                - {name: CONNECTOR_HUB_URL, value: "http://connector-hub:8000"}
+                - {name: MONITORING_SWEEP, value: {{ .Values.housekeeping.monitoringSweep | ternary "1" "0" | quote }}}
               resources:
                 {{- toYaml .Values.resources | nindent 16 }}
               volumeMounts:
