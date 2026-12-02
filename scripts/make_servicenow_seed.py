@@ -12,15 +12,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# Stored codes, as a real instance returns them (labels come from CHOICES).
-LIFECYCLE = {"production": "1", "pilot": "3", "development": "2", "retired": "7"}
-# The base choice lists (sys_choice) for the fields the hub reads or writes: code -> label.
-INSTALL_STATUS = {"1": "Installed", "2": "On Order", "3": "In Maintenance",
+# Stored install_status codes, as a real instance returns them (labels come from CHOICES).
+# cmdb_ci_business_app overrides the generic CMDB list (read on a real developer instance).
+LIFECYCLE = {"production": "1", "pilot": "2", "development": "0", "retired": "3"}
+BUSINESS_APP_STATUS = {"0": "Implementing", "1": "In Production", "2": "Pilot",
+                       "3": "Retired", "4": "Under Evaluation"}  # fmt: skip
+CMDB_CI_STATUS = {"1": "Installed", "2": "On Order", "3": "In Maintenance",
                   "4": "Pending Install", "5": "Pending Repair", "6": "In Stock",
-                  "7": "Retired", "100": "Absent"}  # fmt: skip
+                  "7": "Retired", "8": "Stolen", "100": "Absent"}  # fmt: skip
 CHOICES = {
+    "cmdb_ci": {"install_status": CMDB_CI_STATUS},  # the generic list (no records)
     "cmdb_ci_business_app": {
-        "install_status": INSTALL_STATUS,
+        "install_status": BUSINESS_APP_STATUS,
         "u_aia_impact_level": {"1": "I", "2": "II", "3": "III", "4": "IV"},  # update set
     },
     "u_govhub_task": {

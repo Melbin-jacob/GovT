@@ -54,7 +54,7 @@
     "work_notes"
   ],
   "choices": {
-    "cmdb_ci_business_app": {
+    "cmdb_ci": {
       "install_status": {
         "1": "Installed",
         "2": "On Order",
@@ -63,7 +63,17 @@
         "5": "Pending Repair",
         "6": "In Stock",
         "7": "Retired",
+        "8": "Stolen",
         "100": "Absent"
+      }
+    },
+    "cmdb_ci_business_app": {
+      "install_status": {
+        "0": "Implementing",
+        "1": "In Production",
+        "2": "Pilot",
+        "3": "Retired",
+        "4": "Under Evaluation"
       },
       "u_aia_impact_level": {
         "1": "I",
@@ -227,7 +237,7 @@
         "owned_by": "4a5c1716bed56d40d05deaca70114ab1",
         "managed_by_group": "cb02c1f8c6aab9a8011fb01468e0abdd",
         "department": "e6ef7bda872acfc5914676df30802ad9",
-        "install_status": "3",
+        "install_status": "2",
         "u_aia_impact_level": "3",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-calibration",
         "short_description": "FICTIONAL demo record"
@@ -239,7 +249,7 @@
         "owned_by": "2219b4af0d61b8c9d0544fc44917e4b3",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "2",
+        "install_status": "0",
         "u_aia_impact_level": "1",
         "u_govhub_profiles": "dadm-all",
         "short_description": "FICTIONAL demo record"
@@ -263,7 +273,7 @@
         "owned_by": "1c620398f4e2d442d23eb50e977b0340",
         "managed_by_group": "cb02c1f8c6aab9a8011fb01468e0abdd",
         "department": "e6ef7bda872acfc5914676df30802ad9",
-        "install_status": "7",
+        "install_status": "3",
         "u_aia_impact_level": "2",
         "u_govhub_profiles": "widgets-all",
         "short_description": "FICTIONAL demo record; retired systems are excluded from impact reports"
@@ -275,7 +285,7 @@
         "owned_by": "",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "3",
+        "install_status": "2",
         "u_aia_impact_level": "",
         "u_govhub_profiles": "",
         "short_description": "FICTIONAL demo record with missing fields (data-gap demo)"

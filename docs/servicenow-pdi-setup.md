@@ -230,10 +230,13 @@ while (g.next()) {
 ```
 
 **6. The lifecycle choice list** (`install_status`), and what the DEMO systems store.
-The hub reads the stored code (expect 1 Installed, 2 On Order, 3 In Maintenance,
-4 Pending Install, 5 Pending Repair, 6 In Stock, 7 Retired, 100 Absent). If your instance
-labels a code differently, tell the project; the codes the hub uses are in
-`[inventory.lifecycle_codes]` in `data/config/servicenow-mapping.toml`:
+The hub reads the stored code. Business applications have their own list, which
+overrides the generic CMDB one: expect `cmdb_ci_business_app install_status` 0 Implementing,
+1 In Production, 2 Pilot, 3 Retired, 4 Under Evaluation (the generic `cmdb_ci` list is
+1 Installed, 2 On Order, 3 In Maintenance, ..., 7 Retired). If your instance's list
+differs, tell the project; the codes the hub uses are in
+`[inventory.lifecycle_profiles.cmdb_ci_business_app]` in
+`data/config/servicenow-mapping.toml`:
 
 ```javascript
 var c = new GlideRecord('sys_choice');

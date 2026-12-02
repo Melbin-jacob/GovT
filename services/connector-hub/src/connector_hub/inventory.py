@@ -62,6 +62,16 @@ class PullResult:
     # system ID -> (stored install_status, its label on the instance), for checks.
     lifecycle_raw: dict[str, tuple[str, str]] = field(default_factory=dict)
 
+    def label_mismatches(self, mapping: Mapping) -> dict[str, tuple[str, str]]:
+        """Stored code -> (label on the instance, label in the mapping) wherever they
+        differ: the instance's choice list is not the one the mapping was written for."""
+        out: dict[str, tuple[str, str]] = {}
+        for stored, shown in self.lifecycle_raw.values():
+            want = mapping.lifecycle_labels.get(stored)
+            if want is not None and shown and shown not in (stored, want):
+                out[stored] = (shown, want)
+        return out
+
     @property
     def gaps(self) -> dict[str, list[str]]:
         return {s["system_id"]: s["data_gaps"] for s in self.systems if s["data_gaps"]}

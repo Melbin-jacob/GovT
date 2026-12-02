@@ -104,17 +104,33 @@ Then open `https://<your instance>/cache.do` as admin.
 
 Standard fields the connector reads: `name`, `correlation_id` (the GovHub system ID,
 e.g. `SYS-001`), `owned_by` (owner; the connector dot-walks to `owned_by.email`),
-`managed_by_group` (tenant group), `department`, `install_status` (lifecycle:
-Installed → production, In Maintenance → pilot, On Order / Pending Install / In Stock →
-development, Retired → retired; anything else, such as Pending Repair or Absent, is a data
-gap), `short_description`.
+`managed_by_group` (tenant group), `department`, `install_status` (lifecycle; see below),
+`short_description`.
 
-Choice fields are read by their **stored code**, not their label, because an instance
-returns the code and labels can differ between instances. `install_status` uses the base
-CMDB codes 1 Installed, 2 On Order, 3 In Maintenance, 4 Pending Install, 5 Pending Repair,
-6 In Stock, 7 Retired, 100 Absent (`[inventory.lifecycle_codes]` in
-`data/config/servicenow-mapping.toml`; check your instance with Troubleshooting script 6
-in `docs/servicenow-pdi-setup.md`). `u_aia_impact_level` is read by its code 1–4 too.
+**Lifecycle.** Choice fields are read by their **stored code**, not their label: an
+instance returns the code, and the codes and labels depend on the table.
+`cmdb_ci_business_app` overrides the generic CMDB list (seen on a real developer
+instance), so the hub uses one lifecycle profile per inventory table
+(`[inventory.lifecycle_profiles.<table>]` in `data/config/servicenow-mapping.toml`,
+chosen by `[inventory] table`):
+
+| Table | Code and label | Hub lifecycle |
+|---|---|---|
+| `cmdb_ci_business_app` (default) | 1 In Production | production |
+| | 2 Pilot | pilot |
+| | 0 Implementing, 4 Under Evaluation | development |
+| | 3 Retired | retired |
+| | anything else | data gap |
+| `cmdb_ci` (generic list, alternative) | 1 Installed | production |
+| | 3 In Maintenance | pilot |
+| | 2 On Order, 4 Pending Install, 6 In Stock | development |
+| | 7 Retired | retired |
+| | anything else (5 Pending Repair, 8 Stolen, 100 Absent, ...) | data gap |
+
+If your instance labels the codes differently, `make demo-servicenow-seed` says so; list
+the instance's own choice list with Troubleshooting script 6 in
+`docs/servicenow-pdi-setup.md` and correct the profile. `u_aia_impact_level` is read by its
+code 1–4 too.
 
 Reading the CMDB needs `cmdb_read`, which the base instance grants read access with.
 
@@ -164,7 +180,7 @@ Two things to check on your release, after step 7:
 | Correlation ID | System ID |
 | Owned by | the user with that Owner email |
 | Managed by group | Tenant |
-| Install status | Lifecycle (production → Installed, pilot → In Maintenance, development → On Order, retired → Retired) |
+| Install status | Lifecycle (production → In Production, pilot → Pilot, development → Implementing, retired → Retired) |
 | AIA impact level | I–IV |
 | GovHub profiles | Profiles |
 

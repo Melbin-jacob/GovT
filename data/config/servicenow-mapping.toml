@@ -21,28 +21,30 @@ profiles = "u_govhub_profiles"
 notes = "short_description"
 
 # install_status -> hub lifecycle, read by the STORED CODE (what an instance keeps and
-# returns as "value"; its label can differ per instance). Codes from the base cmdb_ci
-# choice list: 1 Installed, 2 On Order, 3 In Maintenance, 4 Pending Install,
-# 5 Pending Repair, 6 In Stock, 7 Retired, 100 Absent. Check them on your instance with
-# Troubleshooting script 6 in docs/servicenow-pdi-setup.md. A code not listed here
-# (e.g. 5 Pending Repair, 100 Absent) is "unknown": a data gap.
-[inventory.lifecycle_codes]
-"1" = "production"   # Installed
-"2" = "development"  # On Order
-"3" = "pilot"        # In Maintenance
-"4" = "development"  # Pending Install
-"6" = "development"  # In Stock
-"7" = "retired"      # Retired
+# returns as "value"). The choice list depends on the inventory table: a table can
+# override the generic one, and cmdb_ci_business_app does. The profile used is the one
+# named after [inventory] table. Each code lists the label the instance shows for it (the
+# seed check compares them; a label is also accepted where an instance stores labels)
+# and the hub lifecycle. Any other value is "unknown": a data gap. Check your instance's
+# list with Troubleshooting script 6 in docs/servicenow-pdi-setup.md.
 
-# Labels, used only when the stored value is not a code (an instance or export that
-# stores labels). Anything else: "unknown".
-[inventory.lifecycle]
-"Installed" = "production"
-"In Maintenance" = "pilot"
-"On Order" = "development"
-"Pending Install" = "development"
-"In Stock" = "development"
-"Retired" = "retired"
+# Business applications (the default inventory table); as read on a real developer instance.
+[inventory.lifecycle_profiles.cmdb_ci_business_app]
+"0" = { label = "Implementing", lifecycle = "development" }
+"1" = { label = "In Production", lifecycle = "production" }
+"2" = { label = "Pilot", lifecycle = "pilot" }
+"3" = { label = "Retired", lifecycle = "retired" }
+"4" = { label = "Under Evaluation", lifecycle = "development" }
+
+# Generic CMDB list (cmdb_ci and tables that do not override it), if the inventory is
+# kept in another CI table. 5 Pending Repair, 8 Stolen and 100 Absent stay data gaps.
+[inventory.lifecycle_profiles.cmdb_ci]
+"1" = { label = "Installed", lifecycle = "production" }
+"2" = { label = "On Order", lifecycle = "development" }
+"3" = { label = "In Maintenance", lifecycle = "pilot" }
+"4" = { label = "Pending Install", lifecycle = "development" }
+"6" = { label = "In Stock", lifecycle = "development" }
+"7" = { label = "Retired", lifecycle = "retired" }
 
 [tasks]
 # Custom table extending task (never incident). Inherits assignment_group, assigned_to,
