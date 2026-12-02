@@ -72,6 +72,57 @@
        "name": "auditor"
       }
      ]
+    },
+    {
+     "name": "demo-agency-fictional-benefits",
+     "subGroups": [
+      {
+       "name": "system-owner"
+      },
+      {
+       "name": "reviewer"
+      },
+      {
+       "name": "tenant-admin"
+      },
+      {
+       "name": "auditor"
+      }
+     ]
+    },
+    {
+     "name": "demo-dept-example-services",
+     "subGroups": [
+      {
+       "name": "system-owner"
+      },
+      {
+       "name": "reviewer"
+      },
+      {
+       "name": "tenant-admin"
+      },
+      {
+       "name": "auditor"
+      }
+     ]
+    },
+    {
+     "name": "demo-office-fictional-permits",
+     "subGroups": [
+      {
+       "name": "system-owner"
+      },
+      {
+       "name": "reviewer"
+      },
+      {
+       "name": "tenant-admin"
+      },
+      {
+       "name": "auditor"
+      }
+     ]
     }
    ]
   }
@@ -225,6 +276,26 @@
    ],
    "groups": [
     "/govhub/platform/platform-admin"
+   ]
+  },
+  {
+   "username": "demo-presenter-01",
+   "enabled": true,
+   "emailVerified": true,
+   "firstName": "Pat",
+   "lastName": "Presenter",
+   "email": "demo-presenter-01@example.invalid",
+   "credentials": [
+    {
+     "type": "password",
+     "value": "dev-only-fictional",
+     "temporary": false
+    }
+   ],
+   "groups": [
+    "/govhub/demo-agency-fictional-benefits/reviewer",
+    "/govhub/demo-dept-example-services/reviewer",
+    "/govhub/demo-office-fictional-permits/reviewer"
    ]
   }
  ],

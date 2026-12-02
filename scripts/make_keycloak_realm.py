@@ -29,6 +29,9 @@ DEV_PASSWORD = "dev-only-fictional"  # noqa: S105 - fictional demo users, local 
 def realm() -> dict[str, object]:
     users = tomllib.loads(USERS.read_text("utf-8"))["users"]
     tenants = [t["id"] for t in tomllib.loads(TENANTS.read_text("utf-8"))["tenants"]]
+    # Plus any group a demo user holds a role in (e.g. the live ServiceNow demo's DEMO groups),
+    # so no user points at a group the realm lacks.
+    tenants += sorted({t for u in users for r in TENANT_ROLES for t in u.get(r, [])} - set(tenants))
     groups = [{
         "name": "govhub",
         "subGroups": [
