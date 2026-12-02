@@ -48,8 +48,16 @@ touched, and it never deletes anything.
    | 3 | `sys_user.list` | `3-owners.xml` |
    | 4 | `cmdb_ci_business_app.list` | `4-ai-systems.xml` |
 
-5. **Check.** Run `make demo-servicenow-seed` again. It now ends with
+5. **Check.** Run `make demo-servicenow-seed` again. For each system it shows the
+   lifecycle code the instance stores, its label and what the hub makes of it (for
+   example `install_status 3 (In Maintenance) -> pilot`), and it ends with
    "All 10 DEMO systems are on the instance (two have data gaps on purpose)."
+
+   It checks that the instance holds exactly what the files set: DEMO-SYS-008 is Retired
+   (7), DEMO-SYS-005 is In Maintenance (3), and only DEMO-SYS-009 and DEMO-SYS-010 have
+   data gaps. If anything differs (a code labelled differently on your instance, or the
+   systems still retired after a reset), it prints a `FAIL` line saying what, and the demo
+   refuses to run until it is fixed: the results would not match this guide.
 
 6. **Rehearse without writing anything:**
 
@@ -78,6 +86,10 @@ your instance address, e.g. `https://dev12345.service-now.com`):
 | 5. Reviewer effort | the reviewer hours the change needs per group, and which groups are over their weekly capacity | The hub: **2. Impact report**, effort section |
 
 Every value is fictional, and the due dates and capacities are placeholders.
+
+Before writing any task it also checks the impact report: DEMO-SYS-008 must be left out
+as retired and every other DEMO system must be in it; otherwise it stops with nothing
+written.
 
 If a step fails, the command stops and says why in plain words (the same messages as
 `make servicenow-check`, whose Troubleshooting section in `docs/servicenow-pdi-setup.md`

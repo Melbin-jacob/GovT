@@ -4,6 +4,7 @@ tasks read back -> forecast), reset (close, never delete), and the guard rails."
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from datetime import date
 from pathlib import Path
@@ -58,7 +59,8 @@ class FakeHub:
                   "priority": 2, "due_date": "2027-01-15"} for s in live]  # fmt: skip
         if self.extra_task:
             tasks.append(self.extra_task)
-        retired = [{"system_id": s["system_id"], "reason": "System retired"}
+        retired = [{"system_id": s["system_id"], "code": "lifecycle-retired",
+                    "reason": "System retired"}
                    for s in self.systems if s["lifecycle"] == "retired"]  # fmt: skip
         return {"report_id": "0123abcd", "systems": ranked, "tasks": tasks,
                 "excluded_systems": retired,
@@ -268,3 +270,87 @@ def test_the_guide_names_the_real_commands_files_and_presenter() -> None:
     for group in demo.GROUPS:
         assert group in users  # the presenter reviews every DEMO group
     assert "DRY_RUN=1" in guide and "never deletes" in guide
+
+
+# --- rehearsal: what the instance must give (lifecycle by stored code, M12b) -----------
+
+
+def test_rehearsal_gives_the_expected_lifecycles_gaps_and_exclusions() -> None:
+    client, mock = _instance()
+    hub = FakeHub()
+    lines: list[str] = []
+    assert demo.run_demo(client, MAPPING, hub, lines.append, as_of=AS_OF) == 0, lines
+    lifecycle = {s["system_id"]: s["lifecycle"] for s in hub.systems}
+    assert lifecycle["DEMO-SYS-008"] == "retired" and lifecycle["DEMO-SYS-005"] == "pilot"
+    assert lifecycle["DEMO-SYS-006"] == "development" and lifecycle["DEMO-SYS-010"] == "unknown"
+    gaps = {s["system_id"]: s["data_gaps"] for s in hub.systems if s["data_gaps"]}
+    assert gaps == {"DEMO-SYS-009": ["impact_level"], "DEMO-SYS-010": ["lifecycle"]}
+    report = hub.impact_report(AS_OF)
+    assert [e["system_id"] for e in report["excluded_systems"]] == ["DEMO-SYS-008"]
+    assert "DEMO-SYS-005" in {s["system_id"] for s in report["systems"]}
+    assert not any(r["correlation_id"].endswith("DEMO-SYS-008") for r in _tasks(mock))
+
+
+def _relabelled(seed_change: Any) -> tuple[Any, TestClient]:
+    seed = demo.mock_seed(BASE_SEED)
+    seed_change(seed)
+    app = create_app(seed=seed)
+    client = ServiceNowClient(mock_config(), http=TestClient(app, base_url="http://mock-servicenow"),
+                              sleep=lambda _s: None)  # fmt: skip
+    return client, TestClient(app)
+
+
+def _relabel_maintenance(seed: dict[str, Any]) -> None:
+    seed["choices"]["cmdb_ci_business_app"]["install_status"]["3"] = "Retired"
+
+
+def _retire_all(seed: dict[str, Any]) -> None:
+    for row in seed["tables"]["cmdb_ci_business_app"]:
+        if row["correlation_id"].startswith("DEMO-SYS-"):
+            row["install_status"] = "7"
+
+
+def test_an_instance_with_a_different_choice_list_is_refused() -> None:
+    client, mock = _relabelled(_relabel_maintenance)
+    lines: list[str] = []
+    assert demo.check_seed(client, MAPPING, lines.append) == 1
+    assert any("FAIL     DEMO-SYS-005: install_status 3 is labelled 'Retired'" in line
+               for line in lines)  # fmt: skip
+    hub = FakeHub()
+    lines = []
+    assert demo.run_demo(client, MAPPING, hub, lines.append, as_of=AS_OF, dry_run=True) == 1
+    assert "differ from the import files" in lines[-1] and "DEMO-SYS-005" in lines[-1]
+    assert hub.systems == [] and _tasks(mock) == []  # refused before anything else
+
+
+def test_retired_demo_systems_are_refused_with_a_hint() -> None:
+    client, mock = _relabelled(_retire_all)
+    lines: list[str] = []
+    assert demo.run_demo(client, MAPPING, FakeHub(), lines.append, as_of=AS_OF) == 1
+    assert "import 4-ai-systems.xml again" in lines[-1] and _tasks(mock) == []
+
+
+def test_a_wrong_lifecycle_mapping_is_refused() -> None:
+    codes = {**MAPPING.lifecycle_codes, "3": "retired"}
+    wrong = dataclasses.replace(MAPPING, lifecycle_codes=codes)
+    client, mock = _instance()
+    lines: list[str] = []
+    assert demo.run_demo(client, wrong, FakeHub(), lines.append, as_of=AS_OF) == 1
+    assert "DEMO-SYS-005: install_status 3 (In Maintenance) maps to 'retired'" in lines[-1]
+    assert _tasks(mock) == []
+
+
+def test_an_unexpected_impact_report_writes_no_task() -> None:
+    class KeepsRetired(FakeHub):
+        def impact_report(self, as_of: date) -> dict[str, Any]:
+            report = super().impact_report(as_of)
+            report["excluded_systems"] = []
+            report["systems"] = [s for s in report["systems"] if s["system_id"] != "DEMO-SYS-005"]
+            return report
+
+    client, mock = _instance()
+    lines: list[str] = []
+    assert demo.run_demo(client, MAPPING, KeepsRetired(), lines.append, as_of=AS_OF) == 1
+    assert "DEMO-SYS-008 should be left out as retired" in lines[-1]
+    assert "DEMO-SYS-005 is missing from the impact report" in lines[-1]
+    assert _tasks(mock) == []
