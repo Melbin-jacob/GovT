@@ -7,15 +7,23 @@ Contents (names match data/config/servicenow-mapping.toml and docs/servicenow-se
 - role u_govhub_task_writer (the integration user's only custom role);
 - table u_govhub_task (extends Task, auto-number GOVT) with fields u_govhub_type and
   u_govhub_reference;
-- access controls: read, write and create on u_govhub_task for that role (no delete: the
-  hub never deletes tasks);
+- the table's Application Access: accessible from all application scopes, can read, create
+  and update, cannot delete, web services access on;
+- access controls, each requiring that role only (never itil or task_editor): read, write
+  and create on u_govhub_task (no delete: the hub never deletes tasks); u_govhub_task.*
+  read and write; write on u_govhub_task.short_description, .description, .state,
+  .priority and .work_notes, and read on .work_notes. Without the field-level ones the
+  table inherits task.* field ACLs that ask for itil/task_editor, and ServiceNow SILENTLY
+  drops those fields while answering success;
 - inventory fields on cmdb_ci_business_app: u_aia_impact_level (choice 1-4 shown as I-IV)
   and u_govhub_profiles.
+Every record carries sys_scope = global: without it, records committed with an empty scope
+made the Table API refuse every call ("Failed API level ACL Validation").
 
-STATUS: written from ServiceNow's update-set XML format; NOT yet imported into a real
-instance (none was available when it was built). If Preview reports problems, the manual
-steps in docs/servicenow-setup.md create the same records. Deterministic: sys_ids are
-derived from names, no clock.
+STATUS (v2): v1 was imported into a real developer instance on 2026-12-02 and needed the
+hand fixes now built in (scope, Application Access, field ACLs). v2 has NOT yet had a clean
+import on a fresh instance. Committing it needs security_admin elevation (ACLs).
+Deterministic: sys_ids are derived from names, no clock.
 
     uv run python scripts/servicenow_update_set.py [--check]
 """
@@ -31,10 +39,19 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "integrations/servicenow/govhub-update-set.xml"
 NAMESPACE = uuid.UUID("6f1f3c52-4a5e-5b9c-9d0e-6a7b8c9d0e1f")
 STAMP = "2026-12-01 00:00:00"  # fixed: the file never depends on the clock
-SET_NAME = "GovHub integration v1"
+SET_NAME = "GovHub integration v2"
 ROLE = "u_govhub_task_writer"
 TABLE = "u_govhub_task"
 INVENTORY = "cmdb_ci_business_app"
+# Fields u_govhub_task inherits from task whose field-level ACLs ask for itil/task_editor.
+WRITTEN_FIELDS = ("short_description", "description", "state", "priority", "work_notes")
+# (ACL name, operation): every one requires ROLE only. Never delete.
+ACLS: tuple[tuple[str, str], ...] = (
+    (TABLE, "read"), (TABLE, "write"), (TABLE, "create"),
+    (f"{TABLE}.*", "read"), (f"{TABLE}.*", "write"),
+    *((f"{TABLE}.{field}", "write") for field in WRITTEN_FIELDS),
+    (f"{TABLE}.work_notes", "read"),
+)  # fmt: skip
 
 
 def sid(*parts: str) -> str:
@@ -49,7 +66,8 @@ def element(tag: str, value: str | None = None, /, **attrs: str) -> str:
 def record(table: str, key: str, fields: list[str]) -> tuple[str, str, str]:
     """(update name, sys_id, payload) for one record."""
     sys_id = sid(table, key)
-    body = "".join(fields) + element("sys_id", sys_id)
+    scope = element("sys_scope", "global", display_value="Global")  # never an empty scope
+    body = "".join(fields) + scope + element("sys_id", sys_id)
     payload = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         f'<record_update table="{table}"><{table} action="INSERT_OR_UPDATE">{body}</{table}>'
@@ -87,6 +105,12 @@ def records() -> list[tuple[str, str, str]]:
             element("number", "1000"), element("prefix", "GOVT"),
         ]),
         record("sys_db_object", TABLE, [
+            # Application Access: all application scopes; read, create, update; no delete;
+            # web services on.
+            element("access", "public", display_value="All application scopes"),
+            element("read_access", "true"), element("create_access", "true"),
+            element("update_access", "true"), element("delete_access", "false"),
+            element("ws_access", "true"),
             element("create_access_controls", "false"), element("is_extendable", "true"),
             element("label", "GovHub Task"), element("name", TABLE),
             element("number_ref", sid("sys_number", TABLE), display_value="GOVT"),
@@ -109,16 +133,16 @@ def records() -> list[tuple[str, str, str]]:
             element("language", "en"), element("name", INVENTORY), element("sequence", value),
             element("value", value),
         ]))  # fmt: skip
-    for operation in ("read", "write", "create"):  # never delete
-        acl = sid("sys_security_acl", f"{TABLE}/{operation}")
-        out.append(record("sys_security_acl", f"{TABLE}/{operation}", [
+    for name, operation in ACLS:
+        acl = sid("sys_security_acl", f"{name}/{operation}")
+        out.append(record("sys_security_acl", f"{name}/{operation}", [
             element("active", "true"), element("admin_overrides", "true"),
-            element("description", f"GovHub: {operation} GovHub tasks ({ROLE})"),
-            element("name", TABLE), element("operation", operation, display_value=operation),
+            element("description", f"GovHub: {operation} {name} ({ROLE} only)"),
+            element("name", name), element("operation", operation, display_value=operation),
             element("type", "record", display_value="record"),
         ]))  # fmt: skip
-        out.append(record("sys_security_acl_role", f"{TABLE}/{operation}/{ROLE}", [
-            element("sys_security_acl", acl, display_value=TABLE),
+        out.append(record("sys_security_acl_role", f"{name}/{operation}/{ROLE}", [
+            element("sys_security_acl", acl, display_value=name),
             element("sys_user_role", sid("sys_user_role", ROLE), display_value=ROLE),
         ]))  # fmt: skip
     return out
