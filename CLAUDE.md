@@ -262,7 +262,10 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   instance holds what the import files set (lifecycle codes and labels, data gaps) and the
   report excludes exactly the retired DEMO system.
 - Choice fields (install_status, u_aia_impact_level) are read by their stored code, never
-  only by label; the mock ServiceNow stores codes and shows labels from its `choices`.
+  only by label; the mock ServiceNow stores codes and shows labels from its per-table
+  `choices`. Lifecycle codes are per inventory table (`[inventory.lifecycle_profiles.*]`):
+  cmdb_ci_business_app overrides the generic cmdb_ci list; a test keeps each profile's
+  labels equal to that table's list in the mock.
 - DEMO records reach an instance only as import files an admin loads
   (`integrations/servicenow/demo/`, checked in CI); never prompt for or store an admin
   password. The demo's fictional presenter (`demo-presenter-01`) is the reviewer of the

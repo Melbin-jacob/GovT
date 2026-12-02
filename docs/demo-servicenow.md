@@ -28,8 +28,9 @@ touched, and it never deletes anything.
    It writes four import files to `integrations/servicenow/demo/` and lists what is in
    them: three DEMO groups, three DEMO departments, four fictional owners
    (`@example.invalid`), and ten DEMO AI systems with impact levels I to IV and different
-   lifecycle states. Two are messy on purpose: **DEMO-SYS-009** has no impact level and
-   **DEMO-SYS-010** has a lifecycle value the hub does not know. They show that missing
+   lifecycle states (In Production, Pilot, Implementing, Retired). Two are messy on
+   purpose: **DEMO-SYS-009** has no impact level and **DEMO-SYS-010** has a lifecycle code
+   (5) that business applications do not have. They show that missing
    or odd fields never block the hub: they become data gaps.
 
    Why files and not a script: the hub's own ServiceNow user may only read the inventory,
@@ -50,14 +51,15 @@ touched, and it never deletes anything.
 
 5. **Check.** Run `make demo-servicenow-seed` again. For each system it shows the
    lifecycle code the instance stores, its label and what the hub makes of it (for
-   example `install_status 3 (In Maintenance) -> pilot`), and it ends with
+   example `install_status 2 (Pilot) -> pilot`), and it ends with
    "All 10 DEMO systems are on the instance (two have data gaps on purpose)."
 
    It checks that the instance holds exactly what the files set: DEMO-SYS-008 is Retired
-   (7), DEMO-SYS-005 is In Maintenance (3), and only DEMO-SYS-009 and DEMO-SYS-010 have
-   data gaps. If anything differs (a code labelled differently on your instance, or the
-   systems still retired after a reset), it prints a `FAIL` line saying what, and the demo
-   refuses to run until it is fixed: the results would not match this guide.
+   (3), DEMO-SYS-005 is Pilot (2), DEMO-SYS-006 is Implementing (0), and only DEMO-SYS-009
+   and DEMO-SYS-010 have data gaps. If anything differs (your instance labels the codes
+   differently from the mapping, or the systems are still retired after a reset), it
+   prints a `FAIL` line saying what, and the demo refuses to run until it is fixed: the
+   results would not match this guide.
 
 6. **Rehearse without writing anything:**
 
