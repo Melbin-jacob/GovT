@@ -7,7 +7,7 @@
 <owned_by>6e7a8ac794835b82bf4bf68d834db4bd</owned_by>
 <managed_by_group>c8cb1b4aba425782a71adaeae4bd7e33</managed_by_group>
 <department>989b4339bd9e5a979084662571722eb3</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>4</u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -19,7 +19,7 @@
 <owned_by>ad441e34151c5d058607a87484388087</owned_by>
 <managed_by_group>0d217b817b2b5c09a773c2bf660030ed</managed_by_group>
 <department>74041e6d83455cb2a49660da45cef131</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>3</u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -31,7 +31,7 @@
 <owned_by>57ef2f99d2b952f199e2af922e6f1a7b</owned_by>
 <managed_by_group>1fc4ebee8ac55238bf9f5155694bc92d</managed_by_group>
 <department>ff367d07d6cb5cdcb7d004619ea2f16f</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>2</u_aia_impact_level>
 <u_govhub_profiles>widgets-records</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -43,7 +43,7 @@
 <owned_by>57ef2f99d2b952f199e2af922e6f1a7b</owned_by>
 <managed_by_group>1fc4ebee8ac55238bf9f5155694bc92d</managed_by_group>
 <department>ff367d07d6cb5cdcb7d004619ea2f16f</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>1</u_aia_impact_level>
 <u_govhub_profiles>widgets-calibration</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -55,7 +55,7 @@
 <owned_by>6e7a8ac794835b82bf4bf68d834db4bd</owned_by>
 <managed_by_group>c8cb1b4aba425782a71adaeae4bd7e33</managed_by_group>
 <department>989b4339bd9e5a979084662571722eb3</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>3</u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -67,7 +67,7 @@
 <owned_by>737ecb20a6995cb387fe87b66b636b14</owned_by>
 <managed_by_group>1fc4ebee8ac55238bf9f5155694bc92d</managed_by_group>
 <department>ff367d07d6cb5cdcb7d004619ea2f16f</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>1</u_aia_impact_level>
 <u_govhub_profiles>widgets-records</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -79,7 +79,7 @@
 <owned_by>ad441e34151c5d058607a87484388087</owned_by>
 <managed_by_group>0d217b817b2b5c09a773c2bf660030ed</managed_by_group>
 <department>74041e6d83455cb2a49660da45cef131</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>2</u_aia_impact_level>
 <u_govhub_profiles>widgets-calibration</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -91,7 +91,7 @@
 <owned_by>737ecb20a6995cb387fe87b66b636b14</owned_by>
 <managed_by_group>c8cb1b4aba425782a71adaeae4bd7e33</managed_by_group>
 <department>989b4339bd9e5a979084662571722eb3</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>2</u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
 <short_description>FICTIONAL demo record.</short_description>
@@ -103,7 +103,7 @@
 <owned_by>ad441e34151c5d058607a87484388087</owned_by>
 <managed_by_group>0d217b817b2b5c09a773c2bf660030ed</managed_by_group>
 <department>74041e6d83455cb2a49660da45cef131</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level></u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
 <short_description>FICTIONAL demo record. MESSY on purpose: no AIA impact level</short_description>
@@ -115,9 +115,9 @@
 <owned_by>6e7a8ac794835b82bf4bf68d834db4bd</owned_by>
 <managed_by_group>c8cb1b4aba425782a71adaeae4bd7e33</managed_by_group>
 <department>989b4339bd9e5a979084662571722eb3</department>
-<install_status>7</install_status>
+<install_status>3</install_status>
 <u_aia_impact_level>2</u_aia_impact_level>
 <u_govhub_profiles>widgets-all</u_govhub_profiles>
-<short_description>FICTIONAL demo record. MESSY on purpose: a lifecycle value the mapping does not know</short_description>
+<short_description>FICTIONAL demo record. MESSY on purpose: a lifecycle code the business-app list does not have</short_description>
 </cmdb_ci_business_app>
 </unload>

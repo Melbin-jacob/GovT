@@ -53,6 +53,52 @@
   "journal_fields": [
     "work_notes"
   ],
+  "choices": {
+    "cmdb_ci": {
+      "install_status": {
+        "1": "Installed",
+        "2": "On Order",
+        "3": "In Maintenance",
+        "4": "Pending Install",
+        "5": "Pending Repair",
+        "6": "In Stock",
+        "7": "Retired",
+        "8": "Stolen",
+        "100": "Absent"
+      }
+    },
+    "cmdb_ci_business_app": {
+      "install_status": {
+        "0": "Implementing",
+        "1": "In Production",
+        "2": "Pilot",
+        "3": "Retired",
+        "4": "Under Evaluation"
+      },
+      "u_aia_impact_level": {
+        "1": "I",
+        "2": "II",
+        "3": "III",
+        "4": "IV"
+      }
+    },
+    "u_govhub_task": {
+      "state": {
+        "1": "Open",
+        "2": "Work in Progress",
+        "3": "Closed Complete",
+        "4": "Closed Incomplete",
+        "7": "Closed Skipped"
+      },
+      "priority": {
+        "1": "1 - Critical",
+        "2": "2 - High",
+        "3": "3 - Moderate",
+        "4": "4 - Low",
+        "5": "5 - Planning"
+      }
+    }
+  },
   "tables": {
     "sys_user": [
       {
@@ -143,7 +189,7 @@
         "owned_by": "b2cd02148c9a6ac74ee073868ec79da2",
         "managed_by_group": "cb02c1f8c6aab9a8011fb01468e0abdd",
         "department": "e6ef7bda872acfc5914676df30802ad9",
-        "install_status": "Installed",
+        "install_status": "1",
         "u_aia_impact_level": "4",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-all",
         "short_description": "FICTIONAL demo record"
@@ -155,7 +201,7 @@
         "owned_by": "ad464d858ddaea0452f4dab948ba792c",
         "managed_by_group": "7c71edb73cf85cef76280f277d832987",
         "department": "c1371302243a1dd294d6d3e19725bbd4",
-        "install_status": "Installed",
+        "install_status": "1",
         "u_aia_impact_level": "3",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-all",
         "short_description": "FICTIONAL demo record"
@@ -167,7 +213,7 @@
         "owned_by": "ea22ec482cea6d4faa037c2976ef676e",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "Installed",
+        "install_status": "1",
         "u_aia_impact_level": "2",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-records",
         "short_description": "FICTIONAL demo record"
@@ -179,7 +225,7 @@
         "owned_by": "e12462aa2ec3fdd636cbf287666e1053",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "Installed",
+        "install_status": "1",
         "u_aia_impact_level": "1",
         "u_govhub_profiles": "dadm-all;widgets-records",
         "short_description": "FICTIONAL demo record"
@@ -191,7 +237,7 @@
         "owned_by": "4a5c1716bed56d40d05deaca70114ab1",
         "managed_by_group": "cb02c1f8c6aab9a8011fb01468e0abdd",
         "department": "e6ef7bda872acfc5914676df30802ad9",
-        "install_status": "In Maintenance",
+        "install_status": "2",
         "u_aia_impact_level": "3",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-calibration",
         "short_description": "FICTIONAL demo record"
@@ -203,7 +249,7 @@
         "owned_by": "2219b4af0d61b8c9d0544fc44917e4b3",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "On Order",
+        "install_status": "0",
         "u_aia_impact_level": "1",
         "u_govhub_profiles": "dadm-all",
         "short_description": "FICTIONAL demo record"
@@ -215,7 +261,7 @@
         "owned_by": "ef75bc447038eda89c7622977665a5c9",
         "managed_by_group": "7c71edb73cf85cef76280f277d832987",
         "department": "c1371302243a1dd294d6d3e19725bbd4",
-        "install_status": "Installed",
+        "install_status": "1",
         "u_aia_impact_level": "2",
         "u_govhub_profiles": "dadm-level-ii-plus;widgets-calibration",
         "short_description": "FICTIONAL demo record"
@@ -227,7 +273,7 @@
         "owned_by": "1c620398f4e2d442d23eb50e977b0340",
         "managed_by_group": "cb02c1f8c6aab9a8011fb01468e0abdd",
         "department": "e6ef7bda872acfc5914676df30802ad9",
-        "install_status": "Retired",
+        "install_status": "3",
         "u_aia_impact_level": "2",
         "u_govhub_profiles": "widgets-all",
         "short_description": "FICTIONAL demo record; retired systems are excluded from impact reports"
@@ -239,7 +285,7 @@
         "owned_by": "",
         "managed_by_group": "698d2c486480c73f0639dafcebaa6101",
         "department": "f720d159b159d377e2206c2550e60f96",
-        "install_status": "In Maintenance",
+        "install_status": "2",
         "u_aia_impact_level": "",
         "u_govhub_profiles": "",
         "short_description": "FICTIONAL demo record with missing fields (data-gap demo)"

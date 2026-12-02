@@ -12,11 +12,36 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIFECYCLE = {
-    "production": "Installed",
-    "pilot": "In Maintenance",
-    "development": "On Order",
-    "retired": "Retired",
+# Stored install_status codes, as a real instance returns them (labels come from CHOICES).
+# cmdb_ci_business_app overrides the generic CMDB list (read on a real developer instance).
+LIFECYCLE = {"production": "1", "pilot": "2", "development": "0", "retired": "3"}
+BUSINESS_APP_STATUS = {"0": "Implementing", "1": "In Production", "2": "Pilot",
+                       "3": "Retired", "4": "Under Evaluation"}  # fmt: skip
+CMDB_CI_STATUS = {"1": "Installed", "2": "On Order", "3": "In Maintenance",
+                  "4": "Pending Install", "5": "Pending Repair", "6": "In Stock",
+                  "7": "Retired", "8": "Stolen", "100": "Absent"}  # fmt: skip
+CHOICES = {
+    "cmdb_ci": {"install_status": CMDB_CI_STATUS},  # the generic list (no records)
+    "cmdb_ci_business_app": {
+        "install_status": BUSINESS_APP_STATUS,
+        "u_aia_impact_level": {"1": "I", "2": "II", "3": "III", "4": "IV"},  # update set
+    },
+    "u_govhub_task": {
+        "state": {
+            "1": "Open",
+            "2": "Work in Progress",
+            "3": "Closed Complete",
+            "4": "Closed Incomplete",
+            "7": "Closed Skipped",
+        },
+        "priority": {
+            "1": "1 - Critical",
+            "2": "2 - High",
+            "3": "3 - Moderate",
+            "4": "4 - Low",
+            "5": "5 - Planning",
+        },
+    },
 }
 IMPACT = {"I": "1", "II": "2", "III": "3", "IV": "4"}
 
@@ -66,7 +91,7 @@ def build() -> dict:
             "owned_by": "",
             "managed_by_group": sys_id("group", "dept-example-services"),
             "department": sys_id("dept", "Department of Example Services (fictional)"),
-            "install_status": "In Maintenance",
+            "install_status": LIFECYCLE["pilot"],
             "u_aia_impact_level": "",
             "u_govhub_profiles": "",
             "short_description": "FICTIONAL demo record with missing fields (data-gap demo)",
@@ -108,6 +133,7 @@ def build() -> dict:
             },
         },
         "journal_fields": ["work_notes"],
+        "choices": CHOICES,
         "tables": {
             "sys_user": users,
             "sys_user_group": groups,

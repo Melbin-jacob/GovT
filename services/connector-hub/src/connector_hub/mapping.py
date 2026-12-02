@@ -41,7 +41,9 @@ class Mapping:
     inventory_table: str
     inventory_query: str
     inventory_fields: dict[str, str]
-    lifecycle: dict[str, str]
+    lifecycle: dict[str, str]  # label -> hub lifecycle (the inventory table's profile)
+    lifecycle_codes: dict[str, str]  # stored install_status code -> hub lifecycle
+    lifecycle_labels: dict[str, str]  # stored code -> the label the instance should show
     task_table: str
     correlation_display: str
     task_fields: dict[str, str]
@@ -63,11 +65,18 @@ def load_mapping(path: Path = DEFAULT_PATH) -> Mapping:
     missing += [f"tasks.{f}" for f in TASK_FIELDS if f not in tasks["fields"]]
     if missing:
         raise ValueError(f"{path}: mapping missing {missing}")
+    profiles = inventory.get("lifecycle_profiles", {})
+    if inventory["table"] not in profiles:
+        raise ValueError(f"{path}: no [inventory.lifecycle_profiles.{inventory['table']}] "
+                         "for the inventory table")  # fmt: skip
+    profile: dict[str, dict[str, str]] = profiles[inventory["table"]]
     return Mapping(
         inventory_table=inventory["table"],
         inventory_query=inventory.get("query", ""),
         inventory_fields=dict(inventory["fields"]),
-        lifecycle=dict(inventory.get("lifecycle", {})),
+        lifecycle={c["label"]: c["lifecycle"] for c in profile.values()},
+        lifecycle_codes={code: c["lifecycle"] for code, c in profile.items()},
+        lifecycle_labels={code: c["label"] for code, c in profile.items()},
         task_table=tasks["table"],
         correlation_display=tasks.get("correlation_display", "GovHub"),
         task_fields=dict(tasks["fields"]),

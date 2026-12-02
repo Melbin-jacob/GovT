@@ -42,7 +42,7 @@ from xml.sax.saxutils import escape
 
 import httpx
 
-from connector_hub.inventory import PullResult, pull_inventory
+from connector_hub.inventory import PullResult, lifecycle_of, pull_inventory
 from connector_hub.live_check import NotStoredError, explain, read_back
 from connector_hub.mapping import Mapping
 from connector_hub.servicenow import ServiceNowClient, ServiceNowError, display, value
@@ -56,10 +56,11 @@ DEMO_QUERY = f"correlation_idSTARTSWITH{SYSTEM_PREFIX}^ORDERBYcorrelation_id"
 NAMESPACE = uuid.UUID("2b7c1d4e-8f3a-5c6b-9d0e-1f2a3b4c5d6e")
 STAMP = "2026-12-02 00:00:00"  # fixed: the import files never depend on the clock
 FILES_DIR = Path("integrations/servicenow/demo")
-# install_status codes on a ServiceNow configuration item (the mapping reads the labels).
-INSTALL_STATUS = {"Installed": "1", "On Order": "2", "In Maintenance": "3",
-                  "Pending Install": "4", "Pending Repair": "5", "In Stock": "6",
-                  "Retired": "7"}  # fmt: skip
+# install_status codes the import files store, by the label cmdb_ci_business_app shows for
+# them (it overrides the generic CMDB list; read on a real developer instance). "invalid" is
+# DEMO-SYS-010's messy value: a code that table does not have.
+INSTALL_STATUS = {"Implementing": "0", "In Production": "1", "Pilot": "2", "Retired": "3",
+                  "Under Evaluation": "4", "invalid": "5"}  # fmt: skip
 SOURCE_CHANGE = {"instrument": "example-widgets", "from": "2023-01-01", "to": "2025-01-01"}
 CATALOG = ("example-widgets", "1.0.0")
 PRESENTER = "demo-presenter-01"  # fictional reviewer in the DEMO groups (data/demo/users.toml)
@@ -102,28 +103,28 @@ OWNERS = [  # (user_name, first, last): fictional people, @example.invalid
 ]
 SYSTEMS = [
     DemoSystem(1, "Benefit Claims Triage Assistant", GROUPS[0], DEPARTMENTS[0],
-               "demo.owner.benefits", "4", "Installed", "widgets-all"),
+               "demo.owner.benefits", "4", "In Production", "widgets-all"),
     DemoSystem(2, "Permit Eligibility Screener", GROUPS[1], DEPARTMENTS[1],
-               "demo.owner.permits", "3", "Installed", "widgets-all"),
+               "demo.owner.permits", "3", "In Production", "widgets-all"),
     DemoSystem(3, "Correspondence Drafting Helper", GROUPS[2], DEPARTMENTS[2],
-               "demo.owner.services", "2", "Installed", "widgets-records"),
+               "demo.owner.services", "2", "In Production", "widgets-records"),
     DemoSystem(4, "Contact Centre Routing Model", GROUPS[2], DEPARTMENTS[2],
-               "demo.owner.services", "1", "Installed", "widgets-calibration"),
+               "demo.owner.services", "1", "In Production", "widgets-calibration"),
     DemoSystem(5, "Payment Integrity Scorer", GROUPS[0], DEPARTMENTS[0],
-               "demo.owner.benefits", "3", "In Maintenance", "widgets-all"),
+               "demo.owner.benefits", "3", "Pilot", "widgets-all"),
     DemoSystem(6, "Translation Quality Checker", GROUPS[2], DEPARTMENTS[2],
-               "demo.owner.records", "1", "On Order", "widgets-records"),
+               "demo.owner.records", "1", "Implementing", "widgets-records"),
     DemoSystem(7, "Grant Application Sorter", GROUPS[1], DEPARTMENTS[1],
-               "demo.owner.permits", "2", "Installed", "widgets-calibration"),
+               "demo.owner.permits", "2", "In Production", "widgets-calibration"),
     DemoSystem(8, "Records Retention Classifier", GROUPS[0], DEPARTMENTS[0],
                "demo.owner.records", "2", "Retired", "widgets-all"),
     # Deliberately messy, to show the field-mapping guide (data gaps, never blocking):
     DemoSystem(9, "Field Inspection Photo Tagger", GROUPS[1], DEPARTMENTS[1],
-               "demo.owner.permits", "", "Installed", "widgets-all",
+               "demo.owner.permits", "", "In Production", "widgets-all",
                "MESSY on purpose: no AIA impact level"),
     DemoSystem(10, "Legacy Eligibility Rules Engine", GROUPS[0], DEPARTMENTS[0],
-               "demo.owner.benefits", "2", "Pending Repair", "widgets-all",
-               "MESSY on purpose: a lifecycle value the mapping does not know"),
+               "demo.owner.benefits", "2", "invalid", "widgets-all",
+               "MESSY on purpose: a lifecycle code the business-app list does not have"),
 ]  # fmt: skip
 
 
@@ -183,19 +184,91 @@ def import_files() -> dict[str, str]:
 
 
 def mock_seed(base: dict[str, Any]) -> dict[str, Any]:
-    """The mock ServiceNow's seed with the DEMO records added (labels instead of codes, as
-    the mock shows raw values). For tests and local rehearsal only."""
-    labels = {code: label for label, code in INSTALL_STATUS.items()}
+    """The mock ServiceNow's seed with the DEMO records added, stored as the import files
+    store them (install_status codes; the mock's choice lists give the labels). For tests
+    and local rehearsal only."""
     seed: dict[str, Any] = json.loads(json.dumps(base))
     for table, rows in records().items():
         for row in rows:
             row = dict(row)
             if table == "sys_user":
                 row["name"] = f"{row['first_name']} {row['last_name']}"
-            if table == "cmdb_ci_business_app":
-                row["install_status"] = labels[row["install_status"]]
             seed["tables"].setdefault(table, []).append(row)
     return seed
+
+
+# What the demo must show, from the import files (checked on every seed check and run):
+EXPECTED_GAPS = {"DEMO-SYS-009": ["impact_level"], "DEMO-SYS-010": ["lifecycle"]}
+EXPECTED_RETIRED = {"DEMO-SYS-008"}
+# The lifecycle rules (docs/servicenow-setup.md) for the labels the DEMO systems use.
+LIFECYCLE = {"In Production": "production", "Pilot": "pilot", "Implementing": "development",
+             "Retired": "retired", "invalid": "unknown"}  # fmt: skip
+
+
+def lifecycle_problems(pulled: PullResult, mapping: Mapping) -> list[str]:
+    """Each DEMO system's install_status on the instance against the import file: the same
+    stored code, shown with the label the mapping expects for it, and mapped to the expected
+    hub lifecycle. Any difference means the instance would give different results."""
+    problems: list[str] = []
+    for s in SYSTEMS:
+        if s.system_id not in pulled.lifecycle_raw:
+            continue
+        stored, shown = pulled.lifecycle_raw[s.system_id]
+        code = INSTALL_STATUS[s.lifecycle]
+        want = mapping.lifecycle_labels.get(code)  # None for the messy (invalid) code
+        if stored != code:
+            hint = (" (the reset file retired it: import 4-ai-systems.xml again)"
+                    if stored == INSTALL_STATUS["Retired"] else "")  # fmt: skip
+            problems.append(f"{s.system_id}: install_status is {stored or 'empty'} "
+                            f"({shown or 'no label'}) on the instance, but the import file "
+                            f"sets {code} ({s.lifecycle}){hint}")  # fmt: skip
+        elif want is not None and shown and shown not in (code, want):
+            problems.append(f"{s.system_id}: install_status {code} is labelled {shown!r} on "
+                            f"this instance, but the mapping expects {want!r}")  # fmt: skip
+        elif (got := lifecycle_of(mapping, stored, shown)) != LIFECYCLE[s.lifecycle]:
+            problems.append(f"{s.system_id}: install_status {code} ({s.lifecycle}) maps to "
+                            f"{got!r}, expected {LIFECYCLE[s.lifecycle]!r}: check "
+                            f"[inventory.lifecycle_profiles.{mapping.inventory_table}] in "
+                            "data/config/servicenow-mapping.toml")  # fmt: skip
+    return problems
+
+
+def label_message(pulled: PullResult, mapping: Mapping) -> list[str]:
+    """A plain explanation when the instance labels codes differently from the mapping."""
+    mismatches = pulled.label_mismatches(mapping)
+    if not mismatches:
+        return []
+    pairs = "; ".join(f"code {code} is {shown!r} there, {want!r} in the mapping"
+                      for code, (shown, want) in sorted(mismatches.items()))  # fmt: skip
+    return [f"The instance's install_status labels differ from the mapping for "
+            f"{mapping.inventory_table} ({pairs}). Its choice list is not the one the "
+            f"mapping was written for, so lifecycles would be misread. List it with "
+            f"Troubleshooting script 6 in docs/servicenow-pdi-setup.md, then correct "
+            f"[inventory.lifecycle_profiles.{mapping.inventory_table}] in "
+            f"data/config/servicenow-mapping.toml (or tell the project)."]  # fmt: skip
+
+
+def gap_problems(pulled: PullResult) -> list[str]:
+    """Only DEMO-SYS-009 (no impact level) and DEMO-SYS-010 (invalid code) have gaps."""
+    got = pulled.gaps
+    return [f"{sid}: data gaps {got.get(sid, [])}, expected {EXPECTED_GAPS.get(sid, [])}"
+            for sid in sorted(set(got) | set(EXPECTED_GAPS))
+            if sorted(got.get(sid, [])) != sorted(EXPECTED_GAPS.get(sid, []))]  # fmt: skip
+
+
+def report_problems(report: dict[str, Any]) -> list[str]:
+    """DEMO-SYS-008 is left out as retired; every other DEMO system is in the report."""
+    retired = {e["system_id"] for e in report.get("excluded_systems", [])
+               if e.get("code") == "lifecycle-retired"}  # fmt: skip
+    ranked = {s["system_id"] for s in report["systems"]}
+    problems = [
+        f"{sid} should be left out as retired" for sid in sorted(EXPECTED_RETIRED - retired)
+    ]
+    problems += [f"{sid} is left out as retired, but it is not retired"
+                 for sid in sorted(retired - EXPECTED_RETIRED)]  # fmt: skip
+    live = {s.system_id for s in SYSTEMS} - EXPECTED_RETIRED
+    problems += [f"{sid} is missing from the impact report" for sid in sorted(live - ranked)]
+    return problems
 
 
 # --- guard rails -----------------------------------------------------------------------
@@ -225,10 +298,11 @@ def check_seed(client: ServiceNowClient, mapping: Mapping, out: Callable[[str], 
     """What the instance holds against the import files (read only, integration user)."""
     out(f"Import files: {FILES_DIR}/ (an admin loads them; see docs/demo-servicenow.md)")
     try:
-        found = {s["system_id"]: s for s in pull_demo(client, mapping).systems}
+        pulled = pull_demo(client, mapping)
     except (ServiceNowError, GuardError) as exc:
         out(f"FAIL  could not read the DEMO systems: {explain(exc)}")
         return 1
+    found = {s["system_id"]: s for s in pulled.systems}
     missing = 0
     for s in SYSTEMS:
         got = found.get(s.system_id)
@@ -239,10 +313,20 @@ def check_seed(client: ServiceNowClient, mapping: Mapping, out: Callable[[str], 
             continue
         level = {"1": "I", "2": "II", "3": "III", "4": "IV"}.get(s.impact, "none")
         gaps = ", ".join(got["data_gaps"]) or "none"
-        out(f"OK       {label}: impact {level}, {s.lifecycle}, group {got['tenant']}, "
-            f"data gaps: {gaps}")  # fmt: skip
+        stored, shown = pulled.lifecycle_raw[s.system_id]
+        out(f"OK       {label}: impact {level}, install_status {stored} ({shown}) -> "
+            f"{got['lifecycle']}, group {got['tenant']}, data gaps: {gaps}")  # fmt: skip
     if missing:
         out(f"{missing} of {len(SYSTEMS)} DEMO systems are not on the instance yet.")
+        return 1
+    problems = lifecycle_problems(pulled, mapping) + gap_problems(pulled)
+    for problem in problems:
+        out(f"FAIL     {problem}")
+    for message in label_message(pulled, mapping):
+        out(f"FAIL     {message}")
+    if problems:
+        out("The instance does not hold what the import files set; the demo would give "
+            "different results and refuses to run until this is fixed.")  # fmt: skip
         return 1
     out(f"All {len(SYSTEMS)} DEMO systems are on the instance "
         "(two have data gaps on purpose).")  # fmt: skip
@@ -373,6 +457,14 @@ def run_demo(
         if not pulled.systems:
             raise GuardError("no DEMO systems on the instance: run make demo-servicenow-seed "
                              "and import the files first")  # fmt: skip
+        # The instance must hold what the import files set (lifecycle codes and labels,
+        # data gaps): otherwise the results would differ from the guide. Nothing written yet.
+        problems = (lifecycle_problems(pulled, mapping) + gap_problems(pulled)
+                    + label_message(pulled, mapping))  # fmt: skip
+        if problems:
+            raise GuardError("the DEMO systems on the instance differ from the import files "
+                             "(run make demo-servicenow-seed for details): "
+                             + "; ".join(problems))  # fmt: skip
         gaps = pulled.gaps
         out(
             f"1. Inventory: read {len(pulled.systems)} DEMO AI systems from ServiceNow"
@@ -398,6 +490,10 @@ def run_demo(
                 f"{s['findings_to_review']} check(s) to review, group {s['tenant']}")  # fmt: skip
         for e in report.get("excluded_systems", []):
             out(f"   (not affected: {e['system_id']}: {e['reason']})")
+        problems = report_problems(report)
+        if problems:
+            raise GuardError("the impact report is not what the DEMO data should give, so "
+                             "no task is written: " + "; ".join(problems))  # fmt: skip
         # 4. Tasks, only for affected DEMO systems, each read back. Every task is checked
         # BEFORE the first write: one non-DEMO task stops the run with nothing written.
         for task in report["tasks"]:

@@ -45,10 +45,32 @@ def parse_impact_level(raw: str) -> int | None:
     return None
 
 
+def lifecycle_of(mapping: Mapping, stored: str, shown: str) -> str:
+    """Hub lifecycle from install_status. The stored code decides (a real instance returns
+    it as "value"; its label may differ per instance). A label is used only when the stored
+    value is not a code. Anything unmapped is "unknown" (a data gap)."""
+    stored, shown = stored.strip(), shown.strip()
+    if stored.isdigit():
+        return mapping.lifecycle_codes.get(stored, "unknown")
+    return mapping.lifecycle.get(stored or shown, "unknown")
+
+
 @dataclass
 class PullResult:
     systems: list[dict[str, Any]] = field(default_factory=list)
     rejected: list[str] = field(default_factory=list)
+    # system ID -> (stored install_status, its label on the instance), for checks.
+    lifecycle_raw: dict[str, tuple[str, str]] = field(default_factory=dict)
+
+    def label_mismatches(self, mapping: Mapping) -> dict[str, tuple[str, str]]:
+        """Stored code -> (label on the instance, label in the mapping) wherever they
+        differ: the instance's choice list is not the one the mapping was written for."""
+        out: dict[str, tuple[str, str]] = {}
+        for stored, shown in self.lifecycle_raw.values():
+            want = mapping.lifecycle_labels.get(stored)
+            if want is not None and shown and shown not in (stored, want):
+                out[stored] = (shown, want)
+        return out
 
     @property
     def gaps(self) -> dict[str, list[str]]:
@@ -93,7 +115,9 @@ def pull_inventory(client: ServiceNowClient, mapping: Mapping) -> PullResult:
         )
         if impact is None:
             gaps.append("impact_level")
-        lifecycle = mapping.lifecycle.get(get("lifecycle"), "unknown")
+        stored, shown = get("lifecycle", shown=False), get("lifecycle")
+        result.lifecycle_raw[system_id] = (stored, shown)
+        lifecycle = lifecycle_of(mapping, stored, shown)
         if lifecycle == "unknown":
             gaps.append("lifecycle")
         profiles = [p.strip() for p in get("profiles").split(";") if p.strip()]

@@ -229,6 +229,34 @@ while (g.next()) {
 }
 ```
 
+**6. The lifecycle choice list** (`install_status`), and what the DEMO systems store.
+The hub reads the stored code. Business applications have their own list, which
+overrides the generic CMDB one: expect `cmdb_ci_business_app install_status` 0 Implementing,
+1 In Production, 2 Pilot, 3 Retired, 4 Under Evaluation (the generic `cmdb_ci` list is
+1 Installed, 2 On Order, 3 In Maintenance, ..., 7 Retired). If your instance's list
+differs, tell the project; the codes the hub uses are in
+`[inventory.lifecycle_profiles.cmdb_ci_business_app]` in
+`data/config/servicenow-mapping.toml`:
+
+```javascript
+var c = new GlideRecord('sys_choice');
+c.addQuery('element', 'install_status');
+c.addQuery('name', 'IN', 'cmdb_ci_business_app,cmdb_ci,cmdb');
+c.addQuery('language', 'en');
+c.orderBy('name');
+c.orderBy('sequence');
+c.query();
+while (c.next()) gs.info(c.name + ' install_status ' + c.value + ' = ' + c.label +
+  ' inactive=' + c.inactive);
+var a = new GlideRecord('cmdb_ci_business_app');
+a.addQuery('correlation_id', 'STARTSWITH', 'DEMO-SYS-');
+a.orderBy('correlation_id');
+a.query();
+while (a.next()) gs.info(a.correlation_id + ' install_status stored=' +
+  a.getValue('install_status') + ' shown=' + a.getDisplayValue('install_status') +
+  ' impact stored=' + a.getValue('u_aia_impact_level'));
+```
+
 **After any fix** to scope or access rules, open `https://<your instance>/cache.do` as
 admin, then run `make servicenow-check` again.
 

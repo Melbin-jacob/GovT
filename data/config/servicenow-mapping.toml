@@ -20,14 +20,31 @@ lifecycle = "install_status"
 profiles = "u_govhub_profiles"
 notes = "short_description"
 
-# ServiceNow install_status display value -> hub lifecycle. Anything else: "unknown".
-[inventory.lifecycle]
-"Installed" = "production"
-"In Maintenance" = "pilot"
-"On Order" = "development"
-"Pending Install" = "development"
-"In Stock" = "development"
-"Retired" = "retired"
+# install_status -> hub lifecycle, read by the STORED CODE (what an instance keeps and
+# returns as "value"). The choice list depends on the inventory table: a table can
+# override the generic one, and cmdb_ci_business_app does. The profile used is the one
+# named after [inventory] table. Each code lists the label the instance shows for it (the
+# seed check compares them; a label is also accepted where an instance stores labels)
+# and the hub lifecycle. Any other value is "unknown": a data gap. Check your instance's
+# list with Troubleshooting script 6 in docs/servicenow-pdi-setup.md.
+
+# Business applications (the default inventory table); as read on a real developer instance.
+[inventory.lifecycle_profiles.cmdb_ci_business_app]
+"0" = { label = "Implementing", lifecycle = "development" }
+"1" = { label = "In Production", lifecycle = "production" }
+"2" = { label = "Pilot", lifecycle = "pilot" }
+"3" = { label = "Retired", lifecycle = "retired" }
+"4" = { label = "Under Evaluation", lifecycle = "development" }
+
+# Generic CMDB list (cmdb_ci and tables that do not override it), if the inventory is
+# kept in another CI table. 5 Pending Repair, 8 Stolen and 100 Absent stay data gaps.
+[inventory.lifecycle_profiles.cmdb_ci]
+"1" = { label = "Installed", lifecycle = "production" }
+"2" = { label = "On Order", lifecycle = "development" }
+"3" = { label = "In Maintenance", lifecycle = "pilot" }
+"4" = { label = "Pending Install", lifecycle = "development" }
+"6" = { label = "In Stock", lifecycle = "development" }
+"7" = { label = "Retired", lifecycle = "retired" }
 
 [tasks]
 # Custom table extending task (never incident). Inherits assignment_group, assigned_to,

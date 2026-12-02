@@ -5,6 +5,7 @@ loads (integrations/servicenow/demo/)."""
 
 from __future__ import annotations
 
+import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,13 @@ from govhub_shared.auth.testing import headers
 REPO = Path(__file__).resolve().parents[3]
 FILES = REPO / "integrations/servicenow/demo"
 USERS = REPO / "data/demo/users.toml"
-LIFECYCLE = {"1": "production", "2": "development", "3": "pilot", "7": "retired"}
+# install_status codes of cmdb_ci_business_app, from the connector's mapping.
+LIFECYCLE = {
+    code: entry["lifecycle"]
+    for code, entry in tomllib.loads(
+        (REPO / "data/config/servicenow-mapping.toml").read_text("utf-8")
+    )["inventory"]["lifecycle_profiles"]["cmdb_ci_business_app"].items()
+}
 
 
 def _rows(name: str) -> list[dict[str, str]]:
