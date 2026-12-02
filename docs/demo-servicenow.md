@@ -14,8 +14,11 @@ touched, and it never deletes anything.
 
 1. **The instance is connected.** Follow `docs/servicenow-pdi-setup.md` until
    `make servicenow-check` passes.
-2. **The hub runs on your computer.** In the hub's folder: `make up` (needs Docker; the
-   first time takes a few minutes). Leave it running.
+2. **The hub runs on your computer, in demo mode.** In the hub's folder: `make up` (needs
+   Docker; the first time takes a few minutes). Leave it running. `make up` starts the hub
+   in demo mode, which is the only mode where the fictional presenter "Pat Presenter" and
+   the three DEMO groups exist: a real deployment (sign-in through your organization)
+   refuses both.
 3. **Make the fictional records.** Run:
 
    ```bash

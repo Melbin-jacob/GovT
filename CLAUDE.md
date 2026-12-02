@@ -262,4 +262,6 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - DEMO records reach an instance only as import files an admin loads
   (`integrations/servicenow/demo/`, checked in CI); never prompt for or store an admin
   password. The demo's fictional presenter (`demo-presenter-01`) is the reviewer of the
-  DEMO groups; the DEMO groups are not registered tenants.
+  DEMO groups. Both are `demo_only`: the DEMO groups are registered tenants in demo mode
+  only, never in a realm, Helm default/production values or the role map
+  (`deploy/tests/test_demo_only.py`); outside demo mode control-centre refuses them.
