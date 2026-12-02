@@ -81,7 +81,7 @@ id = "DEMO-4"
 claim = "ServiceNow tasks generated for each owner"
 status = "pending-real-data"
 evidence = ["services/connector-hub/tests", "scripts/demo-review.sh"]
-note = "Against the mock ServiceNow only; no real instance tested. Setup package for a developer instance: docs/servicenow-pdi-setup.md."
+note = "Per-owner tasks from an impact report run against the mock ServiceNow only. On a real developer instance (2026-12-02) the connector created, noted and closed a test task (INT-1); a full impact-report run there is still to do."
 
 [[claim]]
 id = "DEMO-5"
@@ -181,10 +181,16 @@ note = "Not yet done: needs an accessibility tester. The checklist covers 14 pag
 [[claim]]
 id = "INT-1"
 claim = "ServiceNow connector: inventory, remediation tasks and approvals on standard ITSM and CMDB tables"
-status = "pending-real-data"
-evidence = ["services/connector-hub/tests", "docs/servicenow-setup.md"]
-note = "Mock instance only; tasks use a custom u_govhub_task table extending task. Milestone 11 adds a setup package for a developer instance (update set, plain-language guide, step-by-step `make servicenow-check`); the update set has not yet been imported into a real instance."
+status = "proven"
+evidence = ["services/connector-hub/src/connector_hub/live_check.py", "services/connector-hub/tests/test_servicenow_check.py", "docs/servicenow-pdi-setup.md", "services/connector-hub/tests/test_task_sync.py"]
+note = "Proven on a real ServiceNow developer instance (a Zurich-style release) by the project owner on 2026-12-02, with manual fixes applied: `make servicenow-check` passed (inventory read; a task in u_govhub_task created, noted and closed) and the task's fields, state and work notes were confirmed stored. Since then the check reads every write back and fails on a silently dropped field. Shown on ServiceNow: inventory and tasks; approvals are recorded in the hub's own decision log, not in ServiceNow. The update set itself is INT-1A."
 
+[[claim]]
+id = "INT-1A"
+claim = "The ServiceNow update set prepares a fresh instance without hand changes"
+status = "pending-real-data"
+evidence = ["integrations/servicenow/govhub-update-set.xml", "scripts/servicenow_update_set.py", "services/connector-hub/tests/test_servicenow_package.py"]
+note = "Needs a clean import on a fresh instance. Version 1 needed three hand fixes on a real instance (empty application scope, table application access, field-level ACLs: inherited task fields were silently dropped); version 2 builds them in, test-checked, but has not yet been imported without hand changes."
 [[claim]]
 id = "INT-2"
 claim = "MLflow connector: model versions, performance and fairness metrics, output samples"

@@ -244,8 +244,12 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   translated differently fails; Likely/Verify variants are listed as warnings. Never edit
   the terminology list's French or a translator's decision yourself.
 - ServiceNow setup: `integrations/servicenow/govhub-update-set.xml` is generated
-  (`scripts/servicenow_update_set.py`) and not yet tested on a real instance; keep it in
-  step with `data/config/servicenow-mapping.toml` and `docs/servicenow-setup.md`.
+  (`scripts/servicenow_update_set.py`; v2, built from a real-PDI test, not yet imported
+  cleanly on a fresh instance); keep it in step with `data/config/servicenow-mapping.toml`
+  and `docs/servicenow-setup.md`. Every record carries sys_scope = global; every field the
+  hub writes on u_govhub_task needs its own ACL for u_govhub_task_writer (never itil or
+  task_editor), or ServiceNow silently drops it. `make servicenow-check` must read back
+  every write and fail on a dropped field.
 - Annotators' sheets (`*.xlsx`) are never committed; agreed wording reaches the CSVs only
   through `scripts/annotation_roundtrip.py` (IDs unchanged, SOURCE_DATE advanced).
 - `docs/handoff/` is generated (`scripts/handoff.py`, checked in CI) except `real-run/`.
