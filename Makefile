@@ -1,6 +1,6 @@
 CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
 
-.PHONY: setup lint typecheck terminology test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy annotation-report real-run servicenow-check
+.PHONY: setup lint typecheck terminology test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy annotation-report real-run servicenow-check demo-servicenow-seed demo-servicenow demo-servicenow-reset
 
 setup:  ## Install all workspace packages and dev tools; enable the pre-push gate (.githooks)
 	uv sync --all-packages --frozen
@@ -111,6 +111,15 @@ demo-oidc:  ## Sign in through the pinned Keycloak (EN/FR) in Chromium; stack st
 demo-drafts:  ## Policy change -> AI drafts -> approve in the UI -> catalog 1.1.0 -> impact; run LAST (publishes)
 	CONTROL_CENTRE_URL=$${CONTROL_CENTRE_URL:-http://127.0.0.1:8004} E2E_OUTPUT=e2e-output E2E_DRAFTS=1 \
 		uv run pytest services/control-centre/e2e/test_drafts_demo.py -p no:cacheprovider
+
+demo-servicenow-seed:  ## Live demo, step 1: fictional DEMO import files for an admin, then what the instance holds (never CI)
+	uv run connector-hub demo-servicenow seed
+
+demo-servicenow:  ## Live demo on your ServiceNow developer instance (needs make up and .env.servicenow); DRY_RUN=1 writes nothing
+	uv run connector-hub demo-servicenow run $(if $(DRY_RUN),--dry-run)
+
+demo-servicenow-reset:  ## Close every DEMO task (never delete); DRY_RUN=1 writes nothing
+	uv run connector-hub demo-servicenow reset $(if $(DRY_RUN),--dry-run)
 
 servicenow-check:  ## Check a REAL ServiceNow instance (.env.servicenow); never run in CI
 	uv run connector-hub check-servicenow

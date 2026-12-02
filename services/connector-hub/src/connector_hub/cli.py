@@ -44,7 +44,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         "check-servicenow",
         help="Check a real instance: read the inventory, create/update/close a smoke task",
     )
+    demo = sub.add_parser(
+        "demo-servicenow",
+        help="Live demo on a ServiceNow developer instance, fictional DEMO records only",
+    )
+    demo.add_argument("action", choices=["seed", "files", "run", "reset"])
+    demo.add_argument("--dry-run", action="store_true", help="Read and report; write nothing")
+    demo.add_argument("--check", action="store_true", help="files: fail if the files are stale")
+    demo.add_argument("--as-of", help="Impact report date (default: today)")
     args = parser.parse_args(argv)
+    if args.command == "demo-servicenow":
+        return _demo(args)
     if args.command == "check-servicenow":
         from pathlib import Path
 
@@ -117,3 +127,39 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _demo(args: argparse.Namespace) -> int:
+    """`make demo-servicenow-seed`, `make demo-servicenow`, `make demo-servicenow-reset`."""
+    from datetime import date
+    from pathlib import Path
+
+    from connector_hub import demo_servicenow as demo
+    from connector_hub.config import get_settings
+    from connector_hub.mapping import load_mapping
+    from connector_hub.servicenow import ConnectorConfigError, ServiceNowClient, load_config
+
+    root = Path.cwd()
+    if args.action == "files":
+        stale = demo.write_files(root, check=args.check)
+        for name in stale:
+            print(f"{demo.FILES_DIR}/{name} is stale: run connector-hub demo-servicenow files")
+        return 1 if stale else 0
+    if args.action == "seed":
+        demo.write_files(root)  # deterministic: identical unless the DEMO data changed
+        demo.describe_files(print)
+        print("An admin imports them by hand (docs/demo-servicenow.md, step 2). Checking the "
+              "instance now, as the integration user (read only):")  # fmt: skip
+    try:
+        client = ServiceNowClient(load_config())  # refuses a host not in CONNECTOR_ALLOWED_HOSTS
+    except ConnectorConfigError as exc:
+        print(f"STOPPED: {exc}")
+        return 1
+    mapping = load_mapping(Path(get_settings().mapping_path))
+    if args.action == "seed":
+        return demo.check_seed(client, mapping, print)
+    if args.action == "reset":
+        return demo.reset_demo(client, mapping, print, dry_run=args.dry_run)
+    as_of = date.fromisoformat(args.as_of) if args.as_of else date.today()
+    return demo.run_demo(client, mapping, demo.HttpHub(root), print, as_of=as_of,
+                         dry_run=args.dry_run)  # fmt: skip

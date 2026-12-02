@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-12-02 00:00:00">
+<sys_user_group action="INSERT_OR_UPDATE">
+<sys_id>c8cb1b4aba425782a71adaeae4bd7e33</sys_id>
+<name>demo-agency-fictional-benefits</name>
+<description>FICTIONAL demo group (GovHub live demo)</description>
+</sys_user_group>
+<sys_user_group action="INSERT_OR_UPDATE">
+<sys_id>0d217b817b2b5c09a773c2bf660030ed</sys_id>
+<name>demo-office-fictional-permits</name>
+<description>FICTIONAL demo group (GovHub live demo)</description>
+</sys_user_group>
+<sys_user_group action="INSERT_OR_UPDATE">
+<sys_id>1fc4ebee8ac55238bf9f5155694bc92d</sys_id>
+<name>demo-dept-example-services</name>
+<description>FICTIONAL demo group (GovHub live demo)</description>
+</sys_user_group>
+</unload>

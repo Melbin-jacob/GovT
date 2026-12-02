@@ -59,12 +59,17 @@ class NotStoredError(Exception):
         self.fields = fields
 
 
-def read_back(writer: TaskWriter, sent: dict[str, str], note: str | None = None) -> None:
-    """Read the test task again; raise NotStoredError naming every field that differs from
-    what was sent (and the work note, when one was sent)."""
-    record: dict[str, Any] | None = writer.find(SMOKE_ID)
+def read_back(
+    writer: TaskWriter,
+    sent: dict[str, str],
+    note: str | None = None,
+    correlation_id: str = SMOKE_ID,
+) -> None:
+    """Read the task again; raise NotStoredError naming every field that differs from what
+    was sent (and the work note, when one was sent). Used by the check and the live demo."""
+    record: dict[str, Any] | None = writer.find(correlation_id)
     if record is None:
-        raise LookupError(f"the test task {SMOKE_ID} cannot be read back")
+        raise LookupError(f"the task {correlation_id} cannot be read back")
     fields = writer.mapping.task_fields
     missing = [name for name, want in sent.items() if value(record, fields[name]) != want]
     if note is not None:
