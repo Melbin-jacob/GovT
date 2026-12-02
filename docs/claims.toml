@@ -81,7 +81,7 @@ id = "DEMO-4"
 claim = "ServiceNow tasks generated for each owner"
 status = "pending-real-data"
 evidence = ["services/connector-hub/tests", "scripts/demo-review.sh"]
-note = "Per-owner tasks from an impact report run against the mock ServiceNow only. On a real developer instance (2026-12-02) the connector created, noted and closed a test task (INT-1); a full impact-report run there is still to do."
+note = "Per-owner tasks from an impact report run against the mock ServiceNow only. On a real developer instance (2026-12-02) the connector created, noted and closed a test task (INT-1); `make demo-servicenow` (DEMO-7) creates one read-back task per affected DEMO system and is still to be run there."
 
 [[claim]]
 id = "DEMO-5"
@@ -96,6 +96,13 @@ claim = "Incomplete inventory: missing fields become Can't tell findings and dat
 status = "proven"
 evidence = ["services/connector-hub/tests", "services/control-centre/tests/test_log_and_inventory.py", "data/rules/dadm-section6.rules.toml"]
 note = "One inventory with complete and incomplete records rather than two runs."
+
+[[claim]]
+id = "DEMO-7"
+claim = "The 3-minute path (policy diff to impact report, ServiceNow tasks and reviewer-hours forecast) runs live on a ServiceNow developer instance, fictional data only"
+status = "pending-real-data"
+evidence = ["services/connector-hub/src/connector_hub/demo_servicenow.py", "services/connector-hub/tests/test_demo_servicenow.py", "integrations/servicenow/demo", "docs/demo-servicenow.md"]
+note = "Built (Milestone 12): make demo-servicenow-seed / demo-servicenow / demo-servicenow-reset, with guard rails (allowed host, DEMO records only, checked before any write) and a dry run. Tested against the mock ServiceNow, and rehearsed end to end on 2026-12-02 with the real rulebook and review-desk and a mock instance (9 tasks created and read back, re-run without duplicates, reset, fresh run). Proven only once the project owner runs it on their developer instance."
 
 [[claim]]
 id = "SD-1"

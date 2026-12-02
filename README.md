@@ -28,7 +28,7 @@ deploy/                      Milestone 8: Helm charts (hub + demo PostgreSQL), d
 docs/                        design notes
 ```
 
-## Status: Milestones 1 to 11
+## Status: Milestones 1 to 12
 
 | Done | Item |
 |---|---|
@@ -46,6 +46,7 @@ docs/                        design notes
 | ✅ | **M9** Monitoring (measures with baselines and thresholds per tenant and system, MLflow connector or upload, breaches become findings in the queue, impact report and POA&M); workflow (pre-publish preview, staged rollout and escalation to a governance lead, batch accept, weekly blind re-check, re-check after a fix with closure confirmed by a person); notifications from connector-hub only (signed webhooks, email, Teams; bilingual, logged); a second framework (illustrative, unverified NIST AI RMF subset) linked to DADM checks by an OSCAL crosswalk |
 | ✅ | **M10** The five Canadian frameworks as golden-set catalogs (DADM section 6, Policy on Service and Digital, AIA and Appendix C, AI Strategy, guiding principles; EN and FR); applicability by impact level, licence and department; a Canadian crosswalk with roll-up checks derived from linked checks and duplicates sharing evidence; accuracy harness and release gate per framework; pre-push gate |
 | ✅ | **M11** Terminology list checked in `make check` (Official terms fail, variants listed); ServiceNow setup package for a non-developer (update set, guide, step-by-step check); annotation round trip (agreement, Cohen's kappa, agreed wording back); handoff packs for a translator, a security assessor, an accessibility tester and whoever runs a real model |
+| ✅ | **M12** Live demo on a ServiceNow developer instance with fictional DEMO records: seed files, the policy-diff-to-impact-report path with read-back tasks and forecast, reset; guard rails and a dry run |
 
 Definition of done, checked in CI on every push: `make setup && make test` on a clean
 checkout, both catalogs validate, committed catalogs match the CSV, and `make up` serves the
@@ -523,3 +524,14 @@ python3 scripts/handoff.py                        # regenerate docs/handoff/ (tr
 
 - Connect a ServiceNow developer instance without coding: `docs/servicenow-pdi-setup.md`.
 - Packs for outside reviewers: `docs/handoff/` (translator, security, accessibility, real-run).
+
+## Milestone 12: live demo on ServiceNow
+
+```bash
+make demo-servicenow-seed           # fictional DEMO import files (an admin loads them), then what the instance holds
+make demo-servicenow DRY_RUN=1      # rehearse: nothing is written
+make demo-servicenow                # the 3-minute path on your instance (needs make up and .env.servicenow)
+make demo-servicenow-reset          # close every DEMO task (never delete)
+```
+
+Plain-language guide: `docs/demo-servicenow.md`.

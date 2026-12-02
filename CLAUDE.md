@@ -253,3 +253,13 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - Annotators' sheets (`*.xlsx`) are never committed; agreed wording reaches the CSVs only
   through `scripts/annotation_roundtrip.py` (IDs unchanged, SOURCE_DATE advanced).
 - `docs/handoff/` is generated (`scripts/handoff.py`, checked in CI) except `real-run/`.
+
+## Live ServiceNow demo (Milestone 12)
+- `connector_hub.demo_servicenow` touches only DEMO records: systems `DEMO-SYS-*` (DEMO
+  query and a second check), tasks `DEMO-*` (checked for every task before the first
+  write), every write read back, nothing ever deleted, `DRY_RUN=1` writes nothing. Keep
+  these guards when changing it, with tests against the mock.
+- DEMO records reach an instance only as import files an admin loads
+  (`integrations/servicenow/demo/`, checked in CI); never prompt for or store an admin
+  password. The demo's fictional presenter (`demo-presenter-01`) is the reviewer of the
+  DEMO groups; the DEMO groups are not registered tenants.
