@@ -101,7 +101,7 @@ def test_paging_filters_and_order() -> None:
     assert len(rows) == 9
     assert client.query(
         "cmdb_ci_business_app",
-        "install_status!=Retired^install_status!=Installed",
+        "install_status!=7^install_status!=1",  # stored codes, as on an instance
         ["correlation_id"],
     )
 

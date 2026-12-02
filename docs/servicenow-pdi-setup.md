@@ -229,6 +229,31 @@ while (g.next()) {
 }
 ```
 
+**6. The lifecycle choice list** (`install_status`), and what the DEMO systems store.
+The hub reads the stored code (expect 1 Installed, 2 On Order, 3 In Maintenance,
+4 Pending Install, 5 Pending Repair, 6 In Stock, 7 Retired, 100 Absent). If your instance
+labels a code differently, tell the project; the codes the hub uses are in
+`[inventory.lifecycle_codes]` in `data/config/servicenow-mapping.toml`:
+
+```javascript
+var c = new GlideRecord('sys_choice');
+c.addQuery('element', 'install_status');
+c.addQuery('name', 'IN', 'cmdb_ci_business_app,cmdb_ci,cmdb');
+c.addQuery('language', 'en');
+c.orderBy('name');
+c.orderBy('sequence');
+c.query();
+while (c.next()) gs.info(c.name + ' install_status ' + c.value + ' = ' + c.label +
+  ' inactive=' + c.inactive);
+var a = new GlideRecord('cmdb_ci_business_app');
+a.addQuery('correlation_id', 'STARTSWITH', 'DEMO-SYS-');
+a.orderBy('correlation_id');
+a.query();
+while (a.next()) gs.info(a.correlation_id + ' install_status stored=' +
+  a.getValue('install_status') + ' shown=' + a.getDisplayValue('install_status') +
+  ' impact stored=' + a.getValue('u_aia_impact_level'));
+```
+
 **After any fix** to scope or access rules, open `https://<your instance>/cache.do` as
 admin, then run `make servicenow-check` again.
 

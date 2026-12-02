@@ -41,7 +41,8 @@ class Mapping:
     inventory_table: str
     inventory_query: str
     inventory_fields: dict[str, str]
-    lifecycle: dict[str, str]
+    lifecycle: dict[str, str]  # label -> hub lifecycle
+    lifecycle_codes: dict[str, str]  # stored install_status code -> hub lifecycle
     task_table: str
     correlation_display: str
     task_fields: dict[str, str]
@@ -68,6 +69,7 @@ def load_mapping(path: Path = DEFAULT_PATH) -> Mapping:
         inventory_query=inventory.get("query", ""),
         inventory_fields=dict(inventory["fields"]),
         lifecycle=dict(inventory.get("lifecycle", {})),
+        lifecycle_codes=dict(inventory.get("lifecycle_codes", {})),
         task_table=tasks["table"],
         correlation_display=tasks.get("correlation_display", "GovHub"),
         task_fields=dict(tasks["fields"]),

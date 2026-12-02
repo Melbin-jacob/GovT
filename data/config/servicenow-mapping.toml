@@ -20,7 +20,22 @@ lifecycle = "install_status"
 profiles = "u_govhub_profiles"
 notes = "short_description"
 
-# ServiceNow install_status display value -> hub lifecycle. Anything else: "unknown".
+# install_status -> hub lifecycle, read by the STORED CODE (what an instance keeps and
+# returns as "value"; its label can differ per instance). Codes from the base cmdb_ci
+# choice list: 1 Installed, 2 On Order, 3 In Maintenance, 4 Pending Install,
+# 5 Pending Repair, 6 In Stock, 7 Retired, 100 Absent. Check them on your instance with
+# Troubleshooting script 6 in docs/servicenow-pdi-setup.md. A code not listed here
+# (e.g. 5 Pending Repair, 100 Absent) is "unknown": a data gap.
+[inventory.lifecycle_codes]
+"1" = "production"   # Installed
+"2" = "development"  # On Order
+"3" = "pilot"        # In Maintenance
+"4" = "development"  # Pending Install
+"6" = "development"  # In Stock
+"7" = "retired"      # Retired
+
+# Labels, used only when the stored value is not a code (an instance or export that
+# stores labels). Anything else: "unknown".
 [inventory.lifecycle]
 "Installed" = "production"
 "In Maintenance" = "pilot"

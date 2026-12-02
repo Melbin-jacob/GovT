@@ -13,6 +13,8 @@ Implements the subset the connector uses, with ServiceNow's shapes:
 - ``/__mock/*``: health, reset, a "hibernating" switch, a state dump for tests, and
   ``/__mock/drop-fields``: fields a write silently ignores while still answering success,
   as a real instance does when field-level ACLs deny them (found on a real PDI, M11).
+- Choice fields store their code, as a real instance does (e.g. install_status ``7``);
+  the seed's ``choices`` give the label returned as the display value.
 """
 
 from __future__ import annotations
@@ -49,6 +51,8 @@ class MockServiceNow:
         self.display_fields: dict[str, str] = self.seed.get("display_fields", {})
         self.references: dict[str, dict[str, str]] = self.seed.get("references", {})
         self.journal_fields: set[str] = set(self.seed.get("journal_fields", []))
+        # table -> field -> stored code -> label (display value), like sys_choice.
+        self.choices: dict[str, dict[str, dict[str, str]]] = self.seed.get("choices", {})
         self.hibernating = False
         self.dropped: dict[str, set[str]] = {}  # table -> fields silently not stored
         self.counter = 0
@@ -89,6 +93,9 @@ class MockServiceNow:
             return (
                 str(target.get(self.display_fields.get(ref_table, "sys_id"), "")) if target else ""
             )
+        choice = self.choices.get(table, {}).get(field)
+        if choice is not None and value not in (None, ""):
+            return choice.get(str(value), str(value))  # an unknown code shows as itself
         return "" if value is None else str(value)
 
     def raw(self, table: str, record: dict[str, Any], field: str) -> str:

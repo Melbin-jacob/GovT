@@ -106,7 +106,15 @@ Standard fields the connector reads: `name`, `correlation_id` (the GovHub system
 e.g. `SYS-001`), `owned_by` (owner; the connector dot-walks to `owned_by.email`),
 `managed_by_group` (tenant group), `department`, `install_status` (lifecycle:
 Installed → production, In Maintenance → pilot, On Order / Pending Install / In Stock →
-development, Retired → retired), `short_description`.
+development, Retired → retired; anything else, such as Pending Repair or Absent, is a data
+gap), `short_description`.
+
+Choice fields are read by their **stored code**, not their label, because an instance
+returns the code and labels can differ between instances. `install_status` uses the base
+CMDB codes 1 Installed, 2 On Order, 3 In Maintenance, 4 Pending Install, 5 Pending Repair,
+6 In Stock, 7 Retired, 100 Absent (`[inventory.lifecycle_codes]` in
+`data/config/servicenow-mapping.toml`; check your instance with Troubleshooting script 6
+in `docs/servicenow-pdi-setup.md`). `u_aia_impact_level` is read by its code 1–4 too.
 
 Reading the CMDB needs `cmdb_read`, which the base instance grants read access with.
 
