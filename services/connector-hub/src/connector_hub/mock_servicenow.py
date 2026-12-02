@@ -10,7 +10,9 @@ Implements the subset the connector uses, with ServiceNow's shapes:
 - ``GET/PATCH/PUT /api/now/table/{table}/{sys_id}``, ``POST /api/now/table/{table}``.
 - Basic auth against the seed's accounts; per-table read/write roles mimic the ACLs from
   docs/servicenow-setup.md; journal fields (``work_notes``) append instead of replace.
-- ``/__mock/*``: health, reset, a "hibernating" switch, and a state dump for tests.
+- ``/__mock/*``: health, reset, a "hibernating" switch, a state dump for tests, and
+  ``/__mock/drop-fields``: fields a write silently ignores while still answering success,
+  as a real instance does when field-level ACLs deny them (found on a real PDI, M11).
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ class MockServiceNow:
         self.references: dict[str, dict[str, str]] = self.seed.get("references", {})
         self.journal_fields: set[str] = set(self.seed.get("journal_fields", []))
         self.hibernating = False
+        self.dropped: dict[str, set[str]] = {}  # table -> fields silently not stored
         self.counter = 0
         self.requests: list[dict[str, Any]] = []
 
@@ -149,6 +152,8 @@ class MockServiceNow:
 
     def write(self, table: str, record: dict[str, Any], values: dict[str, Any]) -> None:
         for key, value in values.items():
+            if key in self.dropped.get(table, set()):
+                continue  # a field-level ACL denies it: ServiceNow drops it and says nothing
             if key in self.journal_fields:
                 if value:
                     record.setdefault(key, [])
@@ -203,6 +208,11 @@ def create_app(seed_path: str | Path | None = None, seed: dict[str, Any] | None 
     def reset() -> dict[str, str]:
         state.reset()
         return {"status": "reset"}
+
+    @app.post("/__mock/drop-fields")
+    def drop_fields(table: str, fields: str = "") -> dict[str, list[str]]:
+        state.dropped[table] = {f for f in fields.split(",") if f}
+        return {table: sorted(state.dropped[table])}
 
     @app.post("/__mock/hibernate")
     def hibernate(on: bool = True) -> dict[str, bool]:

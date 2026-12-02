@@ -18,21 +18,38 @@ ROOT = Path(__file__).parents[3]
 DEMO = ROOT / "data/demo/tenants.toml"
 
 
+FICTIONAL = ["agency-sample-benefits", "dept-example-services", "office-fictional-permits"]
+LIVE_DEMO = ["demo-agency-fictional-benefits", "demo-dept-example-services",
+             "demo-office-fictional-permits"]  # fmt: skip
+
+
 def test_seed_demo_tenants_once(cc_db: Session) -> None:
-    assert seed(cc_db, DEMO) == [
-        "agency-sample-benefits", "dept-example-services", "office-fictional-permits",
-    ]  # fmt: skip
+    """Outside demo mode the demo-only DEMO groups are skipped; in demo mode they are
+    registered too (the live ServiceNow demo). Idempotent either way; all synthetic."""
+    assert seed(cc_db, DEMO) == FICTIONAL
     assert seed(cc_db, DEMO) == []  # idempotent
+    assert seed(cc_db, DEMO, include_demo_only=True) == LIVE_DEMO
+    assert seed(cc_db, DEMO, include_demo_only=True) == []
     assert all(t.synthetic for t in cc_db.query(Tenant))
+    assert sorted(t.id for t in cc_db.query(Tenant)) == sorted(FICTIONAL + LIVE_DEMO)
 
 
 def test_demo_tenants_match_the_fictional_inventory() -> None:
     import csv
     import tomllib
+    import xml.etree.ElementTree as ET
 
-    ids = {t["id"] for t in tomllib.loads(DEMO.read_text("utf-8"))["tenants"]}
+    entries = tomllib.loads(DEMO.read_text("utf-8"))["tenants"]
     with (ROOT / "data/inventory/systems.csv").open(encoding="utf-8") as fh:
-        assert {r["Tenant"] for r in csv.DictReader(fh)} == ids
+        assert {r["Tenant"] for r in csv.DictReader(fh)} == {
+            t["id"] for t in entries if not t.get("demo_only")}  # fmt: skip
+    # The demo-only ones are exactly the live ServiceNow demo's DEMO groups.
+    groups = ET.parse(ROOT / "integrations/servicenow/demo/1-groups.xml").getroot()  # noqa: S314
+    assert {t["id"] for t in entries if t.get("demo_only")} == {
+        g.findtext("name") for g in groups} == set(LIVE_DEMO)  # fmt: skip
+    users = tomllib.loads((ROOT / "data/demo/users.toml").read_text("utf-8"))["users"]
+    (presenter,) = [u for u in users if u.get("demo_only")]
+    assert sorted(presenter["reviewer"]) == LIVE_DEMO  # the presenter reviews exactly those
 
 
 def test_residency_labels_are_constrained(cc_db: Session, tmp_path: Path) -> None:

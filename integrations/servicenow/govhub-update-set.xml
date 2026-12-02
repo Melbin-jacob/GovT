@@ -5,23 +5,23 @@
 <application_name>Global</application_name>
 <application_scope>global</application_scope>
 <description>Canadian AI Governance Hub: role, GovHub task table, access controls and inventory fields. See docs/servicenow-pdi-setup.md.</description>
-<name>GovHub integration v1</name>
+<name>GovHub integration v2</name>
 <origin_sys_id/>
 <release_date/>
-<remote_sys_id>fe904c8b907f58cf805ef46960e4419c</remote_sys_id>
+<remote_sys_id>139091cdebb75daba4c82275c7a24ad5</remote_sys_id>
 <state>loaded</state>
 <sys_class_name>sys_remote_update_set</sys_class_name>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
-<sys_id>fe904c8b907f58cf805ef46960e4419c</sys_id>
+<sys_id>139091cdebb75daba4c82275c7a24ad5</sys_id>
 </sys_remote_update_set>
 <sys_update_xml action="INSERT_OR_UPDATE">
 <action>INSERT_OR_UPDATE</action>
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_user_role_22e6a70ff8f057e4b266f2158ab29c4e</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_user_role"&gt;&lt;sys_user_role action="INSERT_OR_UPDATE"&gt;&lt;description&gt;GovHub integration: read, create and update GovHub tasks&lt;/description&gt;&lt;elevated_privilege&gt;false&lt;/elevated_privilege&gt;&lt;name&gt;u_govhub_task_writer&lt;/name&gt;&lt;sys_id&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_id&gt;&lt;/sys_user_role&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_user_role"&gt;&lt;sys_user_role action="INSERT_OR_UPDATE"&gt;&lt;description&gt;GovHub integration: read, create and update GovHub tasks&lt;/description&gt;&lt;elevated_privilege&gt;false&lt;/elevated_privilege&gt;&lt;name&gt;u_govhub_task_writer&lt;/name&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_id&gt;&lt;/sys_user_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -37,8 +37,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_number_1984c7f274ff52aa8cad72b1b32613db</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_number"&gt;&lt;sys_number action="INSERT_OR_UPDATE"&gt;&lt;category&gt;u_govhub_task&lt;/category&gt;&lt;maximum_digits&gt;7&lt;/maximum_digits&gt;&lt;number&gt;1000&lt;/number&gt;&lt;prefix&gt;GOVT&lt;/prefix&gt;&lt;sys_id&gt;1984c7f274ff52aa8cad72b1b32613db&lt;/sys_id&gt;&lt;/sys_number&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_number"&gt;&lt;sys_number action="INSERT_OR_UPDATE"&gt;&lt;category&gt;u_govhub_task&lt;/category&gt;&lt;maximum_digits&gt;7&lt;/maximum_digits&gt;&lt;number&gt;1000&lt;/number&gt;&lt;prefix&gt;GOVT&lt;/prefix&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;1984c7f274ff52aa8cad72b1b32613db&lt;/sys_id&gt;&lt;/sys_number&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -54,8 +54,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_db_object_7b0432787d7654e2bf4e3a794b9b26a9</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_db_object"&gt;&lt;sys_db_object action="INSERT_OR_UPDATE"&gt;&lt;create_access_controls&gt;false&lt;/create_access_controls&gt;&lt;is_extendable&gt;true&lt;/is_extendable&gt;&lt;label&gt;GovHub Task&lt;/label&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;number_ref display_value="GOVT"&gt;1984c7f274ff52aa8cad72b1b32613db&lt;/number_ref&gt;&lt;super_class display_value="Task" name="task"&gt;task&lt;/super_class&gt;&lt;user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/user_role&gt;&lt;sys_id&gt;7b0432787d7654e2bf4e3a794b9b26a9&lt;/sys_id&gt;&lt;/sys_db_object&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_db_object"&gt;&lt;sys_db_object action="INSERT_OR_UPDATE"&gt;&lt;access display_value="All application scopes"&gt;public&lt;/access&gt;&lt;read_access&gt;true&lt;/read_access&gt;&lt;create_access&gt;true&lt;/create_access&gt;&lt;update_access&gt;true&lt;/update_access&gt;&lt;delete_access&gt;false&lt;/delete_access&gt;&lt;ws_access&gt;true&lt;/ws_access&gt;&lt;create_access_controls&gt;false&lt;/create_access_controls&gt;&lt;is_extendable&gt;true&lt;/is_extendable&gt;&lt;label&gt;GovHub Task&lt;/label&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;number_ref display_value="GOVT"&gt;1984c7f274ff52aa8cad72b1b32613db&lt;/number_ref&gt;&lt;super_class display_value="Task" name="task"&gt;task&lt;/super_class&gt;&lt;user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;7b0432787d7654e2bf4e3a794b9b26a9&lt;/sys_id&gt;&lt;/sys_db_object&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -71,8 +71,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_dictionary_d81f191a9b6f5167b45e55b57ed36a27</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub Task&lt;/column_label&gt;&lt;element/&gt;&lt;internal_type display_value="Collection"&gt;collection&lt;/internal_type&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;sys_id&gt;d81f191a9b6f5167b45e55b57ed36a27&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub Task&lt;/column_label&gt;&lt;element/&gt;&lt;internal_type display_value="Collection"&gt;collection&lt;/internal_type&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;d81f191a9b6f5167b45e55b57ed36a27&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -88,8 +88,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_dictionary_ada770e7cb045a1db7e27e41bf2151c8</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub type&lt;/column_label&gt;&lt;element&gt;u_govhub_type&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;40&lt;/max_length&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_id&gt;ada770e7cb045a1db7e27e41bf2151c8&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub type&lt;/column_label&gt;&lt;element&gt;u_govhub_type&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;40&lt;/max_length&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;ada770e7cb045a1db7e27e41bf2151c8&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -105,8 +105,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_documentation_0d1e30b15d4e51109415bc81fc71b99e</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_type&lt;/element&gt;&lt;label&gt;GovHub type&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;plural&gt;GovHub type&lt;/plural&gt;&lt;sys_id&gt;0d1e30b15d4e51109415bc81fc71b99e&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_type&lt;/element&gt;&lt;label&gt;GovHub type&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;plural&gt;GovHub type&lt;/plural&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;0d1e30b15d4e51109415bc81fc71b99e&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -122,8 +122,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_dictionary_9768de9561165118945b9b8a3e7d3037</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub reference&lt;/column_label&gt;&lt;element&gt;u_govhub_reference&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;100&lt;/max_length&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_id&gt;9768de9561165118945b9b8a3e7d3037&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub reference&lt;/column_label&gt;&lt;element&gt;u_govhub_reference&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;100&lt;/max_length&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;9768de9561165118945b9b8a3e7d3037&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -139,8 +139,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_documentation_832eb087268f50c5aa0712ef1146c60f</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_reference&lt;/element&gt;&lt;label&gt;GovHub reference&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;plural&gt;GovHub reference&lt;/plural&gt;&lt;sys_id&gt;832eb087268f50c5aa0712ef1146c60f&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_reference&lt;/element&gt;&lt;label&gt;GovHub reference&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;plural&gt;GovHub reference&lt;/plural&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;832eb087268f50c5aa0712ef1146c60f&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -156,8 +156,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_dictionary_23742b80a9bc529e91568873cc446c86</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;AIA impact level&lt;/column_label&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;internal_type display_value="choice"&gt;choice&lt;/internal_type&gt;&lt;max_length&gt;40&lt;/max_length&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_id&gt;23742b80a9bc529e91568873cc446c86&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;AIA impact level&lt;/column_label&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;internal_type display_value="choice"&gt;choice&lt;/internal_type&gt;&lt;max_length&gt;40&lt;/max_length&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;23742b80a9bc529e91568873cc446c86&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -173,8 +173,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_documentation_31a5b5146b9c5c63aa3afc422e47c9d7</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;AIA impact level&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;plural&gt;AIA impact level&lt;/plural&gt;&lt;sys_id&gt;31a5b5146b9c5c63aa3afc422e47c9d7&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;AIA impact level&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;plural&gt;AIA impact level&lt;/plural&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;31a5b5146b9c5c63aa3afc422e47c9d7&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -190,8 +190,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_dictionary_02fb5de2b4995af9bf9204cf0c11f2bf</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub profiles&lt;/column_label&gt;&lt;element&gt;u_govhub_profiles&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;255&lt;/max_length&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_id&gt;02fb5de2b4995af9bf9204cf0c11f2bf&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_dictionary"&gt;&lt;sys_dictionary action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;column_label&gt;GovHub profiles&lt;/column_label&gt;&lt;element&gt;u_govhub_profiles&lt;/element&gt;&lt;internal_type display_value="string"&gt;string&lt;/internal_type&gt;&lt;max_length&gt;255&lt;/max_length&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;read_only&gt;false&lt;/read_only&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;02fb5de2b4995af9bf9204cf0c11f2bf&lt;/sys_id&gt;&lt;/sys_dictionary&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -207,8 +207,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_documentation_518b5fa5b2c25ab0bc082f082e4f6acb</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_profiles&lt;/element&gt;&lt;label&gt;GovHub profiles&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;plural&gt;GovHub profiles&lt;/plural&gt;&lt;sys_id&gt;518b5fa5b2c25ab0bc082f082e4f6acb&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_documentation"&gt;&lt;sys_documentation action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_govhub_profiles&lt;/element&gt;&lt;label&gt;GovHub profiles&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;plural&gt;GovHub profiles&lt;/plural&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;518b5fa5b2c25ab0bc082f082e4f6acb&lt;/sys_id&gt;&lt;/sys_documentation&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -224,8 +224,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_choice_c5f3539be9d05dbd8c852c6b03a084ad</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;I&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;1&lt;/sequence&gt;&lt;value&gt;1&lt;/value&gt;&lt;sys_id&gt;c5f3539be9d05dbd8c852c6b03a084ad&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;I&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;1&lt;/sequence&gt;&lt;value&gt;1&lt;/value&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;c5f3539be9d05dbd8c852c6b03a084ad&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -241,8 +241,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_choice_d6d9a87ef32853d8b904aeffc955bd56</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;II&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;2&lt;/sequence&gt;&lt;value&gt;2&lt;/value&gt;&lt;sys_id&gt;d6d9a87ef32853d8b904aeffc955bd56&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;II&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;2&lt;/sequence&gt;&lt;value&gt;2&lt;/value&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;d6d9a87ef32853d8b904aeffc955bd56&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -258,8 +258,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_choice_cb4387d006ed5becbb7f9814b6ac7c0d</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;III&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;3&lt;/sequence&gt;&lt;value&gt;3&lt;/value&gt;&lt;sys_id&gt;cb4387d006ed5becbb7f9814b6ac7c0d&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;III&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;3&lt;/sequence&gt;&lt;value&gt;3&lt;/value&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;cb4387d006ed5becbb7f9814b6ac7c0d&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -275,8 +275,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_choice_b75f3dc947ee500f93d80e4fdfd0457a</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;IV&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;4&lt;/sequence&gt;&lt;value&gt;4&lt;/value&gt;&lt;sys_id&gt;b75f3dc947ee500f93d80e4fdfd0457a&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_choice"&gt;&lt;sys_choice action="INSERT_OR_UPDATE"&gt;&lt;element&gt;u_aia_impact_level&lt;/element&gt;&lt;label&gt;IV&lt;/label&gt;&lt;language&gt;en&lt;/language&gt;&lt;name&gt;cmdb_ci_business_app&lt;/name&gt;&lt;sequence&gt;4&lt;/sequence&gt;&lt;value&gt;4&lt;/value&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;b75f3dc947ee500f93d80e4fdfd0457a&lt;/sys_id&gt;&lt;/sys_choice&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -292,8 +292,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_7446e30075f95d92aca40d1fe9fc1829</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: read GovHub tasks (u_govhub_task_writer)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="read"&gt;read&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_id&gt;7446e30075f95d92aca40d1fe9fc1829&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: read u_govhub_task (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="read"&gt;read&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;7446e30075f95d92aca40d1fe9fc1829&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -309,8 +309,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_role_8a11a1047ec05a2b89eb8446bdf21066</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;7446e30075f95d92aca40d1fe9fc1829&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_id&gt;8a11a1047ec05a2b89eb8446bdf21066&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;7446e30075f95d92aca40d1fe9fc1829&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;8a11a1047ec05a2b89eb8446bdf21066&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -326,8 +326,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_3b5b357061595721beda01f6613aae45</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write GovHub tasks (u_govhub_task_writer)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_id&gt;3b5b357061595721beda01f6613aae45&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;3b5b357061595721beda01f6613aae45&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -343,8 +343,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_role_7a2cd0de3cff529296fc74c5784742d0</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;3b5b357061595721beda01f6613aae45&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_id&gt;7a2cd0de3cff529296fc74c5784742d0&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;3b5b357061595721beda01f6613aae45&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;7a2cd0de3cff529296fc74c5784742d0&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -360,8 +360,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_1ab9f8fb8dda5389aafb43bf891fa852</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: create GovHub tasks (u_govhub_task_writer)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="create"&gt;create&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_id&gt;1ab9f8fb8dda5389aafb43bf891fa852&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: create u_govhub_task (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task&lt;/name&gt;&lt;operation display_value="create"&gt;create&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;1ab9f8fb8dda5389aafb43bf891fa852&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -377,8 +377,8 @@
 <application display_value="Global">global</application>
 <category>customer</category>
 <name>sys_security_acl_role_3f99d06e770c5c99ab08ca0cae5773fa</name>
-<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;1ab9f8fb8dda5389aafb43bf891fa852&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_id&gt;3f99d06e770c5c99ab08ca0cae5773fa&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
-<remote_update_set display_value="GovHub integration v1">fe904c8b907f58cf805ef46960e4419c</remote_update_set>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task"&gt;1ab9f8fb8dda5389aafb43bf891fa852&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;3f99d06e770c5c99ab08ca0cae5773fa&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
 <replace_on_upgrade>false</replace_on_upgrade>
 <sys_created_by>admin</sys_created_by>
 <sys_created_on>2026-12-01 00:00:00</sys_created_on>
@@ -388,5 +388,277 @@
 <type>sys_security_acl_role</type>
 <update_domain>global</update_domain>
 <update_guid>ab1a8d75c7e75cae8ce2f1de984838eb</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_ed2b2fc7b2e65cb09ce7897505787309</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: read u_govhub_task.* (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.*&lt;/name&gt;&lt;operation display_value="read"&gt;read&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;ed2b2fc7b2e65cb09ce7897505787309&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>6571da00b33856e98892d46d29c78777</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_ed2b2fc7b2e65cb09ce7897505787309</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>25df932ba48e559db3256979b6d5e708</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_5b26fe1f4d225213bb5c43b45f142333</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.*"&gt;ed2b2fc7b2e65cb09ce7897505787309&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;5b26fe1f4d225213bb5c43b45f142333&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>7945fc2025c55ea38bce2b10f7e18fe7</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_5b26fe1f4d225213bb5c43b45f142333</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>bc3e90adb54b55698896797581f21ede</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_08f97fb7f6f8515cba36fd8cd52d6672</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.* (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.*&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;08f97fb7f6f8515cba36fd8cd52d6672&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>33a400fe1426531ba7b9e5a51a27212c</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_08f97fb7f6f8515cba36fd8cd52d6672</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>1f9cc0e79fac59ad8e108e0a4522de9a</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_c0f63fbc400354b4b25d8e7413b848a2</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.*"&gt;08f97fb7f6f8515cba36fd8cd52d6672&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;c0f63fbc400354b4b25d8e7413b848a2&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>96a9b58143155a2da46d8c1f96caeb8d</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_c0f63fbc400354b4b25d8e7413b848a2</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>42a79e055eae578e8891b0f32767155e</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_4a01be19badd55c786a28c761515f980</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.short_description (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.short_description&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;4a01be19badd55c786a28c761515f980&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>4dd60f94829a522f96310b687861fe79</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_4a01be19badd55c786a28c761515f980</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>618f9e09c1fa539e998d7b2d906dd1c9</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_f5e3bc1fa1dc5007920011a4d481e377</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.short_description"&gt;4a01be19badd55c786a28c761515f980&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;f5e3bc1fa1dc5007920011a4d481e377&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>764d06027ef55cf39e6b6d46796cf836</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_f5e3bc1fa1dc5007920011a4d481e377</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>120c8a21a9bc57deb8d037fa71716249</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_f16052ae90b85cf299a9403442df9e7d</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.description (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.description&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;f16052ae90b85cf299a9403442df9e7d&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>93b94f6c9e285535a2ff3a0249e37b12</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_f16052ae90b85cf299a9403442df9e7d</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>2d3728d5dcb75186bf084a4bb3a35ecc</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_355e9b5d46a05829aa572e8482842e58</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.description"&gt;f16052ae90b85cf299a9403442df9e7d&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;355e9b5d46a05829aa572e8482842e58&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>aa8e5206bc7950fe9d16bc633f9b5df9</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_355e9b5d46a05829aa572e8482842e58</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>773dd9103d585d4481a26b4ce573cad4</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_8a35c19352e856bdbb8a5e5bfdb4ceb8</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.state (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.state&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;8a35c19352e856bdbb8a5e5bfdb4ceb8&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>56b78dbbfd1653d0af91a9177ad5bde7</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_8a35c19352e856bdbb8a5e5bfdb4ceb8</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>e0eb4ea008b7521c81083f42de564a6a</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_e073d9f6826650d6ab4673e78312290e</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.state"&gt;8a35c19352e856bdbb8a5e5bfdb4ceb8&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;e073d9f6826650d6ab4673e78312290e&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>6639d76863035e389af69611716f47f2</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_e073d9f6826650d6ab4673e78312290e</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>ad3d729e9be95127b72bf87428ffb85e</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_738c6b3c9ae65f468e9f5f7f6e340a39</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.priority (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.priority&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;738c6b3c9ae65f468e9f5f7f6e340a39&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>42e9af3f2efc5ad196abc7557e426f3e</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_738c6b3c9ae65f468e9f5f7f6e340a39</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>d5482b46bc4e5e78ba0c09ccb790aea6</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_5345a1a465ff5689b309b3e18c54c272</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.priority"&gt;738c6b3c9ae65f468e9f5f7f6e340a39&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;5345a1a465ff5689b309b3e18c54c272&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>c13e627cd8ae5eeab4c17a2b0544b7c3</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_5345a1a465ff5689b309b3e18c54c272</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>ee726397e6cd55728b96b420d021cc22</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_ae67bc3c1d095fc792a58059323908dc</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: write u_govhub_task.work_notes (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.work_notes&lt;/name&gt;&lt;operation display_value="write"&gt;write&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;ae67bc3c1d095fc792a58059323908dc&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>d621c56161f55cc88325a9051c02484a</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_ae67bc3c1d095fc792a58059323908dc</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>1c92d30798845309911fe152116097c9</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_1646e097841655048d2ea0074b53fd96</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.work_notes"&gt;ae67bc3c1d095fc792a58059323908dc&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;1646e097841655048d2ea0074b53fd96&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>562095bbcaee59fda6c4d1a816f5ca45</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_1646e097841655048d2ea0074b53fd96</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>610da599985458b1a24b8378b6cbe451</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_c711b5d40a6c553d9ab55e6ad8c4feb0</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl"&gt;&lt;sys_security_acl action="INSERT_OR_UPDATE"&gt;&lt;active&gt;true&lt;/active&gt;&lt;admin_overrides&gt;true&lt;/admin_overrides&gt;&lt;description&gt;GovHub: read u_govhub_task.work_notes (u_govhub_task_writer only)&lt;/description&gt;&lt;name&gt;u_govhub_task.work_notes&lt;/name&gt;&lt;operation display_value="read"&gt;read&lt;/operation&gt;&lt;type display_value="record"&gt;record&lt;/type&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;c711b5d40a6c553d9ab55e6ad8c4feb0&lt;/sys_id&gt;&lt;/sys_security_acl&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>52a8eace71fb5643b7b0450deda411bf</sys_id>
+<table>sys_security_acl</table>
+<target_name>sys_security_acl_c711b5d40a6c553d9ab55e6ad8c4feb0</target_name>
+<type>sys_security_acl</type>
+<update_domain>global</update_domain>
+<update_guid>32f88d0fb78451d39b485dd5d65529c5</update_guid>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+<action>INSERT_OR_UPDATE</action>
+<application display_value="Global">global</application>
+<category>customer</category>
+<name>sys_security_acl_role_da871dafdeb551179cf0c26b9a38665c</name>
+<payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_security_acl_role"&gt;&lt;sys_security_acl_role action="INSERT_OR_UPDATE"&gt;&lt;sys_security_acl display_value="u_govhub_task.work_notes"&gt;c711b5d40a6c553d9ab55e6ad8c4feb0&lt;/sys_security_acl&gt;&lt;sys_user_role display_value="u_govhub_task_writer"&gt;22e6a70ff8f057e4b266f2158ab29c4e&lt;/sys_user_role&gt;&lt;sys_scope display_value="Global"&gt;global&lt;/sys_scope&gt;&lt;sys_id&gt;da871dafdeb551179cf0c26b9a38665c&lt;/sys_id&gt;&lt;/sys_security_acl_role&gt;&lt;/record_update&gt;</payload>
+<remote_update_set display_value="GovHub integration v2">139091cdebb75daba4c82275c7a24ad5</remote_update_set>
+<replace_on_upgrade>false</replace_on_upgrade>
+<sys_created_by>admin</sys_created_by>
+<sys_created_on>2026-12-01 00:00:00</sys_created_on>
+<sys_id>14a05805f3d25b4ea0813bc9634da3ca</sys_id>
+<table>sys_security_acl_role</table>
+<target_name>sys_security_acl_role_da871dafdeb551179cf0c26b9a38665c</target_name>
+<type>sys_security_acl_role</type>
+<update_domain>global</update_domain>
+<update_guid>dde2b4641c785133858ce13cda7f4e42</update_guid>
 </sys_update_xml>
 </unload>

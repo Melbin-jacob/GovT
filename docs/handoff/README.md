@@ -10,3 +10,4 @@ code.
 | `security/` | A security assessor (ITSG-33, Protected B) | Comments on `itsg33-protected-b.csv`; the "needs deployer action" rows go to the deploying organization |
 | `accessibility/` | An accessibility tester (WCAG 2.1 AA) | `wcag-checklist.csv` with results |
 | `real-run/` | Whoever runs the hub with a real AI model | `real-run-output/report.md` |
+| `../demo-servicenow.md` | Whoever presents the live demo on a ServiceNow developer instance | Nothing; tell the project it ran (claim DEMO-7) |

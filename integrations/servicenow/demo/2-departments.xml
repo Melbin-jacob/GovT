@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-12-02 00:00:00">
+<cmn_department action="INSERT_OR_UPDATE">
+<sys_id>989b4339bd9e5a979084662571722eb3</sys_id>
+<name>DEMO – Agency of Fictional Benefits</name>
+</cmn_department>
+<cmn_department action="INSERT_OR_UPDATE">
+<sys_id>74041e6d83455cb2a49660da45cef131</sys_id>
+<name>DEMO – Office of Fictional Permits</name>
+</cmn_department>
+<cmn_department action="INSERT_OR_UPDATE">
+<sys_id>ff367d07d6cb5cdcb7d004619ea2f16f</sys_id>
+<name>DEMO – Department of Example Services</name>
+</cmn_department>
+</unload>

@@ -34,6 +34,14 @@ differently, change the mapping file, not the code.
 | *Controls* tab > Auto-number | on, prefix `GOVT` |
 | *Controls* tab > Create access controls | **on** |
 | *Controls* tab > User role | `u_govhub_task_writer` |
+| *Application Access* tab > Accessible from | **All application scopes** |
+| *Application Access* tab > Can read / Can create / Can update | **on** |
+| *Application Access* tab > Can delete | **off** |
+| *Application Access* tab > Allow access to this table via web services | **on** |
+
+Make sure the table is created in the **Global** application scope (the scope picker in the
+header). A table, field or role left with an empty scope makes the Table API refuse every
+call with 403 "Failed API level ACL Validation" (found on a real instance).
 
 It inherits everything the connector writes: `short_description`, `description`,
 `assignment_group`, `assigned_to`, `priority`, `due_date`, `state`, `correlation_id`,
@@ -63,6 +71,26 @@ Then add two columns (*Columns* related list > New):
 | write | yes, role `u_govhub_task_writer` |
 | create | yes, role `u_govhub_task_writer` |
 | delete | **deactivate**: the hub never deletes tasks |
+
+**Field-level rules are needed too.** `u_govhub_task` inherits Task's field rules
+(`task.short_description`, `task.description`, `task.state`, `task.priority`,
+`task.work_notes`) that ask for `itil` or `task_editor`. Without its own rules ServiceNow
+**silently drops** those fields while every call answers success. Create these, each with
+the role `u_govhub_task_writer` only (never `itil` or `task_editor`; elevate to
+`security_admin`):
+
+| Name | Operation |
+|---|---|
+| `u_govhub_task.*` | read |
+| `u_govhub_task.*` | write |
+| `u_govhub_task.short_description` | write |
+| `u_govhub_task.description` | write |
+| `u_govhub_task.state` | write |
+| `u_govhub_task.priority` | write |
+| `u_govhub_task.work_notes` | write |
+| `u_govhub_task.work_notes` | read |
+
+Then open `https://<your instance>/cache.do` as admin.
 
 ## 4. AI-system inventory fields on `cmdb_ci_business_app`
 

@@ -50,13 +50,19 @@ def all_tenants(session: Session) -> list[Tenant]:
     return list(session.scalars(select(Tenant).order_by(Tenant.id)))
 
 
-def seed(session: Session, path: Path, created_by: str = "seed") -> list[str]:
+def seed(
+    session: Session, path: Path, created_by: str = "seed", *, include_demo_only: bool = False
+) -> list[str]:
     """Create the file's tenants that do not exist yet, with their initial data settings
     (residency label from the file, retention PLACEHOLDER default); existing tenants and
-    their settings are left alone. The caller's session must see every tenant."""
+    their settings are left alone. The caller's session must see every tenant.
+    Tenants marked ``demo_only`` (the live ServiceNow demo's DEMO groups) are created only
+    with ``include_demo_only`` (demo mode); otherwise they are skipped."""
     data = tomllib.loads(path.read_text("utf-8"))
     added = []
     for entry in data.get("tenants", []):
+        if entry.get("demo_only") is True and not include_demo_only:
+            continue
         missing = [
             k for k in ("id", "name_en", "name_fr", "synthetic", "residency") if k not in entry
         ]

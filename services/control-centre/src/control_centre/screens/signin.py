@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from control_centre.config import get_settings
 from control_centre.db import get_session
 from control_centre.identity import sessions
+from control_centre.identity.demo_only import demo_only
 from control_centre.identity.demo_users import demo_users
 from control_centre.identity.oidc import OidcClient, OidcConfig, OidcError
 from control_centre.identity.rolemap import RoleMap
@@ -109,6 +110,9 @@ def oidc_callback(
         )
     except (OidcError, ValueError):
         return RedirectResponse("/en/sign-in?error=oidc", 303)
+    settings = get_settings()
+    if demo_only(settings.demo_users_file, settings.demo_tenants_file).in_principal(who):
+        return RedirectResponse("/en/sign-in?error=oidc", 303)  # demo-only: never outside demo
     token = sessions.start(db, who, "oidc")
     return _with_session(RedirectResponse(next_path, 303), token)
 

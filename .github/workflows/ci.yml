@@ -59,6 +59,7 @@ jobs:
           uv run python scripts/framework_profiles.py --check
           python3 scripts/servicenow_update_set.py --check
           python3 scripts/handoff.py --check
+          uv run connector-hub demo-servicenow files --check
           uv run rulebook import-golden data/demo/golden/example-widgets.csv \
             --out-dir data/demo/catalogs --check
       - name: Accuracy harness on synthetic cases (recorded replies, no model) and release gate

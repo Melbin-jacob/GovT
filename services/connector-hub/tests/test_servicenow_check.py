@@ -70,4 +70,40 @@ def test_a_hibernating_instance_fails_at_reach() -> None:
 
 
 def test_every_error_in_the_setup_guide_has_a_meaning() -> None:
-    assert set(MEANING) == {401, 403, 404, "timeout", "hibernating"}
+    assert set(MEANING) == {401, 403, 404, "timeout", "hibernating", "not stored"}
+
+
+def _dropping(fields: str) -> tuple[int, list[str]]:
+    """Run the check while the mock silently drops these u_govhub_task fields, as a real
+    instance does when inherited field-level ACLs deny them (every call still succeeds)."""
+    client, app = mock_client()
+    TestClient(app).post("/__mock/drop-fields", params={"table": "u_govhub_task", "fields": fields})
+    lines: list[str] = []
+    return run_check(client, MAPPING, lines.append), lines
+
+
+def test_a_silently_dropped_description_fails_the_create_step() -> None:
+    code, lines = _dropping("description")
+    assert code == 1
+    fail = next(line for line in lines if line.startswith("FAIL"))
+    assert fail.startswith("FAIL  4/6 Create a test task: not stored (description):")
+    assert "field-level access controls" in fail
+
+
+def test_silently_dropped_fields_are_all_named() -> None:
+    code, lines = _dropping("short_description,priority")
+    fail = next(line for line in lines if line.startswith("FAIL"))
+    assert code == 1 and "not stored (short_description, priority)" in fail
+
+
+def test_a_silently_dropped_work_note_fails_the_note_step() -> None:
+    code, lines = _dropping("work_notes")
+    fail = next(line for line in lines if line.startswith("FAIL"))
+    assert code == 1 and fail.startswith("FAIL  5/6 Add a work note: not stored (work_notes)")
+
+
+def test_a_silently_dropped_state_fails_the_clean_up_step() -> None:
+    # The new task's state is "open" anyway, so only closing it shows the state is dropped.
+    code, lines = _dropping("state")
+    fail = next(line for line in lines if line.startswith("FAIL"))
+    assert code == 1 and fail.startswith("FAIL  6/6 Clean up the test task: not stored (state)")

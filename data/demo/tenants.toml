@@ -24,3 +24,33 @@ name_en = "Office of Fictional Permits (fictional)"
 name_fr = "Bureau des permis fictifs (fictif)"
 synthetic = true
 residency = "unrestricted-synthetic"
+
+# Milestone 12: a DEMO group of the live ServiceNow demo (docs/demo-servicenow.md).
+# demo_only: created only in demo mode; control-centre refuses it outside demo mode.
+[[tenants]]
+id = "demo-agency-fictional-benefits"
+name_en = "DEMO – Agency of Fictional Benefits (fictional)"
+name_fr = "DEMO – Agence des prestations fictives (fictive)"
+synthetic = true
+demo_only = true
+residency = "unrestricted-synthetic"
+
+# Milestone 12: a DEMO group of the live ServiceNow demo (docs/demo-servicenow.md).
+# demo_only: created only in demo mode; control-centre refuses it outside demo mode.
+[[tenants]]
+id = "demo-dept-example-services"
+name_en = "DEMO – Department of Example Services (fictional)"
+name_fr = "DEMO – Ministère des services exemples (fictif)"
+synthetic = true
+demo_only = true
+residency = "unrestricted-synthetic"
+
+# Milestone 12: a DEMO group of the live ServiceNow demo (docs/demo-servicenow.md).
+# demo_only: created only in demo mode; control-centre refuses it outside demo mode.
+[[tenants]]
+id = "demo-office-fictional-permits"
+name_en = "DEMO – Office of Fictional Permits (fictional)"
+name_fr = "DEMO – Bureau des permis fictifs (fictif)"
+synthetic = true
+demo_only = true
+residency = "unrestricted-synthetic"

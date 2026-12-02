@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # The housekeeping job turns monitoring breaches into findings (monitoring_sweep.py).
     monitoring_sweep: bool = Field(default=True, validation_alias="MONITORING_SWEEP")
     demo_users_file: str = "data/demo/users.toml"
+    # Fictional tenants: the demo-only ones (demo_only = true) exist only in demo mode.
+    demo_tenants_file: str = "data/demo/tenants.toml"
     role_map_file: str = "data/config/oidc-roles.toml"
     # The key control-centre signs users' internal tokens with (and its ID, for rotation).
     signing_key_file: str = Field(

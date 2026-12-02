@@ -5,17 +5,22 @@ the first FAIL, because later steps depend on earlier ones.
 
 Steps: reach the instance, sign in, read the inventory, create a test task, add a work
 note, clean up (the test task is closed, never deleted: the hub never deletes tasks).
+After each write the task is READ BACK, and the step fails if a field it sent was not
+stored: a real instance answers "success" while silently dropping fields that field-level
+access controls deny (found on a real developer instance, Milestone 11).
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 
 from connector_hub.mapping import Mapping
-from connector_hub.servicenow import ServiceNowClient, display
+from connector_hub.servicenow import ServiceNowClient, display, value
 from connector_hub.servicenow.client import (
     ServiceNowAuthError,
     ServiceNowError,
@@ -40,7 +45,39 @@ MEANING = {
     "and that the host is in CONNECTOR_ALLOWED_HOSTS.",
     "hibernating": "the developer instance is asleep. Sign in at developer.servicenow.com "
     "and wake it (this takes a few minutes), then run the check again.",
+    "not stored": "the instance answered success but did not keep these fields. This is "
+    "usually field-level access controls inherited from task (they ask for itil): commit the "
+    "update set's u_govhub_task field ACLs (docs/servicenow-pdi-setup.md, Troubleshooting).",
 }
+
+
+class NotStoredError(Exception):
+    """A write was accepted but a field it sent was not stored."""
+
+    def __init__(self, fields: list[str]) -> None:
+        super().__init__(", ".join(fields))
+        self.fields = fields
+
+
+def read_back(
+    writer: TaskWriter,
+    sent: dict[str, str],
+    note: str | None = None,
+    correlation_id: str = SMOKE_ID,
+) -> None:
+    """Read the task again; raise NotStoredError naming every field that differs from what
+    was sent (and the work note, when one was sent). Used by the check and the live demo."""
+    record: dict[str, Any] | None = writer.find(correlation_id)
+    if record is None:
+        raise LookupError(f"the task {correlation_id} cannot be read back")
+    fields = writer.mapping.task_fields
+    missing = [name for name, want in sent.items() if value(record, fields[name]) != want]
+    if note is not None:
+        journal = value(record, fields["work_notes"]) + display(record, fields["work_notes"])
+        if note not in journal:
+            missing.append("work_notes")
+    if missing:
+        raise NotStoredError(missing)
 
 
 @dataclass
@@ -51,6 +88,8 @@ class Step:
 
 def explain(exc: Exception) -> str:
     text = str(exc)
+    if isinstance(exc, NotStoredError):
+        return f"not stored ({text}): {MEANING['not stored']}"
     if isinstance(exc, ServiceNowUnavailableError):
         key: int | str = "hibernating" if "hibernat" in text.lower() else "timeout"
     elif isinstance(exc, ServiceNowError):
@@ -120,23 +159,35 @@ def run_check(client: ServiceNowClient, mapping: Mapping, out: Callable[[str], N
         tenant=display(rows[0], fields["tenant"]) if rows else None,
         priority=4,
     )
+    states = mapping.task_states
+    sent = {"short_description": request.short_description,
+            "description": request.description, "priority": str(request.priority)}  # fmt: skip
     try:
         result = upsert_request(writer, request)
-    except (ServiceNowError, LookupError) as exc:
+        if result["action"] == "created":  # the state is only sent when the task is new
+            sent["state"] = states["open"]
+        read_back(writer, sent)
+    except (ServiceNowError, LookupError, NotStoredError) as exc:
         return failed(4, exc)
-    passed(4, f"{result['action']} {result['number']} in {mapping.task_table}")
+    passed(4, f"{result['action']} {result['number']} in {mapping.task_table}; read back: "
+              f"{', '.join(sorted(sent))} stored")  # fmt: skip
     # 5. Work note.
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")  # unique per run
+    note = f"GovHub connection check: work note test ({stamp})."
     try:
-        writer.note(SMOKE_ID, "GovHub connection check: work note test.")
-    except (ServiceNowError, LookupError) as exc:
+        writer.note(SMOKE_ID, note)
+        read_back(writer, {}, note)
+    except (ServiceNowError, LookupError, NotStoredError) as exc:
         return failed(5, exc)
-    passed(5, f"work note added to {result['number']}")
+    passed(5, f"work note added to {result['number']} and read back")
     # 6. Clean up: close the test task (the hub never deletes tasks).
+    closing = f"GovHub connection check passed; closing ({stamp})."
     try:
-        writer.note(SMOKE_ID, "GovHub connection check passed; closing.", "closed_complete")
-    except (ServiceNowError, LookupError) as exc:
+        writer.note(SMOKE_ID, closing, "closed_complete")
+        read_back(writer, {"state": states["closed_complete"]}, closing)
+    except (ServiceNowError, LookupError, NotStoredError) as exc:
         return failed(6, exc)
-    passed(6, f"{result['number']} closed (tasks are never deleted)")
+    passed(6, f"{result['number']} closed and read back (tasks are never deleted)")
     for warning in writer.warnings:
         out(f"NOTE  {warning}")
     out("All checks passed: the hub can work with this instance.")
