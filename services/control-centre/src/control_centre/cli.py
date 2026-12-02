@@ -13,13 +13,15 @@ def _seed(path: str) -> list[str]:
 
     from sqlalchemy.orm import sessionmaker
 
+    from control_centre.config import get_settings
     from control_centre.db import get_engine
     from control_centre.tenants import seed
     from govhub_shared import tenancy
 
     with sessionmaker(bind=get_engine())() as session:
         tenancy.bind(session, tenancy.ALL_TENANTS, actor="seed-tenants")
-        return seed(session, Path(path))
+        # Demo-only tenants (the live ServiceNow demo's DEMO groups) only in demo mode.
+        return seed(session, Path(path), include_demo_only=get_settings().auth_mode == "demo")
 
 
 def _housekeeping() -> dict[str, object]:

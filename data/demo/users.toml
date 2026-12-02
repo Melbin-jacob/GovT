@@ -44,8 +44,10 @@ name = "Pat Platform-Admin (fictional)"
 platform = ["platform-admin"]
 
 # Milestone 12: the live ServiceNow demo's presenter. Reviewer in the three fictional DEMO
-# groups of integrations/servicenow/demo/ (docs/demo-servicenow.md).
+# groups of integrations/servicenow/demo/ (docs/demo-servicenow.md). demo_only: demo mode
+# only; never in a sign-in provider's realm, and refused at an OIDC sign-in.
 [[users]]
 id = "demo-presenter-01"
 name = "Pat Presenter (fictional)"
+demo_only = true
 reviewer = ["demo-agency-fictional-benefits", "demo-dept-example-services", "demo-office-fictional-permits"]

@@ -151,6 +151,8 @@ class FakeProvider:
         self.codes: dict[str, dict[str, Any]] = {}
         self.audience = CLIENT
         self.nonce_override: str | None = None
+        self.username = "kc-reviewer"
+        self.groups = ["/govhub/office-fictional-permits/reviewer"]
         self.calls: list[str] = []
 
     def jwks(self) -> dict[str, Any]:
@@ -182,8 +184,8 @@ class FakeProvider:
             claims = {
                 "iss": ISSUER, "aud": self.audience, "sub": "kc-sub-1", "iat": now,
                 "exp": now + 300, "nonce": self.nonce_override or code["nonce"],
-                "preferred_username": "kc-reviewer", "name": "Kim Reviewer (fictional)",
-                "groups": ["/govhub/office-fictional-permits/reviewer"],
+                "preferred_username": self.username, "name": "Kim Reviewer (fictional)",
+                "groups": self.groups,
             }  # fmt: skip
             token = jwt.encode(claims, self.key, algorithm="RS256", headers={"kid": "idp-1"})
             return httpx.Response(200, json={"id_token": token, "access_token": "x"})
@@ -335,3 +337,52 @@ def test_realm_names_pass_keycloaks_person_name_check() -> None:
             assert user[field], (user["username"], field)
         assert not prohibited.search(user["firstName"] + user["lastName"]), user["username"]
     assert "fictional" in realm["displayName"]
+
+
+# --- demo-mode-only people and groups (Milestone 12) -------------------------------------
+
+
+def test_oidc_sign_in_refuses_demo_only_people_and_groups(
+    anonymous: TestClient, provider: FakeProvider
+) -> None:
+    def attempt() -> str:
+        start = anonymous.get("/auth/login", follow_redirects=False).headers["location"]
+        back = anonymous.get(f"/auth/callback?{provider.authorize(start)}", follow_redirects=False)
+        return str(back.headers["location"])
+
+    provider.username = "demo-presenter-01"  # the live demo's presenter: demo mode only
+    assert attempt() == "/en/sign-in?error=oidc"
+    provider.username = "kc-reviewer"
+    provider.groups = ["/govhub/demo-agency-fictional-benefits/reviewer"]  # a DEMO group
+    assert attempt() == "/en/sign-in?error=oidc"
+    provider.groups = ["/govhub/office-fictional-permits/reviewer"]
+    assert attempt() == "/en/"
+
+
+def test_oidc_mode_refuses_demo_only_tenants(cc_db: Session, tmp_path: Path) -> None:
+    oidc = {"auth_mode": "oidc"}
+    seed(cc_db, ROOT / "data/demo/tenants.toml")  # outside demo mode: demo-only skipped
+    assert {t.id for t in cc_db.query(Tenant)} == {
+        "agency-sample-benefits", "dept-example-services", "office-fictional-permits"}  # fmt: skip
+    with pytest.raises(StartupRefusedError) as plain:
+        check(_settings(**oidc), "127.0.0.1", cc_db)
+    assert "demo-only" not in str(plain.value)  # only the OIDC settings are missing here
+    seed(cc_db, ROOT / "data/demo/tenants.toml", include_demo_only=True)
+    with pytest.raises(StartupRefusedError, match="demo-only tenants are registered outside "
+                       "demo mode: demo-agency-fictional-benefits"):  # fmt: skip
+        check(_settings(**oidc), "127.0.0.1", cc_db)
+    check(_settings(auth_mode="demo"), "127.0.0.1", cc_db)  # demo mode: allowed
+
+
+def test_oidc_mode_refuses_a_role_map_naming_a_demo_only_tenant(
+    cc_db: Session, tmp_path: Path
+) -> None:
+    role_map = tmp_path / "roles.toml"
+    role_map.write_text(
+        (ROOT / "data/config/oidc-roles.toml").read_text("utf-8")
+        + '"00000000-0000-0000-0000-00000000000d" = '
+        '{ tenant = "demo-office-fictional-permits", role = "reviewer" }\n',
+        "utf-8",
+    )
+    with pytest.raises(StartupRefusedError, match="the OIDC role map names demo-only tenants"):
+        check(_settings(auth_mode="oidc", role_map_file=str(role_map)), "127.0.0.1", cc_db)
