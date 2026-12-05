@@ -39,10 +39,14 @@ SUBTITLE_STYLE = (
 CARD_HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
 html, body {{ margin: 0; width: 1920px; height: 1080px; background: #ffffff; }}
 body {{ display: flex; flex-direction: column; justify-content: center; align-items: center;
-       font-family: "DejaVu Sans", "Inter", sans-serif; color: #1a1a1a; text-align: center; }}
+       font-family: "DejaVu Sans", "Helvetica Neue", Arial, sans-serif; color: #1a1a1a;
+       text-align: center; }}
 .bar {{ width: 160px; height: 10px; background: #26374a; margin-bottom: 56px; }}
 .l0 {{ font-size: 64px; font-weight: 700; max-width: 1600px; line-height: 1.25; }}
 .ln {{ font-size: 42px; margin-top: 36px; color: #333333; }}
+.credits {{ margin-top: 64px; max-width: 1500px; font-size: 24px; line-height: 1.45;
+            color: #444444; }}
+.credits p {{ margin: 8px 0; }}
 .draft {{ font-size: 36px; margin-top: 48px; padding: 12px 28px; border: 3px solid #a0522d;
           color: #8b3a0f; }}
 </style></head><body><div class="bar"></div>{lines}</body></html>"""
@@ -56,6 +60,9 @@ def card_png(page: Any, card: Card, out: Path, *, draft: bool = False) -> Path:
     )
     if draft and card.draft_line:
         lines += f'<div class="draft">{html.escape(card.draft_line)}</div>'
+    if card.credits:
+        credits = "".join(f"<p>{html.escape(c)}</p>" for c in card.credits)
+        lines += f'<div class="credits">{credits}</div>'
     page.set_viewport_size({"width": SIZE[0], "height": SIZE[1]})
     page.set_content(CARD_HTML.format(lines=lines))
     page.screenshot(path=str(out))
@@ -131,15 +138,16 @@ def clip_segment(clip: Clip, voice: Path, out: Path) -> Path:
     return out
 
 
-def supplied_scene5() -> Path | None:
+def supplied(scene_id: int) -> Path | None:
+    """The presenter's own clip or screenshot for a scene: demo-video-input/scene-<n>.*"""
     for ext in ("mov", "mp4", "png"):
-        path = INPUT / f"scene-5.{ext}"
+        path = INPUT / f"scene-{scene_id}.{ext}"
         if path.is_file():
             return path
     return None
 
 
-def scene5_segment(source: Path, voice: Path, voice_seconds: float, out: Path) -> Path:
+def supplied_segment(source: Path, voice: Path, voice_seconds: float, out: Path) -> Path:
     """The presenter's clip trimmed (or slowed) to the narration, or their screenshot with a
     slow pan. Nothing is blurred: the presenter checks their clip shows no secrets."""
     seconds = voice_seconds + LEAD + TAIL

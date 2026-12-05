@@ -44,6 +44,7 @@ class Card:
     lines: list[str]
     seconds: float = 5.0
     draft_line: str = ""
+    credits: list[str] = field(default_factory=list)  # small print (voice credits)
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ def _card(raw: dict[str, Any]) -> Card:
         [str(x) for x in raw["lines"]],
         float(raw.get("seconds", 5.0)),
         str(raw.get("draft_line", "")),
+        [str(x) for x in raw.get("credits", [])],
     )
 
 

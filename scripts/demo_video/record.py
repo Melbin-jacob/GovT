@@ -22,8 +22,8 @@ from .script import Action, Scene, Script
 
 VIEWPORT = {"width": 1670, "height": 939}
 ZOOM = 1920 / 1670  # device scale: about 115%, and 1920x1080 frames
-LEAD = 1.0  # seconds of picture before the voice starts
-TAIL = 2.2  # and after it ends
+LEAD = 0.8  # seconds of picture before the voice starts
+TAIL = 1.4  # and after it ends
 
 # Seconds each action takes at its natural pace (pauses scale; the rest is movement).
 NOMINAL = {

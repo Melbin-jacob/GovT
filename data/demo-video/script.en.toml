@@ -27,11 +27,17 @@ ui = "en"
 
 [title_card]
 lines = ["Canadian AI Governance Hub: prototype demo, EGCS Group", "All data shown is fictional"]
-seconds = 6.0
+seconds = 5.0
 
 [end_card]
 lines = ["EGCS Group", "Contact: [name] · [email] · [website]", "All data shown is fictional"]
-seconds = 6.0
+seconds = 8.0
+# Voice credit (docs/demo-video.md). LJ Speech is public domain and needs no attribution;
+# the credit is a courtesy and says the voice is synthetic.
+credits = [
+  "Narration: synthetic voice, made with Piper (open source).",
+  "Voice en_US-ljspeech-high, trained on the LJ Speech Dataset (Keith Ito and Linda Johnson, public domain).",
+]
 
 [scene5_card]
 lines = ["Live ServiceNow tasks", "see the live demo"]

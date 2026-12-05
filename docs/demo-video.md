@@ -1,121 +1,262 @@
 # The demo video
 
-`make demo-video` turns the narration script into a finished video of about four minutes,
-in English and in French: a synthetic voice reads the script, the hub's own screens are
-recorded automatically in time with the voice, and subtitles are made from the same text.
-Everything runs on your machine. Nothing is sent to a cloud service, and there is no music.
+`make demo-video` turns the narration script into a narrated video of about three and a
+half minutes, in English and in French:
 
-Run it after `make demo-all`. It never runs in CI. A small smoke test (scene 1 only, no
-voice) runs when you ask for it: `make demo-video-smoke`.
+- a synthetic voice reads the script;
+- the hub's own screens are recorded automatically, in time with the voice;
+- subtitles are made from the same text.
 
-## What you get
+Everything runs on your own machine. Nothing is sent to a cloud service, and there is no
+music. The video is not padded to reach a length: each scene lasts as long as its
+narration, plus a short pause.
 
-All output goes to `demo-video-output/`. Git ignores this folder.
+Run it after `make demo-all`. It never runs in CI. A small smoke test (scene 1 only, with
+silence instead of the voice) runs only when you ask for it: `make demo-video-smoke`.
 
-| File | What it is |
-|---|---|
-| `EGCS-GovHub-demo-EN.mp4` | English video, 1080p H.264, no subtitles drawn in |
-| `EGCS-GovHub-demo-EN-subtitled.mp4` | the same video with the subtitles drawn in |
-| `EGCS-GovHub-demo-EN.srt`, `.vtt` | the subtitles as separate files, for players and web pages |
-| `EGCS-GovHub-demo-FR.mp4`, `-subtitled.mp4`, `.srt`, `.vtt` | the same four files in French |
+## On a Mac (macOS, Apple silicon): the exact steps
 
-At the end, the build prints each language's total length. The target is 3.5 to 4.5
-minutes. The last full build ran 3:37 in English and 3:39 in French, using the title card
-for scene 5 (see below).
+Run every command from the repository folder, in Terminal.
 
-The video is made of:
+**1. Install the tools (once).** You need Homebrew, Docker Desktop (for `make demo-all`)
+and uv (`brew install uv`).
 
-1. a title card: "Canadian AI Governance Hub: prototype demo, EGCS Group" and "All data
-   shown is fictional";
-2. the eight scenes, in order;
-3. an end card with a contact placeholder (`[name] · [email] · [website]`). Fill this in
-   in `end_card` in the script files.
+```bash
+brew install ffmpeg
+```
 
-The sound level of the whole video is normalised (EBU R128, -16 LUFS).
+Check that this ffmpeg can draw subtitles and encode H.264. Each command must print a
+line:
 
-## What you need to install (once)
+```bash
+ffmpeg -hide_banner -filters | grep -w subtitles
+```
 
-- **ffmpeg** (with libass for the subtitles; most packages include it):
-  `sudo apt install ffmpeg` or `brew install ffmpeg`.
-- **Piper**, the offline text-to-speech program:
+```bash
+ffmpeg -hide_banner -encoders | grep -w libx264
+```
 
-  ```bash
-  uv tool install --python 3.12 piper-tts
-  ```
+`make demo-video` runs the same check and stops before recording if something is
+missing. If the `subtitles` line is missing, your ffmpeg was built without libass. Install
+an ffmpeg build that includes it, put it first on your PATH, and check again.
 
-  This puts `piper` on your PATH. To use a copy somewhere else, set `PIPER=/path/to/piper`.
+Install Piper as a separate tool (not part of the hub; see "Piper" below):
 
-  Piper (piper-tts 1.9, from github.com/OHF-Voice/piper1-gpl) is GPL-3.0-or-later. It is
-  only run as a separate program, the way ffmpeg is. It is not a dependency of the hub, is
-  not in `uv.lock` and is not shipped with the hub. Its licence covers the program, not
-  the audio it produces.
-- **The voice models**: `make demo-video-voices`. This is the only step that goes online.
-  It downloads two voices from a pinned revision of the rhasspy/piper-voices repository on
-  Hugging Face into `demo-video-cache/voices/`, and checks each file against the SHA-256
-  hashes in `data/demo-video/voices.toml`. If a file does not match, it is deleted.
-- **The browser**: the Chromium that Playwright uses for `make demo-ui`.
+```bash
+uv tool install --python 3.12 piper-tts==1.9.0
+```
 
-## The voices and their licences
+```bash
+uv tool update-shell
+```
 
-Each voice's licence comes from its training data, as stated in the voice's model card.
-The voices repository itself is MIT-licensed. Both licences below allow commercial use.
+Open a new Terminal window, then check it:
 
-| Language | Voice | Training data and licence | What you must do |
-|---|---|---|---|
-| English | `en_US-ljspeech-high` (US English, female) | LJ Speech dataset, public domain | nothing; a credit is courteous |
-| French | `fr_FR-siwis-medium` (France French, female) | SIWIS French Speech Synthesis Database, CC BY 4.0. Fine-tuned from the Hi-Fi TTS reader 92 base model, also CC BY 4.0 | give credit (wording below) |
+```bash
+piper --version
+```
 
-Notes on the choice:
+This should print `piper 1.9.0`.
 
-- There is no Canadian-French Piper voice. The French voice is from France.
-- These voices were rejected because their licences do not allow commercial use or add
-  conditions: en_GB-alan (all rights reserved, not for commercial use), en_US-ryan
-  (CC BY-NC-SA), en_US-lessac (Blizzard licence), fr_FR-tom (AGPLv3) and fr_FR-upmc
-  (CC BY-SA).
-- Acceptable alternatives, if you want a different sound: en_GB-cori-high (public domain),
-  en_US-libritts_r-medium (CC BY 4.0), fr_FR-mls-medium (CC BY 4.0) and fr_FR-gilles-low
-  (CC0, lower quality). To switch, add the voice to `voices.toml` with its hashes and
-  change `voice =` in the script.
+Install the hub's Python packages and the browser the recorder uses:
 
-**Credit for the video description** (needed for the French voice):
+```bash
+make setup
+```
 
-> Synthetic narration made with Piper. English voice: en_US-ljspeech-high (LJ Speech
-> dataset, public domain). French voice: fr_FR-siwis-medium (SIWIS French Speech Synthesis
-> Database, CC BY 4.0; Hi-Fi TTS reader 92 base model, CC BY 4.0).
+```bash
+uv run playwright install chromium
+```
 
-**Say that the voice is synthetic.** Put a line like this in the video's description
-wherever you publish it:
+**2. Download the voices (once).** This is the only step that goes online:
 
-> The narration is a synthetic (computer-generated) voice. / La narration est une voix
-> de synthèse (générée par ordinateur).
+```bash
+make demo-video-voices
+```
 
-## Making the video
+**3. Start the hub with its demo data.** Start Docker Desktop first.
 
 ```bash
 make demo-all
 ```
 
+**4. Add your own scene 5** (see "Scene 5" below), for example:
+
+```bash
+mkdir -p demo-video-input
+```
+
+```bash
+cp ~/Movies/servicenow-demo.mov demo-video-input/scene-5.mov
+```
+
+**5. Build both videos:**
+
 ```bash
 make demo-video
 ```
 
-`make demo-video` does the following, in order:
+It takes about 15 minutes. The videos are written to `demo-video-output/`.
 
-1. **Checks before it starts.** The hub must answer at http://127.0.0.1:8004, Piper and
-   both voices must be installed, and the reviewer must have at least one open finding
-   per language.
-2. **Prepares the hub.** It adds the fictional DEMO systems to the hub's inventory as the
-   live ServiceNow demo reads them. This uses an in-process mock; no real instance is
-   contacted. With them, the fictional presenter (Pat Presenter) sees the nine affected
-   DEMO systems in scene 4, ranked with DEMO-SYS-009 (no impact level) first and the
-   retired one left out. The other fictional systems stay in the inventory.
-3. **Makes the narration.** One audio file per scene, and measures how long each is.
-4. **Records each scene in the hub.** The window is 1920x1080 at about 115% zoom. A
-   yellow cursor moves slowly and shows a red ring on each click. The actions are paced
-   to fit inside the scene's narration. If they finish early, the last frame is held.
-   Off camera, the recorder signs in as the scene's fictional person.
-5. **Puts it together.** Title card, scenes and end card are joined; the sound level is
-   normalised; the subtitles are written and drawn into the second copy.
+To build again later, re-run `make demo-all` first if the build says no open findings are
+left (see "Scene 6" below).
+
+**What was tested, and what was not.** These steps were run on Linux, not on a Mac:
+
+- installing `piper-tts==1.9.0` with the command above;
+- `make demo-video-voices`, with hashes checked;
+- `make demo-video` against a running hub, giving both full videos.
+
+For the Mac itself, it was checked that piper-tts 1.9.0 and all its dependencies
+(onnxruntime among them) have ready-built wheels for macOS on Apple silicon. Not tried on
+a Mac:
+
+- Homebrew's ffmpeg build (hence the check above);
+- the recording against the Docker Compose hub. In the test run, the hub's services ran
+  without Docker and the access tokens came from a keys folder (`GOVHUB_KEYS_DIR`). On
+  your Mac they come from the running control-centre container, as for
+  `make demo-servicenow`.
+
+The fonts differ on a Mac: cards and subtitles use Helvetica Neue or Arial where the
+Linux build uses DejaVu Sans.
+
+## What you get
+
+All output goes to `demo-video-output/`, which git ignores.
+
+| File | What it is |
+|---|---|
+| `EGCS-GovHub-demo-EN.mp4` | English video, 1080p H.264, no subtitles drawn in |
+| `EGCS-GovHub-demo-EN-subtitled.mp4` | the same video, with the subtitles drawn in |
+| `EGCS-GovHub-demo-EN.srt`, `.vtt` | the subtitles as separate files, for players and web pages |
+| `EGCS-GovHub-demo-FR.mp4`, `-subtitled.mp4`, `.srt`, `.vtt` | the same four files in French |
+
+At the end, the build prints each language's total length. The last full build, using the
+title card for scene 5, gave LENGTHS.
+
+The video is, in order:
+
+1. a title card: "Canadian AI Governance Hub: prototype demo, EGCS Group" and "All data
+   shown is fictional" (5 seconds);
+2. the eight scenes;
+3. an end card (8 seconds) with:
+   - a contact placeholder. Fill it in under `end_card` in the script files;
+   - the voice credit (see "Voices and licences").
+
+The sound level of the whole video is normalised (EBU R128, -16 LUFS).
+
+## Piper: version and licence
+
+The build uses **piper-tts 1.9.0** (from github.com/OHF-Voice/piper1-gpl). Its licence is
+**GPL-3.0-or-later**, as its package metadata states.
+
+Piper is an external tool, used the way ffmpeg is:
+
+- it is not a dependency of the hub, not in `uv.lock`, and never shipped with the hub;
+- `make demo-video` only runs the `piper` program. It finds it on your PATH, or at
+  `PIPER=/path/to/piper`.
+
+The GPL covers the program, not the audio it makes.
+
+The older piper-tts 1.2.0 (MIT) is **not** used. Its phoneme component (piper-phonemize)
+has no ready-built packages for macOS on Apple silicon, nor for Python 3.12 on Linux, so
+it does not install on either machine.
+
+At the start of each build, the build prints the Piper version it found, and warns if it
+is not 1.9.
+
+## Voices and licences
+
+The voices come from the rhasspy/piper-voices repository on Hugging Face. That repository
+states the MIT licence. The build pins one revision of it and checks every file against
+the SHA-256 hashes in `data/demo-video/voices.toml`.
+
+Each voice is also bound by the licence of the recordings it was trained on. These were
+checked on the dataset owners' own pages on 2026-12-05.
+
+| | English | French |
+|---|---|---|
+| Voice | `en_US-ljspeech-high`: **US English**, female | `fr_FR-siwis-medium`: **France French**, female |
+| Trained on | the LJ Speech Dataset (keithito.com/LJ-Speech-Dataset): **public domain**. The page says "you may use it without attribution". | the SIWIS French Speech Synthesis Database (J. Yamagishi, P.-E. Honnet, P. N. Garner, A. Lazaridis; University of Edinburgh; doi:10.7488/ds/1705). Its README says it is "usable for any purpose, under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence". |
+| Base model | (trained from scratch) | fine-tuned from a model trained on the Hi-Fi Multi-Speaker English TTS Dataset (Bakhturina et al., 2021; openslr.org/109): **CC BY 4.0** |
+| Commercial use | allowed | allowed, **with attribution** |
+| Credit | not required. The English end card gives one anyway, as a courtesy. | **required**. The French end card gives it. |
+
+**There is no Canadian-French voice in Piper**, so the French narration has a France
+French accent. The English voice is American. Your own recording can replace the voice
+of any scene, and your own clip can replace the picture of any scene (see "Using your own
+recordings").
+
+Voices rejected because their licences forbid commercial use or add conditions:
+
+- en_GB-alan: all rights reserved, not for commercial use;
+- en_US-ryan: CC BY-NC-SA;
+- en_US-lessac: Blizzard licence;
+- fr_FR-tom: AGPLv3;
+- fr_FR-upmc: CC BY-SA.
+
+### The credit
+
+The end card of each video carries its own voice's credit (`credits` in the script files).
+
+**English video:**
+
+> Narration: synthetic voice, made with Piper (open source). Voice en_US-ljspeech-high,
+> trained on the LJ Speech Dataset (Keith Ito and Linda Johnson, public domain).
+
+**French video** (required wording, in French; the French is an unverified draft like the
+rest of the French script):
+
+> Narration : voix de synthèse, produite avec Piper (logiciel libre). Voix
+> fr_FR-siwis-medium, entraînée sur la base SIWIS French Speech Synthesis Database
+> (J. Yamagishi, P.-E. Honnet, P. N. Garner, A. Lazaridis, Université d'Édimbourg,
+> doi:10.7488/ds/1705), CC BY 4.0, à partir d'un modèle entraîné sur le Hi-Fi
+> Multi-Speaker English TTS Dataset (E. Bakhturina et coll., 2021), CC BY 4.0. Licence :
+> creativecommons.org/licenses/by/4.0
+
+If you replace every French scene's voice with your own recording, the SIWIS credit is
+no longer needed. Remove it from `end_card` in `script.fr.toml`.
+
+### Suggested lines for the video description
+
+Say that the voice is synthetic, and repeat the credit where the video is published:
+
+> The narration is a synthetic (computer-generated) voice made with Piper. English voice:
+> en_US-ljspeech-high, trained on the LJ Speech Dataset (public domain). French voice:
+> fr_FR-siwis-medium, trained on the SIWIS French Speech Synthesis Database (Yamagishi,
+> Honnet, Garner, Lazaridis; University of Edinburgh; doi:10.7488/ds/1705), CC BY 4.0,
+> fine-tuned from a model trained on the Hi-Fi Multi-Speaker English TTS Dataset
+> (Bakhturina et al., 2021), CC BY 4.0 (creativecommons.org/licenses/by/4.0). All data
+> shown is fictional.
+>
+> La narration est une voix de synthèse (générée par ordinateur) produite avec Piper.
+> Toutes les données présentées sont fictives.
+
+## What `make demo-video` does
+
+1. **Checks before it starts.**
+   - the hub answers at http://127.0.0.1:8004;
+   - ffmpeg has what the build needs;
+   - Piper and both voices are installed;
+   - the reviewer has at least one open finding per language.
+2. **Prepares the hub.** It adds the fictional DEMO systems to the hub's inventory, as the
+   live ServiceNow demo reads them. They come from an in-process mock; no real instance
+   is contacted. The other fictional systems stay.
+
+   With the DEMO systems added, the fictional presenter (Pat Presenter) sees what scene
+   4's narration describes:
+   - the nine affected DEMO systems;
+   - DEMO-SYS-009 (no impact level) ranked first;
+   - the retired system left out.
+3. **Makes the narration.** One audio file per scene, and it measures how long each is.
+4. **Records each scene in the hub.**
+   - The window is 1920x1080 at about 115% zoom.
+   - A yellow cursor moves slowly and shows a red ring on each click.
+   - The actions are paced to end with the scene's narration. If they finish early, the
+     last frame is held. If they run late, the scene is lengthened and the build says so.
+   - Off camera, the recorder signs in as the scene's fictional person.
+5. **Puts it together.** It joins the cards and scenes, normalises the sound, writes the
+   subtitles, and draws them into the second copy.
 
 To build only one language, or only some scenes:
 
@@ -127,82 +268,100 @@ make demo-video LANG_ONLY=en
 make demo-video SCENES=3,4
 ```
 
-**Scene 6 uses up one finding each time.** The reviewer records a real decision in the
-local hub, which is the point of the scene. The review queue starts with about fifteen open
-findings. When none is left, the build stops before recording and says so. Start again
-from a fresh hub with `make demo-all`.
+**Scene 6 uses up one finding per language each time.** The reviewer records a real
+decision in the local hub, which is the point of the scene. The queue starts with about
+fifteen open findings. When none is left, the build stops before recording and says so.
+To start again from a fresh hub, run `make demo-all`.
 
-**What the recorder can see.** The browser may only reach http://127.0.0.1:8004. Every
-request to any other address is blocked, scripts can only open paths on the hub, and the
-recording stops if the page ever leaves the hub. The hub runs in demo mode with fictional
-people, so no password, token or key appears on screen.
+**What the recorder can see.**
+
+- The browser may only reach http://127.0.0.1:8004. Every request to any other address
+  is blocked.
+- Scripts can only open paths on the hub.
+- The recording stops if the page ever leaves the hub.
+
+The hub runs in demo mode with fictional people, so no password, token or key appears on
+screen.
 
 ## Scene 5: the real ServiceNow instance (you supply it)
 
-Scene 5 shows the live ServiceNow demo (docs/demo-servicenow.md). The recorder cannot go
-there: it only ever opens the local hub. You record it yourself and drop the file in:
+Scene 5 shows the live ServiceNow demo (docs/demo-servicenow.md). The recorder only ever
+opens the local hub, so you record this scene yourself:
 
 - `demo-video-input/scene-5.mov` or `demo-video-input/scene-5.mp4`: a screen recording,
-  any size. If it is longer than the narration, it is trimmed. If it is shorter, it is
-  slowed down to fit. Its own sound is dropped.
-- or `demo-video-input/scene-5.png`: a screenshot. The video pans slowly across it for
-  the length of the narration.
+  any size. If it is longer than the narration it is trimmed; if shorter, it is slowed
+  down to fit. Its own sound is dropped.
+- or `demo-video-input/scene-5.png`: a screenshot. The video pans slowly across it for the
+  length of the narration.
 
 If neither file is there, scene 5 is a plain title card ("Live ServiceNow tasks: see the
 live demo") for the length of the narration.
 
 Nothing is blurred automatically. **Before you add your clip, check that it shows no
-secret**: no password, no instance name you would rather keep private, no personal email
+secret:** no password, no instance name you would rather keep private, no personal email
 address and no real records. Show only DEMO records.
 
-How to record it: run `make demo-servicenow` and open the DEMO tasks list on your
-instance. Record a slow scroll through the nine DEMO tasks: priority, group, English and
-French text. Scene 5's narration (about 28 seconds) gives the length to aim for.
+How to record it:
 
-## Using your own voice for any scene
+1. Run `make demo-servicenow`.
+2. Open the DEMO tasks list on your instance.
+3. Record a slow scroll through the nine DEMO tasks, showing priority, group, and the
+   English and French text.
 
-Put a recording at `demo-video-input/voice-<scene>.m4a` (`.wav` or `.mp3` also work), for
-example `voice-3.m4a` for scene 3. It replaces the synthetic voice for that scene, in
-every language you build. Build one language at a time if your recordings differ by
-language. The video is paced to your recording's length. The subtitles still come from
-the script text, so read the script as written.
+Scene 5's narration lasts about 25 seconds.
+
+## Using your own recordings (any scene)
+
+- **Your voice:** `demo-video-input/voice-<scene>.m4a` (`.wav` or `.mp3` also work), for
+  example `voice-3.m4a` for scene 3. It replaces the synthetic voice for that scene, in
+  every language you build, so build one language at a time if your recordings differ by
+  language. The scene is paced to your recording's length. The subtitles still come from
+  the script text, so read the script as written.
+- **Your picture:** `demo-video-input/scene-<n>.mov`, `.mp4` or `.png` replaces the
+  recording of scene `<n>`, handled the same way as scene 5.
 
 ## Changing the script and rebuilding
 
 The script is data:
 
 - `data/demo-video/script.en.toml`: English, final.
-- `data/demo-video/script.fr.toml`: French, a **draft translation that is not verified**
-  and needs a translator's review. While its `status` is not `final`, the French title
-  card says "Traduction provisoire, non vérifiée".
+- `data/demo-video/script.fr.toml`: French. This is a **draft translation that is not
+  verified** and needs a translator's review. While its `status` is not `final`, the
+  French title card says "Traduction provisoire, non vérifiée".
 
 Each `[[scene]]` has:
 
 - `id` and `title`;
-- `narration`: the text read aloud and used for the subtitles, word for word;
-- `actions`: what happens on screen, for example `click`, `fill`, `highlight`, `scroll` or
+- `narration`: the text that is read aloud and used for the subtitles, word for word;
+- `actions`: what happens on screen, such as `click`, `fill`, `highlight`, `scroll` or
   `pause`. The header of `script.en.toml` lists them all. Labels are the hub's own UI
-  strings in that language;
-- `setup`: actions done before the scene starts recording, off camera, such as signing in
-  as the right fictional person.
+  strings in that language.
+- `setup`: what is done off camera before the scene, such as signing in as the right
+  fictional person.
 
-After an edit, run `make demo-video` again. You can rebuild one scene with `SCENES=<n>`,
-but the output then gets a `-scenes-<n>` suffix and is not the whole video.
+After an edit, run `make demo-video` again. With `SCENES=<n>` the output is named
+`-scenes-<n>` and is not the whole video.
 
-Checks on the script, in `make test`:
+Checks on the script, run by `make test`:
 
 - both files parse;
 - every scene has narration, and every scene except 5 has actions;
 - the French scenes match the English ones action for action;
 - every label is a real UI string in that language;
+- the end cards carry the voice credits;
 - the subtitles fit two lines of 42 characters and follow the audio without overlapping;
 - the URL guard refuses anything outside the hub;
-- the French uses the terminology list's French for every term the English mentions. The
-  same check also runs in `make terminology`.
+- the French uses the terminology list's French for every term the English mentions
+  (also in `make terminology`).
 
-Pacing settings live in `scripts/demo_video/record.py`: the zoom, the lead-in and hold
-around each scene (`LEAD`, `TAIL`), and how long each kind of action takes. Voice speed
-is set by `length_scale` in `voices.toml`; higher is slower.
+Pacing settings live in `scripts/demo_video/record.py`:
+
+- zoom;
+- the short pause before and after each scene (`LEAD`, `TAIL`);
+- how long each kind of action takes.
+
+Voice speed is `length_scale` in `voices.toml` (higher is slower; 1.0 is the voice's
+natural pace).
 
 ## Smoke test
 
@@ -210,7 +369,12 @@ is set by `length_scale` in `voices.toml`; higher is slower.
 make demo-video-smoke
 ```
 
-The smoke test records scene 1 in English, with silence in place of the voice. It needs
-the hub running, but no voice model and no network. It checks that both videos, the
-`.srt` and the `.vtt` were made, and that the video is 1080p H.264 with sound. Outside
-this target it is skipped, so CI never runs it.
+It records scene 1 in English with silence instead of the voice. It needs the hub
+running, but no voice model and no network.
+
+It checks that:
+
+- both videos, the `.srt` and the `.vtt` were made;
+- the video is 1080p H.264 with sound.
+
+Outside this command the smoke test is skipped, so CI never runs it.

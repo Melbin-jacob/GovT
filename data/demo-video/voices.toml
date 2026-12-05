@@ -11,8 +11,8 @@ url = "https://huggingface.co/rhasspy/piper-voices/resolve/{revision}/{path}"
 language = "English (US)"
 dataset = "LJ Speech (keithito.com/LJ-Speech-Dataset)"
 licence = "Public domain (LJ Speech dataset); commercial use allowed"
-attribution = "Voice: Piper en_US-ljspeech-high, trained on the LJ Speech dataset (public domain)."
-length_scale = 1.2
+attribution = "Not required (public domain); the English end card credits it as a courtesy."
+length_scale = 1.08
 files = [
   { path = "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx", size = 114199011, sha256 = "5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a" },
   { path = "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx.json", sha256 = "7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14" },
@@ -21,10 +21,10 @@ files = [
 
 [voice.fr_FR-siwis-medium]
 language = "French (France); no Canadian-French Piper voice exists"
-dataset = "SIWIS French Speech Synthesis Database (datashare.is.ed.ac.uk/handle/10283/2353)"
+dataset = "SIWIS French Speech Synthesis Database (Yamagishi, Honnet, Garner, Lazaridis; University of Edinburgh; doi:10.7488/ds/1705)"
 licence = "CC BY 4.0 (SIWIS dataset; fine-tuned from the Hi-Fi TTS reader 92 base model, CC BY 4.0); commercial use allowed with attribution"
-attribution = "Voix : Piper fr_FR-siwis-medium, entraînée sur la base SIWIS (CC BY 4.0) / Voice: Piper fr_FR-siwis-medium, trained on the SIWIS database (CC BY 4.0)."
-length_scale = 1.12
+attribution = "Required (CC BY 4.0): the French end card's credits (script.fr.toml) and the video description (docs/demo-video.md)."
+length_scale = 1.0
 files = [
   { path = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx", size = 63221984, sha256 = "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef" },
   { path = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json", sha256 = "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43" },

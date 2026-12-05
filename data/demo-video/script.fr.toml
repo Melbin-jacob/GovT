@@ -16,12 +16,18 @@ ui = "fr"
 
 [title_card]
 lines = ["Carrefour canadien de gouvernance de l'IA : démonstration du prototype, EGCS Group", "Toutes les données présentées sont fictives"]
-seconds = 6.0
+seconds = 5.0
 draft_line = "Traduction provisoire, non vérifiée"
 
 [end_card]
 lines = ["EGCS Group", "Contact : [nom] · [courriel] · [site Web]", "Toutes les données présentées sont fictives"]
-seconds = 6.0
+seconds = 8.0
+# Voice credit, required: the SIWIS database and the Hi-Fi TTS dataset are CC BY 4.0
+# (docs/demo-video.md). Kept in French on the French card; the wording is a draft too.
+credits = [
+  "Narration : voix de synthèse, produite avec Piper (logiciel libre).",
+  "Voix fr_FR-siwis-medium, entraînée sur la base SIWIS French Speech Synthesis Database (J. Yamagishi, P.-E. Honnet, P. N. Garner, A. Lazaridis, Université d'Édimbourg, doi:10.7488/ds/1705), CC BY 4.0, à partir d'un modèle entraîné sur le Hi-Fi Multi-Speaker English TTS Dataset (E. Bakhturina et coll., 2021), CC BY 4.0. Licence : creativecommons.org/licenses/by/4.0",
+]
 
 [scene5_card]
 lines = ["Tâches ServiceNow en direct", "voir la démonstration en direct"]

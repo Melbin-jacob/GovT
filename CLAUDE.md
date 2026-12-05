@@ -279,9 +279,10 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   runs only via `make demo-video-smoke`). Outputs, presenter inputs and voices are gitignored.
 - The English narration is the project owner's wording; the French script is a draft by an
   assistant, unverified, and must keep the terminology list's French (`make terminology`).
-- Voices: Piper as an external program only (never in uv.lock); voice models pinned by
+- Voices: Piper 1.9.0 as an external program only (never in uv.lock); voice models pinned by
   SHA-256 in `voices.toml`, with licences that allow commercial use (recorded in
-  docs/demo-video.md). No cloud speech service, no music.
+  docs/demo-video.md); the French voice (CC BY 4.0) is credited on the end card. No cloud
+  speech service, no music; never pad the video to reach a length.
 - The recorder never shows anything outside http://127.0.0.1:8004 (requests blocked,
   paths only, page URL checked after every action). Scene 5 (real ServiceNow) is supplied
   by the presenter; nothing is blurred automatically.

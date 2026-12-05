@@ -318,3 +318,36 @@ def test_smoke_scene_1_offline(tmp_path: Path) -> None:
     )
     expected = script.title_card.seconds + script.end_card.seconds
     assert seconds > expected + len(script.scene(1).narration) / 15.0
+
+
+# --- credits and the presenter's own material ------------------------------------------
+
+
+def test_end_cards_credit_the_voice_and_its_data() -> None:
+    """CC BY 4.0 (SIWIS, Hi-Fi TTS) requires attribution: the French end card gives it.
+    LJ Speech is public domain; the English card credits it anyway, as a courtesy."""
+    fr = " ".join(load("fr").end_card.credits)
+    for needed in ("fr_FR-siwis-medium", "SIWIS", "10.7488/ds/1705", "Hi-Fi", "CC BY 4.0",
+                   "creativecommons.org/licenses/by/4.0", "synthèse"):  # fmt: skip
+        assert needed in fr, needed
+    en = " ".join(load("en").end_card.credits)
+    for needed in ("en_US-ljspeech-high", "LJ Speech", "public domain", "synthetic"):
+        assert needed in en, needed
+    voices = tomllib.loads((ROOT / "data/demo-video/voices.toml").read_text("utf-8"))["voice"]
+    assert "CC BY 4.0" in voices["fr_FR-siwis-medium"]["licence"]
+    assert "Public domain" in voices["en_US-ljspeech-high"]["licence"]
+
+
+def test_presenter_clip_replaces_any_scene(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from demo_video import assemble, voice
+
+    monkeypatch.setattr(assemble, "INPUT", tmp_path)
+    monkeypatch.setattr(voice, "INPUT", tmp_path)
+    assert assemble.supplied(3) is None
+    (tmp_path / "scene-3.png").write_bytes(b"x")
+    (tmp_path / "scene-3.mp4").write_bytes(b"x")
+    assert assemble.supplied(3) == tmp_path / "scene-3.mp4"  # a video wins over a screenshot
+    assert assemble.supplied(5) is None
+    (tmp_path / "voice-2.m4a").write_bytes(b"x")
+    assert voice.override(load("en").scene(2)) == tmp_path / "voice-2.m4a"
+    assert voice.override(load("en").scene(1)) is None

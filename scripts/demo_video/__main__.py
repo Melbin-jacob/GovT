@@ -10,7 +10,9 @@ Usage (PYTHONPATH=scripts uv run python -m demo_video ...):
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -25,7 +27,28 @@ from .voice import CACHE, download, narrate, piper_binary, verify, voice_config
 
 OUTPUT = ROOT / "demo-video-output"
 WORK = ROOT / "demo-video-cache/work"
-TARGET = (210.0, 270.0)  # 3.5 to 4.5 minutes
+TARGET = (195.0, 270.0)  # about 3:15 to 4:30; never padded to reach it
+
+
+def ffmpeg_problems() -> list[str]:
+    """What this ffmpeg lacks for the build (Homebrew and distribution builds differ)."""
+    if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+        return ["ffmpeg and ffprobe must be installed"]
+
+    def listing(kind: str) -> str:
+        argv = ["ffmpeg", "-hide_banner", kind]
+        return subprocess.run(argv, capture_output=True, text=True, check=False).stdout  # noqa: S603
+
+    filters, encoders = listing("-filters"), listing("-encoders")
+    problems = []
+    if not re.search(r"\bsubtitles\b", filters):
+        problems.append("no 'subtitles' filter (ffmpeg built without libass)")
+    if not re.search(r"\blibx264\b", encoders):
+        problems.append("no libx264 encoder")
+    for name in ("loudnorm", "tpad", "apad", "adelay"):
+        if not re.search(rf"\b{name}\b", filters):
+            problems.append(f"no '{name}' filter")
+    return problems
 
 
 def _hub_up() -> bool:
@@ -60,11 +83,11 @@ def build_language(script: Script, scenes: list[int], out_dir: Path, *, stand_in
         for scene in chosen:
             n = voices[scene.id]
             seg = work / f"seg-{scene.id:02d}.mp4"
-            if scene.supplied:
-                source = assemble.supplied_scene5()
+            source = assemble.supplied(scene.id)
+            if source or scene.supplied:
                 if source:
-                    assemble.scene5_segment(source, n.path, n.seconds, seg)
-                    print(f"  scene 5: {source.name} (supplied by the presenter)")
+                    assemble.supplied_segment(source, n.path, n.seconds, seg)
+                    print(f"  scene {scene.id}: {source.name} (supplied by the presenter)")
                 else:
                     card = assemble.card_png(rec.card_page, script.scene5_card, work / "scene5.png")
                     assemble.still(card, n.seconds + LEAD + TAIL, seg, voice=n.path)
@@ -135,6 +158,9 @@ def main(argv: list[str]) -> int:
     scenes = [int(x) for x in args.scenes.split(",") if x.strip()] or every
     if unknown := set(scenes) - set(every):
         parser.error(f"no scene {sorted(unknown)}")
+    if problems := ffmpeg_problems():
+        print("ffmpeg: " + "; ".join(problems) + " (see docs/demo-video.md)", file=sys.stderr)
+        return 1
     if not args.stand_in_voice:
         if not piper_binary():
             print(
@@ -149,6 +175,12 @@ def main(argv: list[str]) -> int:
                     file=sys.stderr,
                 )
                 return 1
+        version = subprocess.run(  # noqa: S603 - the Piper program found above
+            [str(piper_binary()), "--version"], capture_output=True, text=True, check=False
+        ).stdout.strip()
+        print(f"Piper: {version or 'version unknown'} ({piper_binary()})")
+        if not version.startswith("piper 1.9"):
+            print("  note: docs/demo-video.md uses piper-tts 1.9.0; others may sound different")
     if 6 in scenes:
         from .prepare import open_findings
 
@@ -170,7 +202,7 @@ def main(argv: list[str]) -> int:
     print()
     for lang, seconds in totals.items():
         target = TARGET[0] <= seconds <= TARGET[1]
-        note = "" if target or len(scenes) < len(every) else "  (outside the 3.5-4.5 min target)"
+        note = "" if target or len(scenes) < len(every) else "  (outside the 3:15-4:30 range)"
         print(f"{lang.upper()}: {_minutes(seconds)} ({seconds:.1f} s){note}")
     print(f"Output in {args.out}/")
     return 0

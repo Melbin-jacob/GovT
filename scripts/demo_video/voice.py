@@ -166,7 +166,7 @@ def narrate(script: Script, scene: Scene, work: Path, *, stand_in: bool = False)
             "--length-scale",
             str(config.get("length_scale", 1.0)),
             "--sentence-silence",
-            "0.6",
+            "0.4",
         ],
         input=scene.narration,
         capture_output=True,
