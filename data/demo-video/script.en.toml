@@ -1,0 +1,163 @@
+# Demo video script, English (Milestone 13). Built by `make demo-video` (docs/demo-video.md).
+#
+# One [[scene]] per scene, in order: id, title, the narration (spoken by the synthetic
+# voice and used for the subtitles, word for word), and the screen actions recorded in the
+# hub at http://127.0.0.1:8004 (nothing else may be opened). `setup` actions run before
+# the scene's recording starts (not shown). Scene 5 is supplied by the presenter
+# (demo-video-input/scene-5.*) or shown as a title card.
+#
+# Actions (each is paced to fit the scene's narration; the last frame is held if they end
+# early). Labels are the hub's English UI strings.
+#   goto        path                    open a hub page (a path on 127.0.0.1:8004 only)
+#   click       role + name | selector  move the cursor slowly there and click
+#   select      label + value           choose an option in a labelled list
+#   check       label                   tick a labelled radio button or checkbox
+#   fill        label + text            type into a labelled field, a key at a time
+#   point       selector                move the cursor to an element and rest there
+#   highlight   selector                outline an element (scrolled into view) and point at it
+#   scroll      selector                scroll an element smoothly into view
+#   act_as      user                    switch the fictional person ("Acting as", demo mode)
+#   open_finding                        open the first open finding in the review queue
+#   pause       seconds                 wait (sets the rhythm; scaled with the other actions)
+
+lang = "en"
+status = "final"
+voice = "en_US-ljspeech-high"
+ui = "en"
+
+[title_card]
+lines = ["Canadian AI Governance Hub: prototype demo, EGCS Group", "All data shown is fictional"]
+seconds = 6.0
+
+[end_card]
+lines = ["EGCS Group", "Contact: [name] · [email] · [website]", "All data shown is fictional"]
+seconds = 6.0
+
+[scene5_card]
+lines = ["Live ServiceNow tasks", "see the live demo"]
+
+[[scene]]
+id = 1
+title = "Opening"
+narration = """This is the Canadian AI Governance Hub, a working prototype by EGCS Group for the \
+Shared Services Canada AI governance challenge. Everything you'll see uses fictional policy \
+text, systems and people. The hub's job is simple to say: when an AI rule changes, find \
+every system it affects, get the right people to act, and keep a record nobody can quietly \
+change."""
+setup = [{ do = "act_as", user = "demo-presenter-01" }, { do = "goto", path = "/en/" }]
+actions = [
+  { do = "pause", seconds = 2.0 },
+  { do = "highlight", selector = "nav" },
+  { do = "pause", seconds = 2.0 },
+  { do = "point", selector = "main h1" },
+  { do = "pause", seconds = 3.0 },
+  { do = "scroll", selector = "main ul, main ol" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 2
+title = "The problem"
+narration = """Today, departments track AI compliance by hand, in spreadsheets and email. When a \
+directive changes, staff reread it, hunt for affected systems and redo assessments one by \
+one. Let's watch one change go through the hub instead."""
+actions = [
+  { do = "click", role = "link", name = "5. System inventory" },
+  { do = "pause", seconds = 2.0 },
+  { do = "scroll", selector = "table" },
+  { do = "pause", seconds = 2.0 },
+  { do = "point", selector = "table tbody tr:last-child" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 3
+title = "The rule change"
+narration = """Here are two versions of a fictional directive, compared clause by clause. The hub \
+tells real changes apart from renumbering and typography. Most importantly, it flags \
+obligation words. Here, 'should' became 'must'. That check is plain code, not AI, so a \
+'must' can never silently become a 'should'."""
+actions = [
+  { do = "click", role = "link", name = "1. Policy change" },
+  { do = "select", label = "Older version", value = "2023-01-01" },
+  { do = "select", label = "Newer version", value = "2025-01-01" },
+  { do = "click", role = "button", name = "Compare" },
+  { do = "pause", seconds = 3.0 },
+  { do = "highlight", selector = "tr[data-flags^=\"obligation-change\"]" },
+  { do = "pause", seconds = 5.0 },
+]
+
+[[scene]]
+id = 4
+title = "Impact report"
+narration = """The hub now finds every AI system the change touches. Nine systems are affected, \
+ranked by impact level. This one has no impact level recorded, so the hub treats it as \
+the highest risk until its owner fills it in. The retired system is left out \
+automatically. Below, it estimates the reviewer hours each team will need this week."""
+actions = [
+  { do = "click", role = "link", name = "See the impact of this change" },
+  { do = "scroll", selector = "table[data-table=systems]" },
+  { do = "pause", seconds = 2.0 },
+  { do = "highlight", selector = "table[data-table=systems] tbody tr:first-child" },
+  { do = "pause", seconds = 4.0 },
+  { do = "scroll", selector = "table[data-table=capacity]" },
+  { do = "highlight", selector = "table[data-table=capacity]" },
+  { do = "pause", seconds = 3.0 },
+]
+
+[[scene]]
+id = 5
+title = "Into ServiceNow"
+narration = """This is a real ServiceNow developer instance. The hub read the inventory from \
+ServiceNow and created one task per affected system, in English and French. Priority \
+follows impact level: critical for the highest risk, low for the lowest. Each task went to \
+the owning team's group, and the hub read every task back to confirm ServiceNow actually \
+stored it."""
+actions = []  # supplied by the presenter: demo-video-input/scene-5.(mov|mp4|png)
+
+[[scene]]
+id = 6
+title = "A human decides"
+narration = """AI can draft a finding, but it never decides. A reviewer opens the finding, sees \
+the cited clause and evidence, and records one of five decisions with a reason. The \
+review is timed, and the remediation becomes a standard plan-of-action record."""
+setup = [{ do = "act_as", user = "demo-reviewer-01" }, { do = "goto", path = "/en/review" }]
+actions = [
+  { do = "pause", seconds = 1.5 },
+  { do = "open_finding", start = "Start review" },
+  { do = "check", label = "Accept with remediation" },
+  { do = "fill", label = "Reason or note", text = "Register lacks the firmware version." },
+  { do = "fill", label = "Remediation to do", text = "Add it to the register." },
+  { do = "fill", label = "Remediation due date", text = "2027-02-26" },
+  { do = "click", role = "button", name = "Record decision" },
+  { do = "highlight", selector = "[role=status]" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 7
+title = "Tamper-proof log"
+narration = """Every decision goes into a hash-chained log, one chain per department. Verifying it \
+checks the chain and compares it against copies kept outside the database, including in \
+ServiceNow. If anyone altered a past decision, this would show it."""
+actions = [
+  { do = "click", role = "link", name = "See the decision log" },
+  { do = "pause", seconds = 1.5 },
+  { do = "click", role = "button", name = "Verify the log" },
+  { do = "highlight", selector = "#verify-result" },
+  { do = "pause", seconds = 4.0 },
+]
+
+[[scene]]
+id = 8
+title = "Close"
+narration = """The whole hub works in both official languages. It runs on Kubernetes or \
+OpenShift, keeps data in open formats, and by default no policy text or evidence leaves \
+the department's own deployment. Thank you for watching."""
+actions = [
+  { do = "click", role = "link", name = "Français" },
+  { do = "pause", seconds = 4.0 },
+  { do = "click", role = "link", name = "English" },
+  { do = "goto", path = "/en/" },
+  { do = "pause", seconds = 3.0 },
+]

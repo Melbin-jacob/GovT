@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Terminology check (claim TR-5): French catalog text and French UI strings against
-data/terminology/terminology-en-fr.csv. Run by `make check` (target `terminology`).
+"""Terminology check (claim TR-5): French catalog text, French UI strings and the demo
+video's French narration against data/terminology/terminology-en-fr.csv. Run by
+`make check` (target `terminology`).
 
 How a term is checked: every French text is paired with its English counterpart (the same
-control and part in the EN and FR catalogs; the same key in the EN and FR locale files).
+control and part in the EN and FR catalogs; the same key in the EN and FR locale files; the
+same scene in the EN and FR demo video scripts).
 Where the English mentions a term, the French should use the term's French.
 
 - Official terms (and any term a translator has decided): FAIL when the English mentions
@@ -165,8 +167,22 @@ def _locale_texts() -> Iterator[Text]:
             )
 
 
+def _video_texts() -> Iterator[Text]:
+    """The demo video's narration (data/demo-video/script.{en,fr}.toml), scene by scene."""
+    en, fr = (tomllib.loads((ROOT / f"data/demo-video/script.{lang}.toml").read_text("utf-8"))
+              for lang in ("en", "fr"))  # fmt: skip
+    fr_scenes = {s["id"]: s for s in fr.get("scene", [])}
+    for scene in en.get("scene", []):
+        other = fr_scenes.get(scene["id"], {})
+        for key in ("title", "narration"):
+            yield Text(f"video scene {scene['id']} {key}", scene.get(key, ""), other.get(key, ""))
+    for card in ("title_card", "end_card", "scene5_card"):
+        yield Text(f"video {card}", " / ".join(en.get(card, {}).get("lines", [])),
+                   " / ".join(fr.get(card, {}).get("lines", [])))  # fmt: skip
+
+
 def texts() -> list[Text]:
-    return [t for t in (*_catalog_texts(), *_locale_texts()) if t.fr]
+    return [t for t in (*_catalog_texts(), *_locale_texts(), *_video_texts()) if t.fr]
 
 
 @dataclass

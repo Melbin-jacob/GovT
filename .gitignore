@@ -30,6 +30,11 @@ demo-assessment-output/
 accuracy-output/
 real-run-output/
 
+# The demo video (make demo-video): outputs, the presenter's own clips, cached voices
+demo-video-output/
+demo-video-input/
+demo-video-cache/
+
 # Local decision-log checkpoint files (review-desk default path)
 var/
 
