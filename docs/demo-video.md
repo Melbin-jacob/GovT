@@ -1,7 +1,7 @@
 # The demo video
 
-`make demo-video` turns the narration script into a narrated video of about three and a
-half minutes, in English and in French:
+`make demo-video` turns the narration script into a narrated video of a little over
+three minutes, in English and in French:
 
 - a synthetic voice reads the script;
 - the hub's own screens are recorded automatically, in time with the voice;
@@ -132,7 +132,9 @@ All output goes to `demo-video-output/`, which git ignores.
 | `EGCS-GovHub-demo-FR.mp4`, `-subtitled.mp4`, `.srt`, `.vtt` | the same four files in French |
 
 At the end, the build prints each language's total length. The last full build, using the
-title card for scene 5, gave LENGTHS.
+title card for scene 5, gave 3:11 in English and 3:12 in French. That is
+the natural length; nothing is added to stretch it. Your own scene-5 clip does not change
+the length, because each scene is paced to its narration.
 
 The video is, in order:
 

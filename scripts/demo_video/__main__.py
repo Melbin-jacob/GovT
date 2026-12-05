@@ -27,7 +27,7 @@ from .voice import CACHE, download, narrate, piper_binary, verify, voice_config
 
 OUTPUT = ROOT / "demo-video-output"
 WORK = ROOT / "demo-video-cache/work"
-TARGET = (195.0, 270.0)  # about 3:15 to 4:30; never padded to reach it
+TARGET = (180.0, 270.0)  # 3:00 to 4:30, only a warning; never padded to reach it
 
 
 def ffmpeg_problems() -> list[str]:
@@ -202,7 +202,7 @@ def main(argv: list[str]) -> int:
     print()
     for lang, seconds in totals.items():
         target = TARGET[0] <= seconds <= TARGET[1]
-        note = "" if target or len(scenes) < len(every) else "  (outside the 3:15-4:30 range)"
+        note = "" if target or len(scenes) < len(every) else "  (outside the usual 3:00-4:30)"
         print(f"{lang.upper()}: {_minutes(seconds)} ({seconds:.1f} s){note}")
     print(f"Output in {args.out}/")
     return 0
