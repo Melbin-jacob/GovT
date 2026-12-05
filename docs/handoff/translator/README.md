@@ -4,7 +4,7 @@ Everything French the hub shows, beside its English, for a translator to review.
 
 | File | What it is |
 |---|---|
-| `french-text.csv` | 1007 texts: the five catalogs (checks, guidance, titles) and every UI string, generated text and rule label. Opens in Excel. Fill **Translator's French** and **Translator notes** where you change something. |
+| `french-text.csv` | 1026 texts: the five catalogs (checks, guidance, titles) and every UI string, generated text and rule label. Opens in Excel. Fill **Translator's French** and **Translator notes** where you change something. |
 | `terminology-en-fr.csv` | The terminology list (copy of `data/terminology/terminology-en-fr.csv`). Fill **Translator decision** and **Translator's French**: once filled, they override the French column and the hub checks every text against your choice. |
 | `terminology-report.md` | Today's terminology check: 0 failure(s) on Official terms, 12 term(s) with variants to decide (every place listed). |
 
