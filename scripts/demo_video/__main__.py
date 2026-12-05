@@ -42,7 +42,9 @@ def ffmpeg_problems() -> list[str]:
     filters, encoders = listing("-filters"), listing("-encoders")
     problems = []
     if not re.search(r"\bsubtitles\b", filters):
-        problems.append("no 'subtitles' filter (ffmpeg built without libass)")
+        problems.append(
+            "no 'subtitles' filter (ffmpeg built without libass; on macOS use ffmpeg-full)"
+        )
     if not re.search(r"\blibx264\b", encoders):
         problems.append("no libx264 encoder")
     for name in ("loudnorm", "tpad", "apad", "adelay"):
