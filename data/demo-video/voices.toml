@@ -1,0 +1,32 @@
+# Piper voice models for the demo video (docs/demo-video.md). Downloaded once by
+# `make demo-video-voices` into demo-video-cache/voices/ (gitignored), checked against
+# these sizes and SHA-256 hashes; the video build itself never goes online.
+# Source: the rhasspy/piper-voices repository on Hugging Face (repository licence MIT),
+# pinned to one revision. Each voice's licence is its training data's (from MODEL_CARD).
+
+revision = "0e65c26a78e9a841beb05f417d0240aca74d38cb"
+url = "https://huggingface.co/rhasspy/piper-voices/resolve/{revision}/{path}"
+
+[voice.en_US-ljspeech-high]
+language = "English (US)"
+dataset = "LJ Speech (keithito.com/LJ-Speech-Dataset)"
+licence = "Public domain (LJ Speech dataset); commercial use allowed"
+attribution = "Not required (public domain); the English end card credits it as a courtesy."
+length_scale = 1.08
+files = [
+  { path = "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx", size = 114199011, sha256 = "5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a" },
+  { path = "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx.json", sha256 = "7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14" },
+  { path = "en/en_US/ljspeech/high/MODEL_CARD", sha256 = "289f7421072d689a3d91f6c632f486af46f9b8b04417536104a4ea667b8a394b" },
+]
+
+[voice.fr_FR-siwis-medium]
+language = "French (France); no Canadian-French Piper voice exists"
+dataset = "SIWIS French Speech Synthesis Database (Yamagishi, Honnet, Garner, Lazaridis; University of Edinburgh; doi:10.7488/ds/1705)"
+licence = "CC BY 4.0 (SIWIS dataset; fine-tuned from the Hi-Fi TTS reader 92 base model, CC BY 4.0); commercial use allowed with attribution"
+attribution = "Required (CC BY 4.0): the French end card's credits (script.fr.toml) and the video description (docs/demo-video.md)."
+length_scale = 1.0
+files = [
+  { path = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx", size = 63221984, sha256 = "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef" },
+  { path = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json", sha256 = "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43" },
+  { path = "fr/fr_FR/siwis/medium/MODEL_CARD", sha256 = "f75d76ec577b5e7a49a7462883d31ef65383022387818a9a0b75bdaf90b9010c" },
+]

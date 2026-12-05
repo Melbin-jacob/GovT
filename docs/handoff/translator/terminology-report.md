@@ -56,7 +56,7 @@ None.
 
 ### T-030 'check' -> 'contrôle'
 - Verify: variants in use: 'contrôle'
-  'contrôle' in 94 place(s):
+  'contrôle' in 96 place(s):
     - catalog dadm-section6 metadata title
     - catalog dadm-section6 metadata remarks
     - catalog psd metadata title
@@ -151,6 +151,8 @@ None.
     - ui messages.fr.toml applicability.missing
     - ui messages.fr.toml rollup.derived
     - rules gc-ai-strategy.rules.toml STRAT-EXP-03
+    - video scene 3 narration
+    - video scene 7 narration
   English mentions the term but the French uses none of ['contrôle'] in 19 place(s):
     - ui fr.toml home.log: "vérifier que le registre des décisions n'a pas été modifié"
     - ui fr.toml log.verify_heading: 'Vérifier le registre'
@@ -174,8 +176,9 @@ None.
 
 ### T-031 'finding' -> 'constat'
 - Likely: variants in use: 'constat'
-  'constat' in 1 place(s):
+  'constat' in 2 place(s):
     - catalog dadm-section6 DADM-6.3.3.1 statement
+    - video scene 6 narration
   English mentions the term but the French uses none of ['constat'] in 46 place(s):
     - ui fr.toml home.review: 'examiner les constatations classées et consigner une décision'
     - ui fr.toml home.ai: "Aucun modèle d'IA n'est encore utilisé : les constatations sont provisoires jusqu'à ce que le moteur d'évaluation existe"
@@ -225,7 +228,10 @@ None.
     - ui notifications.fr.toml recheck.assigned.body: "{count} constatation(s) acceptée(s) de la semaine {week} ont été tirées pour un second examen, à l'aveugle."
 
 ### T-032 'evidence' -> 'élément de preuve'
-- Likely: variants in use: none
+- Likely: variants in use: 'élément de preuve'
+  'élément de preuve' in 2 place(s):
+    - video scene 6 narration
+    - video scene 8 narration
   English mentions the term but the French uses none of ['élément de preuve'] in 47 place(s):
     - ui fr.toml home.settings: "fixer l'étiquette de résidence des données de chaque groupe responsable et la durée de conservation de ses preuves (admi"
     - ui fr.toml review.intro: 'Les constatations qui attendent une personne, les plus urgentes en premier. Ouvrez-en une, consultez les preuves et cons'
@@ -276,15 +282,19 @@ None.
     - ui notifications.fr.toml closure.proposed.body: 'Après les preuves de correction, la nouvelle vérification de {check} pour {system} est respectée. Une personne doit conf'
 
 ### T-033 'remediation plan' -> "plan d'action et des jalons / PAJ"
-- Verify: variants in use: none
+- Verify: variants in use: "plan d'action et des jalons"
+  "plan d'action et des jalons" in 1 place(s):
+    - video scene 6 narration
   English mentions the term but the French uses none of ["plan d'action et des jalons", 'PAJ'] in 1 place(s):
     - ui fr.toml action.confirm-closure.hint: 'La correction est vérifiée : la constatation est fermée et son élément du POA&M est terminé.'
 
 ### T-035 'reviewer' -> 'examinateur / examinatrice'
 - Likely: variants in use: 'examinateur'
-  'examinateur' in 2 place(s):
+  'examinateur' in 4 place(s):
     - ui fr.toml log.reviewer
     - ui fr.toml finding.placeholder_rationale
+    - video scene 4 narration
+    - video scene 6 narration
   English mentions the term but the French uses none of ['examinateur', 'examinatrice'] in 8 place(s):
     - ui fr.toml impact.forecast: "Prévision des heures d'examen"
     - ui fr.toml impact.forecast_total: "{findings} constatations × {minutes} minutes = {hours} heures d'examen."
@@ -297,11 +307,12 @@ None.
 
 ### T-036 'impact report' -> "rapport d'incidence"
 - Likely: variants in use: "rapport d'incidence", 'incidence', "niveau d'incidence"
-  "rapport d'incidence" in 3 place(s):
+  "rapport d'incidence" in 4 place(s):
     - ui fr.toml nav.impact
     - ui fr.toml impact.title
     - ui fr.toml drafts.see_impact
-  'incidence' in 40 place(s):
+    - video scene 4 title
+  'incidence' in 43 place(s):
     - catalog dadm-section6 group dadm-6.1 title
     - catalog dadm-section6 DADM-6.1.1-A statement
     - catalog dadm-section6 DADM-6.1.2 statement
@@ -342,7 +353,10 @@ None.
     - rules dadm-section6.rules.toml DADM-6.1.2
     - rules dadm-section6.rules.toml DADM-6.3.3
     - rules dadm-section6.rules.toml DADM-6.3.6-B
-  "niveau d'incidence" in 21 place(s):
+    - video scene 4 title
+    - video scene 4 narration
+    - video scene 5 narration
+  "niveau d'incidence" in 23 place(s):
     - catalog dadm-section6 DADM-6.1.2 statement
     - catalog aia AIA-TOOL-02 statement
     - catalog aia group aia-appendix-c title
@@ -364,6 +378,8 @@ None.
     - rules dadm-section6.rules.toml fact production_approval_level_ok
     - rules dadm-section6.rules.toml DADM-6.1.2
     - rules dadm-section6.rules.toml DADM-6.3.6-B
+    - video scene 4 narration
+    - video scene 5 narration
 
 ### T-037 'golden set' -> 'jeu de référence'
 - Verify: variants in use: none

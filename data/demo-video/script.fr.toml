@@ -1,0 +1,166 @@
+# Demo video script, French. DRAFT TRANSLATION: UNVERIFIED, NEEDS TRANSLATOR REVIEW.
+#
+# Written by an AI assistant from script.en.toml; nobody fluent has checked it yet. Where the
+# English mentions a term on the terminology list (data/terminology/terminology-en-fr.csv),
+# the French uses the list's French (a test checks it), e.g. "constat" for finding,
+# "niveau d'incidence" for impact level, "élément de preuve" for evidence. Note: the hub's
+# French screens say "constatation" for finding; the list says "constat" (Likely), so the
+# narration follows the list. While `status` is not "final", the title card says the
+# translation is a draft. Same format as script.en.toml (see its header); labels are the
+# hub's French UI strings.
+
+lang = "fr"
+status = "draft: unverified, needs translator review"
+voice = "fr_FR-siwis-medium"
+ui = "fr"
+
+[title_card]
+lines = ["Carrefour canadien de gouvernance de l'IA : démonstration du prototype, EGCS Group", "Toutes les données présentées sont fictives"]
+seconds = 5.0
+draft_line = "Traduction provisoire, non vérifiée"
+
+[end_card]
+lines = ["EGCS Group", "Contact : [nom] · [courriel] · [site Web]", "Toutes les données présentées sont fictives"]
+seconds = 8.0
+# Voice credit, required: the SIWIS database and the Hi-Fi TTS dataset are CC BY 4.0
+# (docs/demo-video.md). Kept in French on the French card; the wording is a draft too.
+credits = [
+  "Narration : voix de synthèse, produite avec Piper (logiciel libre).",
+  "Voix fr_FR-siwis-medium, entraînée sur la base SIWIS French Speech Synthesis Database (J. Yamagishi, P.-E. Honnet, P. N. Garner, A. Lazaridis, Université d'Édimbourg, doi:10.7488/ds/1705), CC BY 4.0, à partir d'un modèle entraîné sur le Hi-Fi Multi-Speaker English TTS Dataset (E. Bakhturina et coll., 2021), CC BY 4.0. Licence : creativecommons.org/licenses/by/4.0",
+]
+
+[scene5_card]
+lines = ["Tâches ServiceNow en direct", "voir la démonstration en direct"]
+
+[[scene]]
+id = 1
+title = "Ouverture"
+narration = """Voici le Carrefour canadien de gouvernance de l'IA, un prototype fonctionnel conçu \
+par EGCS Group pour le défi de gouvernance de l'IA de Services partagés Canada. Tout ce que \
+vous verrez repose sur des textes de politique, des systèmes et des personnes fictifs. Le \
+rôle du carrefour est simple à énoncer : lorsqu'une règle sur l'IA change, trouver chaque \
+système touché, amener les bonnes personnes à agir et conserver un registre que personne ne \
+peut modifier discrètement."""
+setup = [{ do = "act_as", user = "demo-presenter-01" }, { do = "goto", path = "/fr/" }]
+actions = [
+  { do = "pause", seconds = 2.0 },
+  { do = "highlight", selector = "nav" },
+  { do = "pause", seconds = 2.0 },
+  { do = "point", selector = "main h1" },
+  { do = "pause", seconds = 3.0 },
+  { do = "scroll", selector = "main ul, main ol" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 2
+title = "Le problème"
+narration = """Aujourd'hui, les ministères suivent la conformité de l'IA à la main, dans des \
+tableurs et des courriels. Quand une directive change, le personnel la relit, cherche les \
+systèmes touchés et refait les évaluations une à une. Voyons plutôt un changement traverser \
+le carrefour."""
+actions = [
+  { do = "click", role = "link", name = "5. Inventaire des systèmes" },
+  { do = "pause", seconds = 2.0 },
+  { do = "scroll", selector = "table" },
+  { do = "pause", seconds = 2.0 },
+  { do = "point", selector = "table tbody tr:last-child" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 3
+title = "Le changement de règle"
+narration = """Voici deux versions d'une directive fictive, comparées disposition par disposition. \
+Le carrefour distingue les vrais changements des simples renumérotations et retouches \
+typographiques. Surtout, il signale les mots d'obligation. Ici, « devrait » est devenu \
+« doit ». Ce contrôle est du code simple, pas de l'IA : un « doit » ne peut donc jamais \
+devenir discrètement un « devrait »."""
+actions = [
+  { do = "click", role = "link", name = "1. Changement de politique" },
+  { do = "select", label = "Version antérieure", value = "2023-01-01" },
+  { do = "select", label = "Version plus récente", value = "2025-01-01" },
+  { do = "click", role = "button", name = "Comparer" },
+  { do = "pause", seconds = 3.0 },
+  { do = "highlight", selector = "tr[data-flags^=\"obligation-change\"]" },
+  { do = "pause", seconds = 5.0 },
+]
+
+[[scene]]
+id = 4
+title = "Rapport d'incidence"
+narration = """Le carrefour trouve maintenant chaque système d'IA touché par le changement. Neuf \
+systèmes sont touchés, classés par niveau d'incidence. Celui-ci n'a aucun niveau d'incidence \
+consigné : le carrefour le traite donc comme le plus à risque jusqu'à ce que son responsable \
+le remplisse. Le système retiré est exclu automatiquement. Plus bas, il estime les heures de \
+travail dont les examinateurs de chaque équipe auront besoin cette semaine."""
+actions = [
+  { do = "click", role = "link", name = "Voir l'incidence de ce changement" },
+  { do = "scroll", selector = "table[data-table=systems]" },
+  { do = "pause", seconds = 2.0 },
+  { do = "highlight", selector = "table[data-table=systems] tbody tr:first-child" },
+  { do = "pause", seconds = 4.0 },
+  { do = "scroll", selector = "table[data-table=capacity]" },
+  { do = "highlight", selector = "table[data-table=capacity]" },
+  { do = "pause", seconds = 3.0 },
+]
+
+[[scene]]
+id = 5
+title = "Vers ServiceNow"
+narration = """Voici une véritable instance de développement ServiceNow. Le carrefour a lu \
+l'inventaire dans ServiceNow et créé une tâche par système touché, en anglais et en \
+français. La priorité suit le niveau d'incidence : critique pour le risque le plus élevé, \
+faible pour le plus bas. Chaque tâche est allée au groupe de l'équipe responsable, et le \
+carrefour a relu chaque tâche pour confirmer que ServiceNow l'avait bien enregistrée."""
+actions = []  # fourni par la personne qui présente : demo-video-input/scene-5.(mov|mp4|png)
+
+[[scene]]
+id = 6
+title = "Un humain décide"
+narration = """L'IA peut rédiger un constat, mais elle ne décide jamais. Un examinateur ouvre le \
+constat, voit la disposition citée et les éléments de preuve, et consigne l'une de cinq \
+décisions, motif à l'appui. L'examen est chronométré, et la mesure corrective devient un \
+plan d'action et des jalons standard."""
+setup = [{ do = "act_as", user = "demo-reviewer-01" }, { do = "goto", path = "/fr/review" }]
+actions = [
+  { do = "pause", seconds = 1.5 },
+  { do = "open_finding", start = "Commencer l'examen" },
+  { do = "check", label = "Accepter avec mesures correctives" },
+  { do = "fill", label = "Motif ou note", text = "Le registre n'indique pas la version du micrologiciel." },
+  { do = "fill", label = "Mesures correctives à prendre", text = "L'ajouter au registre." },
+  { do = "fill", label = "Échéance des mesures correctives", text = "2027-02-26" },
+  { do = "click", role = "button", name = "Consigner la décision" },
+  { do = "highlight", selector = "[role=status]" },
+  { do = "pause", seconds = 2.0 },
+]
+
+[[scene]]
+id = 7
+title = "Registre infalsifiable"
+narration = """Chaque décision est versée dans un registre chaîné par hachage, une chaîne par \
+ministère. La vérification contrôle la chaîne et la compare aux copies conservées hors de la \
+base de données, notamment dans ServiceNow. Si quelqu'un modifiait une décision passée, \
+cela le révélerait."""
+actions = [
+  { do = "click", role = "link", name = "Voir le registre des décisions" },
+  { do = "pause", seconds = 1.5 },
+  { do = "click", role = "button", name = "Vérifier le registre" },
+  { do = "highlight", selector = "#verify-result" },
+  { do = "pause", seconds = 4.0 },
+]
+
+[[scene]]
+id = 8
+title = "Conclusion"
+narration = """Tout le carrefour fonctionne dans les deux langues officielles. Il s'exécute sur \
+Kubernetes ou OpenShift, conserve les données dans des formats ouverts et, par défaut, aucun \
+texte de politique ni élément de preuve ne quitte le déploiement propre au ministère. Merci \
+de votre attention."""
+actions = [
+  { do = "click", role = "link", name = "English" },
+  { do = "pause", seconds = 4.0 },
+  { do = "click", role = "link", name = "Français" },
+  { do = "goto", path = "/fr/" },
+  { do = "pause", seconds = 3.0 },
+]

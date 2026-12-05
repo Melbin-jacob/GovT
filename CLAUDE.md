@@ -272,3 +272,17 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   DEMO groups. Both are `demo_only`: the DEMO groups are registered tenants in demo mode
   only, never in a realm, Helm default/production values or the role map
   (`deploy/tests/test_demo_only.py`); outside demo mode control-centre refuses them.
+
+## Demo video (Milestone 13)
+- `make demo-video` (scripts/demo_video) builds the EN/FR video from
+  `data/demo-video/script.{en,fr}.toml` after `make demo-all`; never in CI (the smoke test
+  runs only via `make demo-video-smoke`). Outputs, presenter inputs and voices are gitignored.
+- The English narration is the project owner's wording; the French script is a draft by an
+  assistant, unverified, and must keep the terminology list's French (`make terminology`).
+- Voices: Piper 1.9.0 as an external program only (never in uv.lock); voice models pinned by
+  SHA-256 in `voices.toml`, with licences that allow commercial use (recorded in
+  docs/demo-video.md); the French voice (CC BY 4.0) is credited on the end card. No cloud
+  speech service, no music; never pad the video to reach a length.
+- The recorder never shows anything outside http://127.0.0.1:8004 (requests blocked,
+  paths only, page URL checked after every action). Scene 5 (real ServiceNow) is supplied
+  by the presenter; nothing is blurred automatically.

@@ -1,6 +1,6 @@
 CANADIAN_FRAMEWORKS := dadm-section6 psd aia gc-ai-strategy gc-ai-principles
 
-.PHONY: setup lint typecheck terminology test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy annotation-report real-run servicenow-check demo-servicenow-seed demo-servicenow demo-servicenow-reset
+.PHONY: setup lint typecheck terminology test up down check import-golden migrate demo demo-review demo-assessment demo-monitoring demo-ui accuracy annotation-report real-run servicenow-check demo-servicenow-seed demo-servicenow demo-servicenow-reset demo-video-voices demo-video demo-video-smoke
 
 setup:  ## Install all workspace packages and dev tools; enable the pre-push gate (.githooks)
 	uv sync --all-packages --frozen
@@ -120,6 +120,15 @@ demo-servicenow:  ## Live demo on your ServiceNow developer instance (needs make
 
 demo-servicenow-reset:  ## Close every DEMO task (never delete); DRY_RUN=1 writes nothing
 	uv run connector-hub demo-servicenow reset $(if $(DRY_RUN),--dry-run)
+
+demo-video-voices:  ## Demo video, once: download the Piper voice models (hashes pinned in data/demo-video/voices.toml)
+	PYTHONPATH=scripts uv run python -m demo_video voices
+
+demo-video:  ## The narrated demo video, EN and FR (after make demo-all; never in CI); LANG_ONLY=en|fr, SCENES=1,3
+	PYTHONPATH=scripts uv run python -m demo_video build $(if $(LANG_ONLY),--lang $(LANG_ONLY)) $(if $(SCENES),--scenes $(SCENES))
+
+demo-video-smoke:  ## Demo video smoke test: scene 1 only, English, offline stand-in voice (needs the hub running)
+	DEMO_VIDEO_SMOKE=1 uv run pytest shared/tests/test_demo_video.py -k smoke -p no:cacheprovider
 
 servicenow-check:  ## Check a REAL ServiceNow instance (.env.servicenow); never run in CI
 	uv run connector-hub check-servicenow
