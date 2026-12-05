@@ -114,13 +114,21 @@ mkdir -p demo-video-input
 cp ~/Movies/servicenow-demo.mov demo-video-input/scene-5.mov
 ```
 
-**5. Build both videos:**
+**5. Build both videos.** On a Mac, run the build under `caffeinate`, which keeps the Mac
+awake (display, idle and system sleep) while the build runs:
 
 ```bash
-make demo-video
+caffeinate -dimsu make demo-video
 ```
 
-It takes about 15 minutes. The videos are written to `demo-video-output/`.
+It takes about 15 minutes. Do not use the Mac meanwhile, and leave the recording browser
+window alone. If the Mac sleeps, or macOS slows the browser down (for example because its
+window is hidden behind another app), a scene's actions fall behind its narration. The
+build then stops (see "If a scene runs late" below).
+
+The videos are written to `demo-video-output/`. A new build never overwrites a good one
+with a bad one. Each language is written to a temporary folder first, and the previous
+files are replaced only when the new video is complete and has passed the checks.
 
 To build again later, re-run `make demo-all` first if the build says no open findings are
 left (see "Scene 6" below).
@@ -281,10 +289,37 @@ Say that the voice is synthetic, and repeat the credit where the video is publis
    - The window is 1920x1080 at about 115% zoom.
    - A yellow cursor moves slowly and shows a red ring on each click.
    - The actions are paced to end with the scene's narration. If they finish early, the
-     last frame is held. If they run late, the scene is lengthened and the build says so.
+     last frame is held. If they run up to 5 s late, the scene is lengthened by that much
+     and the build says so. More than 5 s late, the build stops (see below).
    - Off camera, the recorder signs in as the scene's fictional person.
 5. **Puts it together.** It joins the cards and scenes, normalises the sound, writes the
-   subtitles, and draws them into the second copy.
+   subtitles, and draws them into the second copy. All of this goes to a temporary folder,
+   `demo-video-output/.incomplete-<name>/`.
+6. **Checks, then replaces.** All four files must be there, and both videos must have the
+   length the scenes add up to (within 1 s). Only then do they replace the previous files
+   of that name in `demo-video-output/`.
+
+**If a scene runs late.** A scene whose actions ran more than 5 s past its narration
+stops the build with a message such as:
+
+```text
+BUILD FAILED: [en] scene 8: the actions ran 81.0 s past the voice (the limit is 5 s). ...
+The previous EN files in demo-video-output/ were not replaced.
+```
+
+The build never pads the video to cover a late scene. A delay that long almost always
+means the computer slept or slowed the browser, not that the script is wrong. Rerun that
+language, on a Mac under `caffeinate`:
+
+```bash
+caffeinate -dimsu make demo-video LANG_ONLY=en
+```
+
+To try only the late scene first, add `SCENES=8`. That writes a separate file named
+`...-scenes-8`, which does not replace the full video. A language that had already
+finished in the same run (English, if French failed) keeps its new, checked files.
+A failed build may already have used up scene 6's open finding for that language. If the
+rerun says no open findings are left, run `make demo-all` first.
 
 To build only one language, or only some scenes:
 

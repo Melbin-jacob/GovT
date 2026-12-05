@@ -10,6 +10,7 @@ Usage (PYTHONPATH=scripts uv run python -m demo_video ...):
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -23,11 +24,53 @@ from . import assemble, subtitles
 from .guard import BASE
 from .record import LEAD, TAIL, browser, record_scene
 from .script import LANGS, ROOT, Script, load
-from .voice import CACHE, download, narrate, piper_binary, verify, voice_config
+from .voice import CACHE, download, duration, narrate, piper_binary, verify, voice_config
 
 OUTPUT = ROOT / "demo-video-output"
 WORK = ROOT / "demo-video-cache/work"
 TARGET = (180.0, 270.0)  # 3:00 to 4:30, only a warning; never padded to reach it
+MAX_OVERRUN = 5.0  # seconds past the voice; more means the computer slept or slowed the browser
+LENGTH_TOLERANCE = 1.0  # seconds between the planned and the finished video
+
+
+class BuildFailedError(Exception):
+    """The build stopped. The previous videos in the output folder were not replaced."""
+
+
+def check_overrun(lang: str, scene: int, overrun: float) -> None:
+    """A scene whose actions ran far past its narration is a failed recording, never padded."""
+    if overrun <= MAX_OVERRUN:
+        return
+    raise BuildFailedError(
+        f"[{lang}] scene {scene}: the actions ran {overrun:.1f} s past the voice (the limit is "
+        f"{MAX_OVERRUN:.0f} s). The computer probably slept or slowed the browser. Rerun this "
+        f"language: make demo-video LANG_ONLY={lang} (on a Mac: caffeinate -dimsu make "
+        f"demo-video LANG_ONLY={lang}). To try the scene alone first: make demo-video "
+        f"LANG_ONLY={lang} SCENES={scene} (writes a separate -scenes-{scene} file)."
+    )
+
+
+def output_names(stem: str) -> list[str]:
+    return [f"{stem}.mp4", f"{stem}-subtitled.mp4", f"{stem}.srt", f"{stem}.vtt"]
+
+
+def check_outputs(staging: Path, names: list[str], planned: float) -> None:
+    """Every file is there and not empty; both videos have the planned length."""
+    for name in names:
+        path = staging / name
+        if not path.is_file() or path.stat().st_size == 0:
+            raise BuildFailedError(f"{name} was not written")
+        if path.suffix == ".mp4" and abs(duration(path) - planned) > LENGTH_TOLERANCE:
+            raise BuildFailedError(
+                f"{name} is {duration(path):.1f} s long; the scenes add up to {planned:.1f} s"
+            )
+
+
+def publish(staging: Path, names: list[str], out_dir: Path) -> None:
+    """Replace the previous files only now that the new ones passed the checks."""
+    for name in names:
+        os.replace(staging / name, out_dir / name)  # same folder tree: an atomic rename
+    shutil.rmtree(staging, ignore_errors=True)
 
 
 def ffmpeg_problems() -> list[str]:
@@ -98,13 +141,18 @@ def build_language(script: Script, scenes: list[int], out_dir: Path, *, stand_in
             else:
                 started = time.monotonic()
                 clip = record_scene(rec, script, scene, n.seconds)
-                assemble.clip_segment(clip, n.path, seg)
                 seconds = clip.seconds
-                note = f", actions ran {clip.overrun:.1f} s past the voice" if clip.overrun else ""
+                note = (
+                    f", actions ran {clip.overrun:.1f} s past the voice"
+                    if clip.overrun >= 0.05
+                    else ""
+                )
                 print(
                     f"  scene {scene.id}: recorded {len(clip.frames)} frames, "
                     f"{seconds:.1f} s (in {time.monotonic() - started:.0f} s){note}"
                 )
+                check_overrun(script.lang, scene.id, clip.overrun)
+                assemble.clip_segment(clip, n.path, seg)
             start_ms = round((clock + LEAD) * 1000)
             cues += subtitles.time_scene(
                 scene.narration, start_ms, start_ms + round(n.seconds * 1000)
@@ -113,15 +161,23 @@ def build_language(script: Script, scenes: list[int], out_dir: Path, *, stand_in
             clock += seconds
         end = assemble.card_png(rec.card_page, script.end_card, work / "end.png")
         segments.append(assemble.still(end, script.end_card.seconds, work / "seg-99.mp4"))
+        clock += script.end_card.seconds
     suffix = "" if len(chosen) == len(script.scenes) else "-scenes-" + "-".join(map(str, scenes))
-    stem = out_dir / f"EGCS-GovHub-demo-{script.lang.upper()}{suffix}"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    name = f"EGCS-GovHub-demo-{script.lang.upper()}{suffix}"
+    # Written under a temporary folder first: a failed build never replaces a good video.
+    staging = out_dir / f".incomplete-{name}"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    stem = staging / name
     srt = stem.with_suffix(".srt")
     srt.write_text(subtitles.srt(cues), "utf-8")
     stem.with_suffix(".vtt").write_text(subtitles.vtt(cues), "utf-8")
     clean = assemble.join(segments, stem.with_suffix(".mp4"), work)
-    assemble.burn(clean, srt, stem.parent / f"{stem.name}-subtitled.mp4")
-    return assemble.duration(clean)
+    assemble.burn(clean, srt, staging / f"{name}-subtitled.mp4")
+    seconds = duration(clean)
+    check_outputs(staging, output_names(name), clock)
+    publish(staging, output_names(name), out_dir)
+    return seconds
 
 
 def main(argv: list[str]) -> int:
@@ -200,7 +256,18 @@ def main(argv: list[str]) -> int:
         prepare()
     totals = {}
     for script in scripts:
-        totals[script.lang] = build_language(script, scenes, args.out, stand_in=args.stand_in_voice)
+        try:
+            totals[script.lang] = build_language(
+                script, scenes, args.out, stand_in=args.stand_in_voice
+            )
+        except BuildFailedError as failed:
+            print(f"\nBUILD FAILED: {failed}", file=sys.stderr)
+            print(
+                f"The previous {script.lang.upper()} files in {args.out}/ were not replaced."
+                + (f" Finished and replaced: {', '.join(totals).upper()}." if totals else ""),
+                file=sys.stderr,
+            )
+            return 1
     print()
     for lang, seconds in totals.items():
         target = TARGET[0] <= seconds <= TARGET[1]

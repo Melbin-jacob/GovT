@@ -283,6 +283,8 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
   SHA-256 in `voices.toml`, with licences that allow commercial use (recorded in
   docs/demo-video.md); the French voice (CC BY 4.0) is credited on the end card. No cloud
   speech service, no music; never pad the video to reach a length.
+- A scene more than 5 s past its narration fails the build (never padded). Outputs go to a
+  temporary folder and replace the previous files only after the checks pass.
 - The recorder never shows anything outside http://127.0.0.1:8004 (requests blocked,
   paths only, page URL checked after every action). Scene 5 (real ServiceNow) is supplied
   by the presenter; nothing is blurred automatically.
