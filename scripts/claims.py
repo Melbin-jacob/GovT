@@ -5,7 +5,7 @@ Strict rules: statuses from a closed set; every claim a short paraphrase (the pr
 not in the repository and is never quoted at length); every evidence path exists; every
 claim that is not "proven" says why in a note. ``--check`` fails if docs/claims.md is stale.
 
-    python3 scripts/claims.py [--check]
+    uv run python scripts/claims.py [--check]
 """
 
 from __future__ import annotations

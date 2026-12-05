@@ -15,7 +15,7 @@ pattern such as ``DADM-*`` or ``AIA-C-*``, expanded to every active check of tha
 Its profile imports several catalogs; relationships include ``rolls-up`` (the source is a
 roll-up check whose status is derived from its targets: govhub_shared.crosswalk).
 
-    python3 scripts/crosswalk.py [--check]
+    uv run python scripts/crosswalk.py [--check]
 """
 
 from __future__ import annotations

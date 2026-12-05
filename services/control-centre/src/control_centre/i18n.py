@@ -3,7 +3,7 @@
 ``locales/en.toml`` and ``locales/fr.toml`` hold the same keys (``check_parity``).
 French strings written by Claude Code are unverified; the ones provided by the project
 owner are listed in ``fr.toml`` under ``[provenance]``. ``docs/fr-ui-strings.md`` is
-generated from these files (``python3 scripts/fr_strings.py``).
+generated from these files (``uv run python scripts/fr_strings.py``).
 """
 
 from __future__ import annotations

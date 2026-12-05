@@ -16,6 +16,15 @@ for tool in docker curl python3; do
   command -v "$tool" >/dev/null || { echo "demo-all needs $tool" >&2; exit 1; }
 done
 docker compose version >/dev/null || { echo "demo-all needs Docker Compose v2" >&2; exit 1; }
+# The closing summary reads TOML (tomllib: Python 3.11 or later). The steps only need any
+# Python 3, but macOS's own python3 is 3.9, so there the summary runs on uv's Python 3.12.
+if python3 -c 'import tomllib' 2>/dev/null; then
+  summary_python=(python3)
+elif command -v uv >/dev/null; then
+  summary_python=(uv run --quiet --no-project --python 3.12 python)
+else
+  echo "demo-all needs python3 3.11 or later, or uv (brew install uv)" >&2; exit 1
+fi
 export AUTH_MODE=demo
 
 step() { printf '\n== %s (%ss)\n' "$1" "$(( $(date +%s) - start ))"; }
@@ -33,7 +42,7 @@ scripts/demo-monitoring.sh demo-monitoring-output > demo-monitoring-output.log 2
 elapsed=$(( $(date +%s) - start ))
 echo "$elapsed" > demo-all-seconds.txt
 
-python3 - "$elapsed" <<'PY'
+"${summary_python[@]}" - "$elapsed" <<'PY'
 import sys, tomllib
 elapsed = int(sys.argv[1])
 users = tomllib.load(open("data/demo/users.toml", "rb"))["users"]

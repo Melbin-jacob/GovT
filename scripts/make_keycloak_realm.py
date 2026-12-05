@@ -5,7 +5,7 @@ Local and CI only: the users, passwords and client secret are fictional and dev-
 Groups follow data/config/oidc-roles.toml: /govhub/<tenant>/<role> and
 /govhub/platform/<role>; the "groups" claim carries full paths.
 
-    python3 scripts/make_keycloak_realm.py [--check]
+    uv run python scripts/make_keycloak_realm.py [--check]
 """
 
 from __future__ import annotations
