@@ -351,3 +351,48 @@ def test_presenter_clip_replaces_any_scene(tmp_path: Path, monkeypatch: pytest.M
     (tmp_path / "voice-2.m4a").write_bytes(b"x")
     assert voice.override(load("en").scene(2)) == tmp_path / "voice-2.m4a"
     assert voice.override(load("en").scene(1)) is None
+
+
+# --- a bad build never replaces a good one ---------------------------------------------
+
+
+def test_a_scene_far_past_its_voice_fails_the_build() -> None:
+    from demo_video.__main__ import MAX_OVERRUN, BuildFailedError, check_overrun
+
+    check_overrun("en", 8, 0.0)
+    check_overrun("en", 8, MAX_OVERRUN)  # a little late is absorbed by the hold
+    with pytest.raises(BuildFailedError) as failed:
+        check_overrun("en", 8, 81.0)  # the Mac slept: never padded into the video
+    message = str(failed.value)
+    for needed in ("scene 8", "81.0 s", "LANG_ONLY=en", "SCENES=8", "caffeinate -dimsu"):
+        assert needed in message, needed
+
+
+def test_outputs_replace_the_previous_ones_only_after_the_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from demo_video import __main__ as build
+
+    out, staging = tmp_path / "out", tmp_path / "out" / ".incomplete-X"
+    staging.mkdir(parents=True)
+    names = build.output_names("X")
+    for name in names:
+        (out / name).write_text("good")  # the previous build
+        (staging / name).write_text("new")
+    lengths = {"X.mp4": 191.4, "X-subtitled.mp4": 191.4}
+    monkeypatch.setattr(build, "duration", lambda path: lengths[path.name])
+
+    lengths["X-subtitled.mp4"] = 120.0  # e.g. cut short
+    with pytest.raises(build.BuildFailedError, match=re.escape("X-subtitled.mp4 is 120.0 s")):
+        build.check_outputs(staging, names, 191.2)
+    (staging / "X.vtt").unlink()
+    lengths["X-subtitled.mp4"] = 191.4
+    with pytest.raises(build.BuildFailedError, match=re.escape("X.vtt was not written")):
+        build.check_outputs(staging, names, 191.2)
+    assert all((out / name).read_text() == "good" for name in names)
+
+    (staging / "X.vtt").write_text("new")
+    build.check_outputs(staging, names, 191.2)
+    build.publish(staging, names, out)
+    assert all((out / name).read_text() == "new" for name in names)
+    assert not staging.exists()
