@@ -519,7 +519,7 @@ make accuracy        # includes data/accuracy/synthetic-canada, every framework 
 make terminology                                  # French text against data/terminology (also in make check)
 make servicenow-check                             # a real ServiceNow instance, step by step (docs/servicenow-pdi-setup.md)
 make annotation-report SHEET=golden-set.xlsx      # annotator agreement; WRITE=1 SOURCE_DATE=... writes agreed wording back
-python3 scripts/handoff.py                        # regenerate docs/handoff/ (translator, security, accessibility)
+uv run python scripts/handoff.py                        # regenerate docs/handoff/ (translator, security, accessibility)
 ```
 
 - Connect a ServiceNow developer instance without coding: `docs/servicenow-pdi-setup.md`.

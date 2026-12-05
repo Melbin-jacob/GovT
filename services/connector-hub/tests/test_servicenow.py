@@ -178,4 +178,4 @@ def test_seed_is_current() -> None:
     result = subprocess.run(
         [sys.executable, "scripts/make_servicenow_seed.py", "--check"], cwd=REPO, check=False
     )
-    assert result.returncode == 0, "run python3 scripts/make_servicenow_seed.py"
+    assert result.returncode == 0, "run uv run python scripts/make_servicenow_seed.py"

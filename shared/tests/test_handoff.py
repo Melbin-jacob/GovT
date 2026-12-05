@@ -21,7 +21,7 @@ def _rows(name: str) -> list[list[str]]:
 
 
 def test_generated_packs_are_current() -> None:
-    assert M["main"](["--check"]) == 0, "run python3 scripts/handoff.py"
+    assert M["main"](["--check"]) == 0, "run uv run python scripts/handoff.py"
 
 
 def test_translator_pack_has_every_french_text_beside_its_english() -> None:

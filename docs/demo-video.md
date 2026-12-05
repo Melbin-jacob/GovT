@@ -21,9 +21,28 @@ Run every command from the repository folder, in Terminal.
 **1. Install the tools (once).** You need Homebrew, Docker Desktop (for `make demo-all`)
 and uv (`brew install uv`).
 
+Install ffmpeg as Homebrew's `ffmpeg-full`, not the plain `ffmpeg` formula. The plain
+formula no longer includes libass, so it cannot draw the subtitles and `make demo-video`
+stops with "no 'subtitles' filter". `ffmpeg-full` is keg-only (Homebrew does not put it on
+your PATH), so put it first on your PATH yourself:
+
 ```bash
-brew install ffmpeg
+brew install ffmpeg-full
 ```
+
+```bash
+echo 'export PATH="/opt/homebrew/opt/ffmpeg-full/bin:$PATH"' >> ~/.zshrc
+```
+
+Open a new Terminal window (or run `source ~/.zshrc`), then check that the right ffmpeg is
+found first:
+
+```bash
+which ffmpeg ffprobe
+```
+
+Both lines must start with `/opt/homebrew/opt/ffmpeg-full/bin/`. If you installed the plain
+`ffmpeg` formula earlier, it can stay installed; the PATH line puts `ffmpeg-full` before it.
 
 Check that this ffmpeg can draw subtitles and encode H.264. Each command must print a
 line:
@@ -37,8 +56,13 @@ ffmpeg -hide_banner -encoders | grep -w libx264
 ```
 
 `make demo-video` runs the same check and stops before recording if something is
-missing. If the `subtitles` line is missing, your ffmpeg was built without libass. Install
-an ffmpeg build that includes it, put it first on your PATH, and check again.
+missing. If the `subtitles` line is missing, the ffmpeg found first was built without
+libass: usually the plain `ffmpeg` formula, because the PATH line above is missing or the
+Terminal window is older than it.
+
+You do not need a newer Python than the one macOS has. The `make` targets run Python
+through uv, which brings Python 3.12. macOS's own `python3` (3.9) is only used for small
+steps in `make demo-all` that work on it.
 
 Install Piper as a separate tool (not part of the hub; see "Piper" below):
 
@@ -108,10 +132,12 @@ left (see "Scene 6" below).
 - `make demo-video` against a running hub, giving both full videos.
 
 For the Mac itself, it was checked that piper-tts 1.9.0 and all its dependencies
-(onnxruntime among them) have ready-built wheels for macOS on Apple silicon. Not tried on
-a Mac:
+(onnxruntime among them) have ready-built wheels for macOS on Apple silicon. On their Mac,
+the project owner found that Homebrew's plain `ffmpeg` formula has no `subtitles` filter
+and that `ffmpeg-full` with the PATH line above works, hence step 1. On Linux it was
+checked that the `make` targets and `make demo-all`'s closing summary work when the
+`python3` found first is Python 3.9, as on macOS. Not tried on a Mac:
 
-- Homebrew's ffmpeg build (hence the check above);
 - the recording against the Docker Compose hub. In the test run, the hub's services ran
   without Docker and the access tokens came from a keys folder (`GOVHUB_KEYS_DIR`). On
   your Mac they come from the running control-centre container, as for

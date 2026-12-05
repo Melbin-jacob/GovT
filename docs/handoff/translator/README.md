@@ -1,4 +1,4 @@
-# Translator pack (generated: python3 scripts/handoff.py)
+# Translator pack (generated: uv run python scripts/handoff.py)
 
 Everything French the hub shows, beside its English, for a translator to review.
 

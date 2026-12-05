@@ -39,7 +39,7 @@ def test_the_crosswalk_is_valid_and_current() -> None:
     doc = script["build"]("nist-ai-rmf-to-dadm")
     validate(doc, "profile")
     stored = _json(REPO / "data/frameworks/crosswalks/nist-ai-rmf-to-dadm.json")
-    assert doc == stored, "run python3 scripts/crosswalk.py"
+    assert doc == stored, "run uv run python scripts/crosswalk.py"
 
 
 def test_no_framework_specific_code_in_the_services() -> None:

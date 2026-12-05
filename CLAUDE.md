@@ -171,7 +171,7 @@ verdicts plus a confidence score, and logs every human decision in a hash-chaine
 - Server-rendered (FastAPI + Jinja2), plain forms; nothing loaded from another origin (CSP).
 - Every UI string in both `locales/en.toml` and `locales/fr.toml`; French strings written by
   an assistant are unverified and listed in `docs/fr-ui-strings.md` (regenerate with
-  `python3 scripts/fr_strings.py`; CI checks it). Policy wording comes
+  `uv run python scripts/fr_strings.py`; CI checks it). Policy wording comes
   from the catalogs, never from the UI strings.
 - French pages never show English generated text (test scans every French page).
 - Never use Government of Canada logos, wordmark, flag symbols or "Canada.ca" text. Keep the

@@ -21,7 +21,7 @@ checked like an Official one.
 Matching is plain text, case-insensitive for words (abbreviations are case-sensitive),
 apostrophes normalized, plural/feminine endings (s, x, e, es) allowed on each word.
 
-    python3 scripts/terminology.py [--report PATH] [--quiet]
+    uv run python scripts/terminology.py [--report PATH] [--quiet]
 """
 
 from __future__ import annotations

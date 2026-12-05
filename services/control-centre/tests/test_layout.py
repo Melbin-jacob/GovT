@@ -45,7 +45,9 @@ def test_french_strings_document_is_current() -> None:
     root = Path(__file__).parents[3]
     script = runpy.run_path(str(root / "scripts" / "fr_strings.py"))
     doc = root / "docs" / "fr-ui-strings.md"
-    assert doc.read_text("utf-8") == script["markdown"](), "run: python3 scripts/fr_strings.py"
+    assert doc.read_text("utf-8") == script["markdown"](), (
+        "run: uv run python scripts/fr_strings.py"
+    )
 
 
 def test_root_is_a_bilingual_language_choice(ui: TestClient) -> None:

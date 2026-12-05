@@ -16,7 +16,7 @@ typecheck:  ## mypy (strict for shared and rulebook)
 	uv run mypy
 
 terminology:  ## French catalog text and UI strings against the terminology list (FAIL: Official terms)
-	python3 scripts/terminology.py --quiet
+	uv run python scripts/terminology.py --quiet
 
 test:  ## Run the test suite (starts the Compose postgres unless RULEBOOK_TEST_DATABASE_URL is set)
 	@if [ -z "$$RULEBOOK_TEST_DATABASE_URL" ]; then docker compose up -d --wait postgres; fi
