@@ -81,6 +81,23 @@ CURSOR_JS = """
 })();
 """
 
+AIM_JS = """
+(el) => {
+  const hits = (x, y) => {
+    const e = document.elementFromPoint(x, y);
+    return e && (e === el || el.contains(e));
+  };
+  for (const r of el.getClientRects()) {
+    if (r.width < 1 || r.height < 1) continue;
+    const x = r.left + Math.min(r.width / 2, 60), y = r.top + Math.min(r.height / 2, 24);
+    if (hits(x, y)) return [x, y];
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (hits(cx, cy)) return [cx, cy];
+  }
+  return null;
+}
+"""
+
 HIGHLIGHT_JS = """
 (el) => {
   document.querySelectorAll("[data-demo-video-highlight]").forEach((e) => {
@@ -205,13 +222,15 @@ class Recorder:
             last = box
 
     def _aim(self, locator: Any) -> tuple[float, float]:
+        """A point that really hits the element: the middle of its first line box (a link
+        that wraps over two lines has empty space in the middle of its bounding box)."""
         box = locator.bounding_box()
         if box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
             self._scroll_into_view(locator)
-            box = locator.bounding_box()
-        if box is None:
-            raise SystemExit("element has no box on screen")
-        return box["x"] + min(box["width"] / 2, 60.0), box["y"] + min(box["height"] / 2, 24.0)
+        point = locator.evaluate(AIM_JS)
+        if point is None:
+            raise SystemExit("element has no visible point to click")
+        return float(point[0]), float(point[1])
 
     def move_onto(self, locator: Any, seconds: float = 0.8) -> None:
         locator.wait_for(state="visible", timeout=15_000)
