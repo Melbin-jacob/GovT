@@ -204,25 +204,34 @@ class Recorder:
                 return
             last = box
 
-    def move_onto(self, locator: Any, seconds: float = 0.8) -> None:
-        locator.wait_for(state="visible", timeout=15_000)
+    def _aim(self, locator: Any) -> tuple[float, float]:
         box = locator.bounding_box()
         if box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
             self._scroll_into_view(locator)
             box = locator.bounding_box()
         if box is None:
             raise SystemExit("element has no box on screen")
-        x = box["x"] + min(box["width"] / 2, 60.0)
-        y = box["y"] + min(box["height"] / 2, 24.0)
-        self.move_to(x, y, seconds)
+        return box["x"] + min(box["width"] / 2, 60.0), box["y"] + min(box["height"] / 2, 24.0)
+
+    def move_onto(self, locator: Any, seconds: float = 0.8) -> None:
+        locator.wait_for(state="visible", timeout=15_000)
+        self.move_to(*self._aim(locator), seconds)
+        x, y = self._aim(locator)  # the page may have moved meanwhile: re-aim
+        if math.hypot(x - self.x, y - self.y) > 3:
+            self.move_to(x, y, 0.25)
 
     def click_on(self, locator: Any, seconds: float = 0.8) -> None:
+        href = locator.get_attribute("href") if locator.evaluate("e => e.tagName") == "A" else None
         self.move_onto(locator, seconds)
         self.wait(0.15)
         self.page.mouse.down()
         self.wait(0.08)
         self.page.mouse.up()
-        self.wait(0.3)  # a link starts its navigation
+        if href and href.startswith("/") and not href.startswith("//"):
+            path = href.split("#")[0]
+            self.page.wait_for_url(lambda url: url.split("#")[0].endswith(path), timeout=20_000)
+        else:
+            self.wait(0.3)  # a form button may start a navigation
         self.page.wait_for_load_state("load")
         self.check_page()
         self.page.mouse.move(self.x, self.y)  # redraw the cursor on a new page
